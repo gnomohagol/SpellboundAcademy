@@ -1,5 +1,7 @@
 """Comprueba el vocabulario y los WAV PCM con la biblioteca estándar."""
 import json
+import re
+import struct
 import sys
 import wave
 from collections import Counter
@@ -24,8 +26,12 @@ def check_audio(path, kind):
         data = wav.readframes(frames)
         if len(data) != frames * wav.getsampwidth() * wav.getnchannels():
             return "audio truncado"
-        silence = bytes([128 if wav.getsampwidth() == 1 else 0])
-        if not data.strip(silence):
+        # Umbral de pico muy bajo para rechazar ruido residual.
+        if wav.getsampwidth() == 1:
+            audible = any(abs(x - 128) > 1 for x in data)
+        else:
+            audible = any(abs(x) > 32 for x, in struct.iter_unpack("<h", data))
+        if not audible:
             return "audio en silencio"
 
 
@@ -53,7 +59,10 @@ def check(root):
         word = row.get("word")
         if not isinstance(word, str) or not word.strip():
             continue
-        key = word.strip().casefold()
+        if not re.fullmatch(r"[a-zA-Z]+", word):
+            errors.append(f"Entrada {i}: word solo admite letras inglesas sin espacios")
+            continue
+        key = word.casefold()
         if key in seen:
             errors.append(f"{word}: duplicado en entradas {seen[key]} y {i}")
         else:
