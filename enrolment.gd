@@ -43,6 +43,7 @@ func _ready():
 	panel.add_theme_stylebox_override("panel",style)
 
 func clear_panel():
+	game.coach.cancel()
 	game.actors.stop_reveal()
 	panel.show()
 	panel.position = Vector2(326,218)
@@ -204,9 +205,11 @@ func say(clip: AudioStreamWAV):
 	game.voice.stream = clip
 	game.voice.play()
 
-static func synthesise(python, script, value):
+static func synthesise(python, script, value, feedback=false):
 	var output := []
-	if FileAccess.file_exists(python) and OS.execute("timeout",["10",python,script,value],output)==0 and output.size():
+	var args = ["10",python,script,value]
+	if feedback: args.append("--feedback")
+	if FileAccess.file_exists(python) and OS.execute("timeout",args,output)==0 and output.size():
 		return Marshalls.base64_to_raw(output[0].strip_edges())
 	return PackedByteArray()
 

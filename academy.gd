@@ -19,6 +19,7 @@ var disk
 var avatar = TextureRect.new()
 var correct := false
 var unlock := false
+var coach = preload("res://coach.gd").new()
 var voice = AudioStreamPlayer.new()
 var field = LineEdit.new()
 var info = Label.new()
@@ -60,9 +61,12 @@ func _ready():
 	art.texture = preload("res://art/academy.png")
 	place(art,0,0,1672,941)
 	add_child(voice)
+	add_child(coach)
 	add_child(actors)
 	add_child(student)
 	student.finished.connect(after_response)
+	voice.finished.connect(func():
+		if not correct and not coach.pending.is_empty(): coach.ready_to_speak = true)
 	disk = place(Panel.new(),27,20,127,129)
 	disk.add_theme_stylebox_override("panel",box("292139",64))
 	place(avatar,33,26,115,115)
@@ -140,14 +144,33 @@ func reset_round():
 	refresh()
 	next_word()
 
+func build_deck():
+	# El mazo se consume desde el final. Las palabras antiguas entran por longitud.
+	var groups = [[],[],[],[]]
+	for item in db:
+		if item.grade != grade: continue
+		var stage = item.get("stage",3 if item.word.length() <= grade+1 else 4)
+		groups[stage-1].append(item)
+	for group in groups: group.shuffle()
+	var warmup = groups[0].slice(0,4)
+	groups[0] = groups[0].slice(4)
+	var earned = int(stat("xp")/15.0)
+	var unlocked = 1 if earned<16 else (2 if earned<32 else (3 if earned<48 else 4))
+	var mixed = []
+	for i in unlocked: mixed.append_array(groups[i])
+	mixed.shuffle()
+	for i in range(3,unlocked-1,-1): deck.append_array(groups[i])
+	deck.append_array(mixed)
+	deck.append_array(warmup)
+
 func next_word():
+	coach.cancel()
 	unlock = false
 	field.editable = true
 	spelling.clear()
 	student.stop()
 	if deck.is_empty():
-		deck = db.filter(func(item): return item.grade == grade)
-		deck.shuffle()
+		build_deck()
 	current = deck.pop_back()
 	answered = false
 	field.clear()
@@ -158,6 +181,7 @@ func next_word():
 	play_word()
 
 func speak(kind):
+	coach.cancel()
 	if menu.visible: return
 	spelling.clear()
 	student.stop()
@@ -200,6 +224,7 @@ func submit():
 	else:
 		deck.insert(maxi(0,deck.size()-3),current)
 		info.text = "%s · %s · Pulsa Intro" % [current.word,current.meaning]
+	coach.plan(correct)
 	read_answer(guess)
 	field.grab_focus()
 
@@ -223,7 +248,11 @@ func after_response():
 		unlock = false
 		menu.customise()
 	elif not correct:
-		play_word()
+		# La corrección precede siempre al mensaje de ánimo.
+		voice.stream = load("res://voice/%s_word.wav" % current.word)
+		voice.play()
+	else:
+		coach.ready_to_speak = true
 
 func _input(event):
 	if answered and not menu.visible and not shop.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
@@ -231,6 +260,7 @@ func _input(event):
 		submit()
 
 func toggle_shop():
+	coach.cancel()
 	if menu.visible: return
 	shop.visible = not shop.visible
 	if not shop.visible:

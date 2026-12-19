@@ -14,6 +14,8 @@ name = sys.argv[1]
 text = {"@ask": "What is your name, young apprentice?",
         "@fallback": "Welcome to Spellbound Academy, young apprentice!"}.get(
             name, f"Welcome to Spellbound Academy, {name}!")
+if sys.argv[2:] == ["--feedback"]:
+    text = name
 source = io.BytesIO()
 with wave.open(source, "wb") as stream:
     PiperVoice.load(str(model)).synthesize_wav(text, stream)

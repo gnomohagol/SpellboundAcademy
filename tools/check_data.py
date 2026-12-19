@@ -71,8 +71,8 @@ def check(root):
             expected[f"{word}_{kind}.wav"] = kind
 
     for grade in (6, 7):
-        if counts[grade] != 48:
-            errors.append(f"Curso {grade}: {counts[grade]} palabras, se esperan 48")
+        if counts[grade] != 80:
+            errors.append(f"Curso {grade}: {counts[grade]} palabras, se esperan 80")
     voice = root / "voice"
     files = {p.name for p in voice.iterdir() if p.is_file() and p.suffix.lower() == ".wav"}
     for name in sorted(files - expected.keys()):
@@ -97,4 +97,4 @@ if __name__ == "__main__":
         sys.exit(f"Error de lectura: {exc}")
     if problems:
         sys.exit("\n".join(problems))
-    print("Correcto: 48 palabras por curso (6 y 7), 192 WAV comprobados.")
+    print("Correcto: 80 palabras por curso (6 y 7), 320 WAV comprobados.")

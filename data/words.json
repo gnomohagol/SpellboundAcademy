@@ -574,5 +574,453 @@
     "meaning": "separado",
     "sentence": "Keep the two samples in separate jars.",
     "grade": 7
+  },
+  {
+    "word": "sun",
+    "meaning": "sol",
+    "sentence": "The sun is warm today.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "map",
+    "meaning": "mapa",
+    "sentence": "Can you find the lake on the map?",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "red",
+    "meaning": "rojo",
+    "sentence": "My dragon has a red tail.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "cat",
+    "meaning": "gato",
+    "sentence": "The cat sleeps by the fire.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "dog",
+    "meaning": "perro",
+    "sentence": "The dog runs across the park.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "hat",
+    "meaning": "sombrero",
+    "sentence": "The wizard wears a tall hat.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "bag",
+    "meaning": "bolsa",
+    "sentence": "I put my book in the bag.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "pen",
+    "meaning": "bolígrafo",
+    "sentence": "May I borrow your pen?",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "bed",
+    "meaning": "cama",
+    "sentence": "The cat is under my bed.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "box",
+    "meaning": "caja",
+    "sentence": "Open the little box.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "cup",
+    "meaning": "taza",
+    "sentence": "She drinks a cup of tea.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "fox",
+    "meaning": "zorro",
+    "sentence": "A fox hides in the woods.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "bus",
+    "meaning": "autobús",
+    "sentence": "We take the bus to school.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "big",
+    "meaning": "grande",
+    "sentence": "The castle has a big door.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "run",
+    "meaning": "correr",
+    "sentence": "We run to the gate.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "top",
+    "meaning": "parte superior",
+    "sentence": "A flag flies at the top of the tower.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "milk",
+    "meaning": "leche",
+    "sentence": "I like milk with my cereal.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "frog",
+    "meaning": "rana",
+    "sentence": "A green frog jumps into the pond.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "fish",
+    "meaning": "pez",
+    "sentence": "A fish swims past the boat.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "star",
+    "meaning": "estrella",
+    "sentence": "I see a bright star.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "hand",
+    "meaning": "mano",
+    "sentence": "Raise your hand if you know.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "jump",
+    "meaning": "saltar",
+    "sentence": "Can you jump over the log?",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "book",
+    "meaning": "libro",
+    "sentence": "This book is full of spells.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "tree",
+    "meaning": "árbol",
+    "sentence": "An owl lives in that tree.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "rain",
+    "meaning": "lluvia",
+    "sentence": "We can hear the rain.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "moon",
+    "meaning": "luna",
+    "sentence": "The moon shines at night.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "lamp",
+    "meaning": "lámpara",
+    "sentence": "The lamp is on the desk.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "nest",
+    "meaning": "nido",
+    "sentence": "A bird builds a nest.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "tent",
+    "meaning": "tienda de campaña",
+    "sentence": "We sleep in a tent.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "sand",
+    "meaning": "arena",
+    "sentence": "We draw a circle in the sand.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "ship",
+    "meaning": "barco",
+    "sentence": "The ship sails away.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "wind",
+    "meaning": "viento",
+    "sentence": "The wind moves the leaves.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "pond",
+    "meaning": "estanque",
+    "sentence": "The ducks swim in the pond.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "bell",
+    "meaning": "campana",
+    "sentence": "The bell rings at noon.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "gold",
+    "meaning": "oro",
+    "sentence": "The crown is made of gold.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "king",
+    "meaning": "rey",
+    "sentence": "The king lives in a castle.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "rock",
+    "meaning": "roca",
+    "sentence": "The dragon sits on a rock.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "park",
+    "meaning": "parque",
+    "sentence": "We play in the park.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "desk",
+    "meaning": "escritorio",
+    "sentence": "My pencil is on the desk.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "bird",
+    "meaning": "pájaro",
+    "sentence": "A bird sings in the garden.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "play",
+    "meaning": "jugar",
+    "sentence": "We play after school.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "help",
+    "meaning": "ayudar",
+    "sentence": "Can you help me?",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "fast",
+    "meaning": "rápido",
+    "sentence": "The horse is very fast.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "pink",
+    "meaning": "rosa",
+    "sentence": "She wears a pink scarf.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "snow",
+    "meaning": "nieve",
+    "sentence": "We left footprints in the snow.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "boat",
+    "meaning": "barca",
+    "sentence": "Our boat is on the lake.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "ring",
+    "meaning": "anillo",
+    "sentence": "The ring has a blue stone.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "shop",
+    "meaning": "tienda",
+    "sentence": "The shop sells magic hats.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "magic",
+    "meaning": "magia",
+    "sentence": "The room is full of magic.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "spell",
+    "meaning": "hechizo",
+    "sentence": "The wizard casts a spell.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "apple",
+    "meaning": "manzana",
+    "sentence": "I packed an apple for lunch.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "water",
+    "meaning": "agua",
+    "sentence": "The glass is full of water.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "green",
+    "meaning": "verde",
+    "sentence": "The little dragon is green.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "plant",
+    "meaning": "planta",
+    "sentence": "My plant needs sunlight.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "river",
+    "meaning": "río",
+    "sentence": "We crossed the river.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "music",
+    "meaning": "música",
+    "sentence": "I love listening to music.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "pencil",
+    "meaning": "lápiz",
+    "sentence": "I draw with a pencil.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "garden",
+    "meaning": "jardín",
+    "sentence": "We grow flowers in the garden.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "dragon",
+    "meaning": "dragón",
+    "sentence": "The dragon opens its wings.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "rabbit",
+    "meaning": "conejo",
+    "sentence": "A rabbit hops across the grass.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "forest",
+    "meaning": "bosque",
+    "sentence": "A path leads into the forest.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "window",
+    "meaning": "ventana",
+    "sentence": "Please open the window.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "silver",
+    "meaning": "plata",
+    "sentence": "The key is made of silver.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "pocket",
+    "meaning": "bolsillo",
+    "sentence": "The coin is in my pocket.",
+    "grade": 7,
+    "stage": 2
   }
 ]

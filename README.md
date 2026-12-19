@@ -20,3 +20,9 @@ Abre esta carpeta con Claude Code mediante `claude` o con Codex. Consulta AGENTS
 Tras los tres aciertos, elige el aspecto y pulsa Elegir personaje. Al desaparecer la capucha, el Archimago pregunta el nombre. Escríbelo y pulsa Intro o Guardar. La bienvenida se genera en el equipo, en inglés británico. El nombre queda en la partida local.
 
 El generador usa el intérprete ~/.local/opt/spellbound/voice/v/bin/python con piper_tts, numpy y praat-parselmouth, y el modelo alba.onnx con su alba.onnx.json en ~/.local/opt/spellbound/voice/. Si falta el motor, se reproduce una bienvenida genérica y el nombre sigue apareciendo en pantalla. El sonido de campanas se regenera con tools/chimes.py.
+
+## Dificultad y comentarios del Archimago
+
+Cada curso tiene 80 palabras. En una partida nueva, las primeras 16 son cortas y las 16 siguientes amplían la dificultad. Después se incorporan las 48 anteriores, primero las más cortas. Cada mazo comienza con cuatro palabras de calentamiento. Al volver a entrar, se mezclan las etapas alcanzadas según la experiencia acumulada. Los errores reaparecen después de otras tres palabras si quedan suficientes en el mazo.
+
+Con un nombre guardado, el Archimago comenta la segunda respuesta y luego una cada tres a cinco respuestas. Hay ocho felicitaciones y ocho mensajes de ánimo. Cada grupo se baraja por separado. Tras un fallo se oye primero la pronunciación correcta. Avanzar, repetir o abrir el menú cancela los comentarios pendientes. Estas voces usan el mismo motor local que la bienvenida.
