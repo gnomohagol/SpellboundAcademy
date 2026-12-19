@@ -40,6 +40,8 @@ func run():
 	await capture("academy")
 	game.enter_forest()
 	assert(scene.visible and not game.voice.playing)
+	assert(scene.phase=="map")
+	scene.visit(0)
 	await capture("intro")
 	scene.start_turn()
 	await capture("choose")

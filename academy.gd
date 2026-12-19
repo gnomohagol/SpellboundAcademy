@@ -2,7 +2,7 @@ extends Control
 
 const Progress = preload("res://progress.gd")
 const SAVE = "user://apprentices.cfg"
-const CATALOG = {"Bastón lunar":30, "Hechizo de hielo":40, "Armadura de plata":60, "Capa de estrellas":50, "Insignia solar":20, "Búho de nieve":80}
+const CATALOG = {"Bastón lunar":30, "Espada de ámbar":75, "Armadura de bronce":35, "Armadura de plata":60, "Capa de estrellas":50, "Hechizo de hielo":40, "Insignia solar":20, "Búho de nieve":80}
 var db = JSON.parse_string(FileAccess.get_file_as_string("res://data/words.json"))
 var progress = Progress.new(SAVE)
 var profile = "Aprendiz 1"
@@ -26,7 +26,7 @@ var info = Label.new()
 var coin = Label.new()
 var level = Label.new()
 var xp = ProgressBar.new()
-var shop = Panel.new()
+var shop = preload("res://outfit.gd").new()
 var forest = preload("res://forest.gd").new()
 var quest = Button.new()
 
@@ -106,7 +106,7 @@ func _ready():
 	field.placeholder_text = "Escribe la palabra"
 	field.text_submitted.connect(func(_value): submit())
 	place(quest,30,225,290,64)
-	quest.text = "Bosque Encantado"
+	quest.text = "Mapa de aventuras"
 	quest.add_theme_font_size_override("font_size",24)
 	var style = box("123b36",18)
 	style.set_border_width_all(2)
@@ -114,7 +114,7 @@ func _ready():
 	quest.add_theme_stylebox_override("normal",style)
 	quest.add_theme_color_override("font_color",Color("ffdf91"))
 	quest.pressed.connect(enter_forest)
-	place(shop,489,116,694,604)
+	place(shop,190,92,1292,757)
 	shop.add_theme_stylebox_override("panel",box("211933"))
 	shop.hide()
 	field.max_length = 32
@@ -126,11 +126,11 @@ func _ready():
 func enter_forest():
 	if menu.visible or shop.visible or forest.visible: return
 	if stat("xp")<45:
-		info.text = "Bosque · Consigue tres aciertos para entrar"
+		info.text = "Mapa · Consigue tres aciertos para entrar"
 	elif stat("alias","")=="":
 		menu.customise()
 	else:
-		forest.open()
+		forest.world()
 
 func edit_profile():
 	if not shop.visible and not menu.visible:
@@ -144,7 +144,7 @@ func put(key,value):
 	progress.set_stat(profile,key,value)
 
 func refresh():
-	quest.text = "Bosque Encantado" if stat("xp")>=45 else "Bosque · %d/3 aciertos" % int(stat("xp")/15)
+	quest.text = "Mapa de aventuras" if stat("xp")>=45 else "Mapa · %d/3 aciertos" % int(stat("xp")/15)
 	profile_button.text = stat("alias",profile) + "  ▾"
 	var appearance = menu.appearance(profile)
 	avatar.texture = menu.portrait(appearance)
@@ -292,26 +292,9 @@ func toggle_shop():
 	render_shop()
 
 func render_shop():
-	for child in shop.get_children():
-		shop.remove_child(child)
-		child.queue_free()
-	place(Label.new(),28,15,440,48,shop).text = "Colección · %d de oro" % stat("gold")
-	var close = place(Button.new(),515,14,150,48,shop)
-	close.text = "Volver"
-	close.pressed.connect(toggle_shop)
-	var y = 78
-	for item in CATALOG:
-		var b = place(Button.new(),24,y,646,55,shop)
-		var owned = progress.owns(profile,item)
-		b.text = item + ("   ·   En la mochila" if owned else "   ·   %d oro" % CATALOG[item])
-		b.disabled = owned or stat("gold") < CATALOG[item]
-		b.pressed.connect(buy.bind(item))
-		y += 65
-
-	for item in ["Bastón de aprendiz","Insignia del bosque"]:
-		if progress.owns(profile,item):
-			place(Label.new(),36,y,640,45,shop).text = item+"   ·   Aventura"
-			y += 48
+	shop.just_removed = false
+	shop.status = ""
+	shop.render()
 
 func buy(item):
 	if progress.buy(profile,item,CATALOG[item]):

@@ -9,7 +9,7 @@ Elige una de las tres partidas y Grade 6 o 7. Pulsa Intro para comprobar y otra 
 
 Tres aciertos acumulados (45 XP) desbloquean cuatro apariencias y un apodo. Pulsa el retrato para personalizar o el nombre para cambiar de partida. Cada acierto suma 10 monedas y 15 XP. Cada 100 XP subes de nivel. Los fallos regresan en la sesión.
 
-La mochila abre la tienda. Pulsa un artículo disponible para comprarlo con oro del juego. Las compras son coleccionables, sin efectos visuales todavía. El progreso de los tres aprendices queda en user://apprentices.cfg. No se guarda la posición del mazo.
+La mochila abre la tienda. Pulsa un artículo disponible para comprarlo con oro del juego. Selecciona un objeto para probarlo gratis y comparar sus atributos. Comprar y Equipar son acciones distintas. El progreso de los tres aprendices queda en user://apprentices.cfg. No se guarda la posición del mazo.
 
 ## Colaborar
 Abre esta carpeta con Claude Code mediante `claude` o con Codex. Consulta AGENTS.md. Ejecuta `./test.sh` en Linux para comprobar los dos cursos, audio, errores, XP, inventario y guardado aislado.
@@ -27,13 +27,12 @@ Cada curso tiene 80 palabras. En una partida nueva, las primeras 16 son cortas y
 
 Con un nombre guardado, el Archimago comenta la segunda respuesta y luego una cada tres a cinco respuestas. Hay ocho felicitaciones y ocho mensajes de ánimo. Cada grupo se baraja por separado. Tras un fallo se oye primero la pronunciación correcta. Avanzar, repetir o abrir el menú cancela los comentarios pendientes. Estas voces usan el mismo motor local que la bienvenida.
 
-## El guardián del puente
+## Equipo y mapa de aventuras
 
-Tras tres aciertos y la elección de nombre, pulsa Bosque Encantado bajo el retrato. El Archimago entrega el Bastón de aprendiz. Cada turno se elige una acción y se escribe la palabra en inglés. Repetir y Oír frase no consumen turno.
+Después de tres aciertos y de elegir nombre y personaje, pulsa Mapa de aventuras bajo el retrato. Selecciona una región descubierta. La primera victoria en cada región abre la siguiente y retira la niebla. Si ya tenías la insignia del bosque, puedes acceder a la torre. Salir al mapa abandona el combate actual sin perder oro ni equipo.
 
-- El bastón causa 15 de daño y no gasta maná.
-- La bola de fuego pide una palabra de la segunda etapa y causa 25 de daño por 1 de maná.
-- La curación recupera hasta 20 puntos por 1 de maná. El slime no contraataca si te curas.
-- Si fallas, pierdes 12 de vida y conservas el maná. Oirás la corrección. Un ataque acertado recibe 5 de daño si el slime sigue en pie.
+La mochila permite probar, comprar, equipar o quitar piezas. El bastón de aprendiz hace 15 de daño, el lunar 20 y la espada de ámbar 23. La armadura de bronce resta 2 a cada golpe recibido y la de plata resta 3. La capa de estrellas aumenta el maná inicial de 2 a 3. Se guarda un arma, una armadura y una capa por perfil. La insignia, el búho y el hechizo de hielo son coleccionables.
 
-Cada victoria da 20 de oro y 30 XP. La insignia aparece una sola vez en la mochila. Salir del bosque abandona el combate actual. Los combates empiezan con 60 de vida y 2 de maná. Los cuatro perfiles visuales usan la misma capa de viaje en esta primera misión.
+Cada combate empieza con 60 de vida. Repetir y Oír frase no consumen turno. La bola de fuego hace 25 de daño y la curación recupera hasta 20 de vida sin contraataque. Ambas cuestan 1 de maná solo al acertar. Fallar permite escuchar la pronunciación correcta y la palabra vuelve al mazo de esa dificultad.
+
+Los cinco enemigos tienen entre 45 y 105 de vida. Cada zona aumenta en un punto el daño recibido. El ataque y la bola de fuego piden palabras progresivamente más difíciles. Cada victoria otorga entre 20 y 40 monedas y entre 30 y 50 XP.

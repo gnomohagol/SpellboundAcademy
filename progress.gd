@@ -2,8 +2,17 @@ extends RefCounted
 # Progreso e inventario de los aprendices, independiente de la escena.
 # Formato de guardado (no cambiar sin migración): ConfigFile con una sección
 # por aprendiz y las claves "gold" (int), "xp" (int) e "items" (Array de nombres).
+# Clave opcional "equipment" (Dictionary ranura -> objeto): las partidas antiguas no la tienen.
 
 const XP_PER_LEVEL = 100
+# Objeto equipable -> ranura. Un objeto por ranura.
+const EQUIPMENT_SLOTS = {
+	"Bastón lunar": "weapon",
+	"Espada de ámbar": "weapon",
+	"Armadura de plata": "armor",
+	"Armadura de bronce": "armor",
+	"Capa de estrellas": "cape",
+}
 
 var load_error := OK
 var path
@@ -20,6 +29,13 @@ func _init(save_path = "user://apprentices.cfg"):
 					load_error = ERR_INVALID_DATA
 			if not items(section) is Array or not get_stat(section,"alias","") is String:
 				load_error = ERR_INVALID_DATA
+			var worn = get_stat(section,"equipment",{})
+			if not worn is Dictionary:
+				load_error = ERR_INVALID_DATA
+			else:
+				for slot in worn:
+					if not slot is String or not worn[slot] is String:
+						load_error = ERR_INVALID_DATA
 		if load_error != OK:
 			data.clear()
 
@@ -51,6 +67,29 @@ func items(profile):
 func owns(profile, item):
 	return item in items(profile)
 
+# Objeto equipado en la ranura ("weapon", "armor", "cape"), o "" si no hay.
+func equipped(profile, slot) -> String:
+	var worn = get_stat(profile, "equipment", {})
+	if not worn is Dictionary: return ""
+	var item = worn.get(slot, "")
+	if item is String and item != "" and EQUIPMENT_SLOTS.get(item, "") == slot and owns(profile, item):
+		return item
+	return ""
+
+# Alterna equipar/quitar. Devuelve false si el objeto no se posee o no es equipable.
+# No guarda: quien llama usa save().
+func equip(profile, item) -> bool:
+	if not EQUIPMENT_SLOTS.has(item) or not owns(profile, item):
+		return false
+	var slot = EQUIPMENT_SLOTS[item]
+	var worn = get_stat(profile, "equipment", {}).duplicate()
+	if equipped(profile, slot) == item:
+		worn.erase(slot)
+	else:
+		worn[slot] = item
+	set_stat(profile, "equipment", worn)
+	return true
+
 func reward(profile, gold_amount, xp_amount):
 	set_stat(profile, "gold", gold(profile) + gold_amount)
 	set_stat(profile, "xp", xp(profile) + xp_amount)
@@ -63,3 +102,10 @@ func buy(profile, item, price):
 	set_stat(profile, "items", bag)
 	set_stat(profile, "gold", gold(profile) - price)
 	return true
+
+func loadout(profile):
+	return {"weapon":equipped(profile,"weapon"), "armor":equipped(profile,"armor"), "cape":equipped(profile,"cape")}
+
+func cleared(profile):
+	var n = get_stat(profile,"cleared",0)
+	return clampi(maxi(n if n is int else 0,1 if owns(profile,"Insignia del bosque") else 0),0,5)

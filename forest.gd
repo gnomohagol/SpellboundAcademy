@@ -65,7 +65,7 @@ func _ready():
 	frame(40,34,472,119)
 	frame(1160,34,472,119)
 	frame(581,34,510,82)
-	label("Bosque Encantado",581,34,510,82,37,self)
+	heading = label("Bosque Encantado",581,34,510,82,37,self)
 	hp_text = label("",48,43,456,54,26,self)
 	foe_text = label("",1168,43,456,54,26,self)
 	for bar in [life,enemy]:
@@ -82,9 +82,63 @@ func _ready():
 	line.max_length = 32
 	line.text_submitted.connect(check)
 	line.hide()
+	add_child(hero_view)
+	world_panel.size = size
+	add_child(world_panel)
+	world_panel.hide()
 	hide()
 
-func open():
+const PLACES = ["Bosque Encantado","Torre en Ruinas","Glaciar de Cristal","Volcán de Ceniza","Castillo Nocturno"]
+const FOES = ["Slime del bosque","Duende del torreón","Gólem de hielo","Salamandra de fuego","Dragón de amatista"]
+const PINS = [Vector2(210,587),Vector2(508,291),Vector2(845,539),Vector2(1160,254),Vector2(1491,473)]
+const SCENES = preload("res://art/scenes.png")
+const MONSTERS = preload("res://art/foes.png")
+var zone = 0
+var heading
+var hero_view = preload("res://hero.gd").new()
+var world_panel = Control.new()
+var stage = 1
+var weapon_name = ""
+
+func world():
+	if game.stat("xp")<45 or game.stat("alias","")=="": return
+	pause_academy()
+	phase = "map"
+	sound.stop()
+	effects.stop()
+	line.hide()
+	hero_view.hide()
+	world_panel.show()
+	for child in world_panel.get_children():
+		world_panel.remove_child(child)
+		child.queue_free()
+	var done = game.progress.cleared(game.profile)
+	var map = game.place(TextureRect.new(),0,0,1672,941,world_panel)
+	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	map.texture = preload("res://art/land.png")
+	map.material = ShaderMaterial.new()
+	map.material.shader = preload("res://art/fog.gdshader")
+	map.material.set_shader_parameter("edge",[.213,.397,.607,.799,1.3,1.3][done])
+	frame(462,28,748,92,world_panel)
+	label("Mapa de aventuras   ·   %d/5" % done,462,28,748,92,37,world_panel)
+	frame(186,806,1300,95,world_panel)
+	label("¡Has completado las cinco regiones!" if done==5 else "Elige un destino. Cada victoria despeja la niebla.",446,811,1012,84,29,world_panel)
+	var back = button("‹  Academia",215,818,221,leave)
+	back.reparent(world_panel,false)
+	for i in range(mini(5,done+1)):
+		var pos = PINS[i]
+		var marker = button(("✓  " if i<done else str(i+1)+"   ")+PLACES[i],pos.x-155,pos.y-35,310,visit.bind(i),"1c564e" if i<done else "814622")
+		marker.reparent(world_panel,false)
+		marker.add_theme_font_size_override("font_size",23)
+		if i==mini(4,done): marker.grab_focus()
+	controls.hide()
+
+func visit(index):
+	if index<0 or index>=5 or index>game.progress.cleared(game.profile): return
+	zone = index
+	open()
+
+func pause_academy():
 	game.coach.cancel()
 	game.voice.stop()
 	game.student.stop()
@@ -96,7 +150,19 @@ func open():
 				hidden_controls.append(node)
 				node.hide()
 	show()
+
+func open():
+	pause_academy()
+	world_panel.hide()
+	hero_view.show()
+	controls.show()
 	fight = Battle.new()
+	fight.configure(game.progress,game.profile)
+	fight.encounter(zone)
+	heading.text = PLACES[zone]
+	hero_view.setup(game,game.progress.loadout(game.profile))
+	weapon_name = "Espada" if hero_view.kit.weapon=="Espada de ámbar" else "Bastón"
+	enemy.max_value = fight.enemy_max
 	bags.clear()
 	turn = 1
 	elapsed = 2
@@ -108,17 +174,19 @@ func open():
 		game.put("items",items)
 		game.persist()
 	phase = "intro"
-	sound.stream = preload("res://ceremony/forest.wav")
-	sound.play()
+	sound.stop()
+	if zone==0:
+		sound.stream = preload("res://ceremony/forest.wav")
+		sound.play()
 	clear()
-	label("Misión 1   ·   El guardián del puente",120,658,1432,57,38,controls)
-	label("El Archimago te entrega un bastón. Deletrea las palabras para abrirte paso ante el slime.",100,718,1472,46,26,controls,Color.WHITE)
+	label("Misión %d   ·   %s" % [zone+1,FOES[zone]],120,658,1432,57,38,controls)
+	label("Contraataque: %d de daño si aciertas y %d si fallas. La curación evita el golpe." % [5+zone-fight.protection,12+zone-fight.protection],100,718,1472,46,26,controls,Color.WHITE)
 	button("Entrar en combate",576,794,520,start_turn).grab_focus()
 
 func refresh():
-	hp_text.text = "%s   ·   %d/60   ·   Maná %d/2" % [game.stat("alias","Aprendiz"),fight.hp,fight.mana]
+	hp_text.text = "%s   ·   %d/60   ·   Maná %d/%d" % [game.stat("alias","Aprendiz"),fight.hp,fight.mana,fight.max_mana]
 	hp_text.add_theme_font_size_override("font_size",22 if game.stat("alias","").length()>9 else 26)
-	foe_text.text = "Slime del bosque    ·    %d/45" % fight.slime_hp
+	foe_text.text = "%s   ·   %d/%d" % [FOES[zone],fight.slime_hp,fight.enemy_max]
 	life.value = fight.hp
 	enemy.value = fight.slime_hp
 
@@ -127,7 +195,7 @@ func clear():
 	for c in controls.get_children():
 		controls.remove_child(c)
 		c.queue_free()
-	button("‹  Academia",111,659,210,leave,"314247")
+	button("‹  Mapa",111,659,210,world,"314247")
 
 func leave():
 	sound.stop()
@@ -144,23 +212,26 @@ func start_turn():
 	sound.stop()
 	clear()
 	label("Turno %d   ·   Elige tu acción" % turn,340,665,992,55,35,controls)
-	button("Bastón   ·   15 de daño",173,753,420,choose.bind("attack")).grab_focus()
+	button("%s   ·   %d de daño" % [weapon_name,fight.attack_damage],173,753,420,choose.bind("attack")).grab_focus()
 	button("Bola de fuego   ·   25 de daño",626,753,420,choose.bind("fire"),"8c3925",fight.mana>0)
 	button("Curar   ·   +20 de vida",1079,753,420,choose.bind("heal"),"385483",fight.mana>0 and fight.hp<60)
+	var levels = ["Fácil","Intermedia","Avanzada","Experta"]
+	var tier = [0,0,1,1,2][zone]
 	for i in 3:
-		label(["Fácil   ·   Sin coste","Intermedia   ·   1 de maná","Fácil   ·   1 de maná"][i],173+453*i,834,420,48,23,controls)
+		label([levels[tier]+"   ·   Sin coste",levels[tier+1]+"   ·   1 de maná","Fácil   ·   1 de maná"][i],173+453*i,834,420,48,23,controls)
 
 func choose(action):
 	if phase!="choose": return
 	move = action
-	var stage = 2 if move=="fire" else 1
+	stage = [1,1,2,2,3][zone] + (1 if move=="fire" else 0)
+	if move=="heal": stage=1
 	if not bags.has(stage) or bags[stage].is_empty():
-		bags[stage] = game.db.filter(func(row): return row.grade==game.grade and row.get("stage",0)==stage)
+		bags[stage] = game.db.filter(func(row): return row.grade==game.grade and row.get("stage",3 if row.word.length()<=game.grade+1 else 4)==stage)
 		bags[stage].shuffle()
 	word = bags[stage].pop_back()
 	phase = "spell"
 	clear()
-	var title = {"attack":"Bastón","fire":"Bola de fuego","heal":"Curación"}[move]
+	var title = {"attack":weapon_name,"fire":"Bola de fuego","heal":"Curación"}[move]
 	label(title+"   ·   Escucha y escribe en inglés",330,664,1012,60,34,controls)
 	button("Repetir",141,781,213,listen)
 	button("Oír frase",967,781,229,listen.bind("sentence"))
@@ -190,12 +261,12 @@ func check(value):
 	phase = "resolve"
 	elapsed = 0
 	turn += 1
-	if not success: bags[int(word.stage)].insert(maxi(0,bags[int(word.stage)].size()-2),word)
+	if not success: bags[stage].insert(maxi(0,bags[stage].size()-2),word)
 	sound.stream = load("res://student/%s.wav" % word.word) if success else load("res://voice/%s_word.wav" % word.word)
 	sound.play()
-	message = "¡Correcto!   ·   Slime −%d   ·   Tu vida −%d" % [old_foe-fight.slime_hp,old_hp-fight.hp]
+	message = "¡Correcto!   ·   Rival −%d   ·   Tu vida −%d" % [old_foe-fight.slime_hp,old_hp-fight.hp]
 	if success and move=="heal": message = "¡Curación!   ·   Recuperas %d de vida" % (fight.hp-old_hp)
-	if not success: message = "Escucha de nuevo   ·   %s = %s   ·   Tu vida −12" % [word.word,word.meaning]
+	if not success: message = "Escucha de nuevo   ·   %s = %s   ·   Tu vida −%d" % [word.word,word.meaning,old_hp-fight.hp]
 	if fight.claim(game.progress,game.profile):
 		stored = game.progress.save()==OK
 	clear()
@@ -214,22 +285,23 @@ func outcome():
 		if won:
 			effects.stream = preload("res://ceremony/chimes.wav")
 			effects.play()
-		label("¡Puente despejado!" if won else "¡Vuelve a intentarlo!",335,655,1002,65,38,controls)
-		var detail = "+20 de oro   ·   +30 XP   ·   Insignia del bosque" if won else message
+		label("¡Victoria en %s!" % PLACES[zone] if won else "¡Vuelve a intentarlo!",335,655,1002,65,38,controls)
+		var detail = "+%d de oro   ·   +%d XP   ·   %s" % [20+zone*5,30+zone*5,PLACES[zone]] if won else message
 		if not stored: detail = "No se pudo guardar la recompensa en el disco."
 		label(detail,104,721,1464,57,27,controls,Color.WHITE)
-		button("Volver a la Academia" if won else "Reintentar",546,798,580,leave if won else open).grab_focus()
+		button("Ver mapa" if won else "Reintentar",546,798,580,world if won else open).grab_focus()
 
 func _process(dt):
-	if not visible: return
+	if not visible or phase=="map": return
 	clock += dt
 	elapsed += dt
 	if phase=="resolve" and elapsed>=1.12 and not sound.playing: outcome()
 	queue_redraw()
 
 func _draw():
-	if not visible: return
-	draw_texture_rect(BACK,Rect2(0,0,1672,941),false)
+	if not visible or phase=="map": return
+	if zone==0: draw_texture_rect(BACK,Rect2(0,0,1672,941),false)
+	else: draw_texture_rect_region(SCENES,Rect2(0,0,1672,941),region(SCENES))
 	for i in 35:
 		var pt = Vector2(60+fmod(i*276.4+clock*13,1550),260+145*sin(i*8.6+clock*.7))
 		draw_circle(pt,3+2*sin(clock*2+i),Color("fff1a7aa"))
@@ -247,11 +319,16 @@ func _draw():
 		draw_circle(Vector2.ZERO,178,Color("102c2280"),true,-1,true)
 	var impact = sin(PI*clampf((t-.76)*4,0,1)) if counter else 0.0
 	hero.x -= impact*23
-	draw_set_transform(hero,-.03*cast,Vector2(1,1+.007*sin(clock*3)))
-	draw_texture_rect_region(DUEL,Rect2(-223,-446,446,446),Rect2(0,0,887,887),Color(1,1-.4*impact,1-.45*impact))
+	hero_view.position = hero
+	hero_view.rotation = -.03*cast
+	hero_view.scale = Vector2(.88,.88+.007*sin(clock*3))
+	hero_view.modulate = Color(1,1-.4*impact,1-.45*impact)
 	var shrink = 1.0-smoothstep(.55,1,t) if fight.slime_hp==0 else 1.0
 	draw_set_transform(slime,0,Vector2(1-.055*bounce+.12*hit,1+.065*bounce-.16*hit)*shrink)
-	if shrink>0.01: draw_texture_rect_region(DUEL,Rect2(-182,-364,364,364),Rect2(887,0,887,887),Color(1,1-hit*.55,1-hit*.6))
+	if zone>0 and shrink>0.01:
+		var w = [0,402,420,430,456][zone]
+		draw_texture_rect_region(MONSTERS,Rect2(-w*.5,-w,w,w),region(MONSTERS),Color(1,1-hit*.55,1-hit*.6))
+	elif shrink>0.01: draw_texture_rect_region(DUEL,Rect2(-182,-364,364,364),Rect2(887,0,887,887),Color(1,1-hit*.55,1-hit*.6))
 	draw_set_transform(Vector2.ZERO)
 	if counter and t>.58 and t<.97:
 		for i in 12:
@@ -260,6 +337,8 @@ func _draw():
 			draw_circle(pos,(22-i)*sin(PI*u),Color("b8f354"))
 	if success and t<.69:
 		var tint = Color("ff942b") if move=="fire" else Color("50ffe2")
+		if move=="attack" and hero_view.kit.weapon!="":
+			tint = Color("ffcd53") if weapon_name=="Espada" else Color("8baaff")
 		for i in 24:
 			var u = clampf((t-i*.005)/.43,0,1)
 			var pos = Vector2(586,241).lerp(Vector2(1192,481),u)-Vector2(0,105*sin(PI*u))
@@ -268,3 +347,7 @@ func _draw():
 		for i in 24:
 			var centre = Vector2(1230,465) if move!="heal" else hero-Vector2(0,180)
 			draw_circle(centre+Vector2.from_angle(i*2.4)*hit*(100+i*4),6*hit,tint)
+
+func region(tex):
+	var half = tex.get_size()*.5
+	return Rect2(Vector2((zone-1)%2,int((zone-1)/2.0))*half+Vector2(2,2),half-Vector2(4,4))
