@@ -54,7 +54,7 @@ func apply_kit(kit):
 	match kit.armor:
 		"Armadura de plata": protection = 3
 		"Armadura de bronce": protection = 2
-	max_mana = 3 if kit.cape == "Capa de estrellas" else 2
+	max_mana = 3 if kit.cape == "Capa de estrellas" or kit.cape in preload("res://progress.gd").CLOAKS else 2
 	mana = max_mana
 
 func status():

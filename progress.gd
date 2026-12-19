@@ -4,9 +4,26 @@ extends RefCounted
 # por aprendiz y las claves "gold" (int), "xp" (int) e "items" (Array de nombres).
 # Clave opcional "equipment" (Dictionary ranura -> objeto): las partidas antiguas no la tienen.
 
+const CLOAKS = ["Leaf Cloak", "Storm Cloak", "Frost Cloak", "Ember Cloak", "Twilight Cloak"]
+const CLOAK_COLOURS = ["32dc87", "608aff", "72faff", "ff582c", "da63ff"]
+
+func award_cloak(profile, zone):
+	var item = CLOAKS[zone]
+	if owns(profile,item): return false
+	var bag = items(profile).duplicate()
+	bag.append(item)
+	set_stat(profile,"items",bag)
+	return true
+
 const XP_PER_LEVEL = 100
 # Objeto equipable -> ranura. Un objeto por ranura.
 const EQUIPMENT_SLOTS = {
+	CLOAKS[0]: "cape",
+	CLOAKS[1]: "cape",
+	CLOAKS[2]: "cape",
+	CLOAKS[3]: "cape",
+	CLOAKS[4]: "cape",
+
 	"Bastón lunar": "weapon",
 	"Espada de ámbar": "weapon",
 	"Armadura de plata": "armor",

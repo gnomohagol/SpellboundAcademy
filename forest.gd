@@ -28,6 +28,8 @@ var enemy_before = 0
 var move_duration = 1.1
 var success = false
 var message = ""
+var perfect = true
+var unlocked = false
 var stored = true
 var hidden_controls := []
 
@@ -136,7 +138,11 @@ func world():
 	frame(462,28,748,92,world_panel)
 	label("Adventure Map   ·   %d/5" % done,462,28,748,92,37,world_panel)
 	frame(186,806,1300,95,world_panel)
-	label("You have cleared all five regions!" if done==5 else "Choose a destination. Each victory lifts the fog.",446,811,1012,84,29,world_panel)
+	var count = 0
+	for cloak in game.Progress.CLOAKS:
+		if game.progress.owns(game.profile,cloak): count += 1
+	var hint = "Win without spelling mistakes to earn a cloak." if count<5 else "All cloaks collected! Try them on in the shop."
+	label("Cloaks %d/5   ·   %s" % [count,hint],446,811,1012,84,26,world_panel)
 	var back = button("‹  Academy",215,818,221,leave)
 	back.reparent(world_panel,false)
 	for i in range(mini(5,done+1)):
@@ -188,6 +194,8 @@ func open():
 	turn = 1
 	elapsed = 3
 	move_duration = 1.1
+	perfect = true
+	unlocked = false
 	stored = true
 	refresh()
 	if not game.progress.owns(game.profile,"Bastón de aprendiz"):
@@ -201,7 +209,9 @@ func open():
 		sound.stream = preload("res://ceremony/forest.wav")
 		sound.play()
 	clear()
-	label("Quest %d   ·   %s" % [zone+1,FOES[zone]],120,658,1432,57,38,controls)
+	var cloak = game.Progress.CLOAKS[zone]
+	var quest = cloak+" earned" if game.progress.owns(game.profile,cloak) else "Perfect spelling wins the "+cloak
+	label("%s   ·   %s" % [FOES[zone],quest],120,658,1432,57,38,controls)
 	label("Counterattack: %d damage on a hit, %d on a miss. Healing prevents a hit." % [maxi(0,5+zone-fight.protection-owl_guard),maxi(0,12+zone-fight.protection-owl_guard)],100,718,1472,46,26,controls,Color.WHITE)
 	button("Start battle",576,794,520,start_turn).grab_focus()
 
@@ -290,6 +300,7 @@ func check(value):
 	var old_hp = fight.hp
 	var old_foe = fight.slime_hp
 	if not fight.resolve(move,success): return
+	perfect = perfect and success
 	phase = "resolve"
 	hp_before = old_hp
 	enemy_before = old_foe
@@ -305,6 +316,7 @@ func check(value):
 	if success and move=="heal": message = "Healed!   ·   +%d HP" % (fight.hp-old_hp)
 	if not success: message = "Listen again   ·   %s   ·   Health −%d" % [word.word,old_hp-fight.hp]
 	if fight.claim(game.progress,game.profile):
+		unlocked = perfect and game.progress.award_cloak(game.profile,zone)
 		stored = game.progress.save()==OK
 	clear()
 	refresh()
@@ -333,6 +345,7 @@ func outcome():
 			effects.play()
 		label("Victory at %s!" % PLACES[zone] if won else "Try again!",335,655,1002,65,38,controls)
 		var detail = "+%d gold   ·   +%d XP   ·   %s" % [20+zone*5,30+zone*5,PLACES[zone]] if won else message
+		if unlocked: detail += "   ·   "+game.Progress.CLOAKS[zone]+" unlocked in the shop!"
 		if not stored: detail = "Could not save your reward."
 		label(detail,104,721,1464,57,27,controls,Color.WHITE)
 		button("View map" if won else "Retry",546,798,580,world if won else open).grab_focus()

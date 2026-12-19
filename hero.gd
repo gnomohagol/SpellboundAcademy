@@ -36,7 +36,17 @@ func _draw():
 		cut([359,194,324,49,492,0,500,0,500,176,348,356,322,345,353,245])
 	cut([0,151,108,161,142,188,183,190,224,202,268,187,309,194,369,180,377,216,312,272,283,265,280,288,319,327,326,349,365,393,411,488,0,493])
 	if kit.cape!="":
-		cut([0,260,116,227,150,246,112,265,126,299,104,371,66,407,0,379],Color("665aff"))
+		var progress = preload("res://progress.gd")
+		var index = progress.CLOAKS.find(kit.cape)
+		var tint = Color("665aff") if index<0 else Color(progress.CLOAK_COLOURS[index])
+		cut([0,260,116,227,150,246,112,265,126,299,104,371,66,407,0,379],tint)
+		if index>=0:
+			var centre = Vector2(63,312)
+			for j in range(5+index):
+				var angle = TAU*j/(5+index)+clock*.25
+				var ray = Vector2.from_angle(angle)
+				draw_line(centre+ray*10,centre+ray*28,tint.lightened(.55),3,true)
+			draw_circle(centre,7,Color.WHITE)
 		for i in 12:
 			var p = Vector2(30+i*7,320+35*sin(i*2.7)-i*3)
 			var r = 3+sin(clock*3+i)

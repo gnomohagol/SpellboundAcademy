@@ -1,5 +1,6 @@
 extends Panel
 const Battle = preload("res://battle.gd")
+const CLOAKS = preload("res://progress.gd").CLOAKS
 const SLOTS = preload("res://progress.gd").EQUIPMENT_SLOTS
 const NAMES = {"Bastón lunar":"Moon Staff","Espada de ámbar":"Amber Sword","Armadura de bronce":"Bronze Armour","Armadura de plata":"Silver Armour","Capa de estrellas":"Star Cloak","Hechizo de hielo":"Ice Spell","Insignia solar":"Sun Badge","Búho de nieve":"Snowy Owl","Bastón de aprendiz":"Apprentice Staff","Insignia del bosque":"Forest Badge"}
 var game
@@ -78,7 +79,7 @@ func render():
 	doll.scale = Vector2(.73,.73)
 	doll.setup(game,preview)
 	caption("Current gear" if just_removed else ("Equipped" if active else ("Try it on" if slot!="" else "Collection")),878,119,355,50,24,"8edccc")
-	caption(NAMES[selected],854,167,395,53,28)
+	caption(NAMES.get(selected,selected),854,167,395,53,28)
 	comparison = [[a.attack_damage,b.attack_damage],[a.protection,b.protection],[a.max_mana,b.max_mana]]
 	for i in 3:
 		var row = comparison[i]
@@ -88,12 +89,15 @@ func render():
 	if selected=="Búho de nieve": note = "Hatch an owl to block damage."
 	caption(note,834,419,424,56,19,"e3c18d")
 	var owned = p.owns(key,selected)
-	var price = game.CATALOG[selected]
+	var price = game.CATALOG.get(selected,0)
 	var title = "Buy for %d gold" % price
 	if owned: title = ("Remove" if active else "Equip") if slot!="" else "In your collection"
 	elif gold<price: title = "You need %d more gold" % (price-gold)
 	var action = button(title,582,529,604,68,apply_item,true)
 	action.disabled = (owned and slot=="") or (not owned and gold<price)
+	if selected in CLOAKS and not owned:
+		action.text = "Perfect spelling at "+preload("res://forest.gd").PLACES[CLOAKS.find(selected)]
+		action.disabled = true
 	if selected=="Búho de nieve":
 		action.text = "Visit Pet Nursery"
 		action.disabled = false
@@ -101,7 +105,13 @@ func render():
 	var loot = []
 	for item in ["Bastón de aprendiz","Insignia del bosque"]:
 		if p.owns(key,item): loot.append(NAMES[item])
-	caption("   ·   ".join(loot),60,676,1160,52,23,"ffda87")
+	caption("   ·   ".join(loot),33,663,454,60,20,"ffda87")
+	for i in CLOAKS.size():
+		var item = CLOAKS[i]
+		var prefix = "✓ " if p.owns(key,item) else ""
+		var chip = button(prefix+item.get_slice(" ",0),511+i*150,663,144,55,select.bind(item),item==selected)
+		chip.add_theme_font_size_override("font_size",19)
+		chip.add_theme_color_override("font_color",Color(game.Progress.CLOAK_COLOURS[i]))
 
 func apply_item():
 	if selected=="Búho de nieve":
@@ -109,6 +119,7 @@ func apply_item():
 		return
 	var p = game.progress
 	if not p.owns(game.profile,selected):
+		if selected in CLOAKS: return
 		if not p.buy(game.profile,selected,game.CATALOG[selected]): return
 		status = "Purchased! Select Equip to wear it." if SLOTS.has(selected) else "Added to your collection."
 	elif p.equip(game.profile,selected):
