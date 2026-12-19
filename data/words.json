@@ -1022,5 +1022,705 @@
     "sentence": "The coin is in my pocket.",
     "grade": 7,
     "stage": 2
+  },
+  {
+    "word": "wand",
+    "meaning": "varita",
+    "sentence": "The young witch waved her wand and the candle lit.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "elf",
+    "meaning": "elfo",
+    "sentence": "The elf left a tiny gift by the door.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "gem",
+    "meaning": "gema",
+    "sentence": "A green gem sparkled in the cave.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "cake",
+    "meaning": "tarta",
+    "sentence": "Mum baked a chocolate cake for my birthday.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "lake",
+    "meaning": "lago",
+    "sentence": "We rowed a small boat across the lake.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "farm",
+    "meaning": "granja",
+    "sentence": "There are cows and sheep on my uncle's farm.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "coin",
+    "meaning": "moneda",
+    "sentence": "I found a gold coin under the sofa.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "owl",
+    "meaning": "búho",
+    "sentence": "An owl hooted softly in the dark tree.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "cloud",
+    "meaning": "nube",
+    "sentence": "A grey cloud floated over the hill.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "bread",
+    "meaning": "pan",
+    "sentence": "We had warm bread with butter for breakfast.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "torch",
+    "meaning": "linterna",
+    "sentence": "Take a torch because the tunnel is dark.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "sleep",
+    "meaning": "dormir",
+    "sentence": "The baby dragon likes to sleep all afternoon.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "castle",
+    "meaning": "castillo",
+    "sentence": "The knight rode up to the castle gate.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "wizard",
+    "meaning": "mago",
+    "sentence": "The wizard stirred his bubbling pot.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "potion",
+    "meaning": "poción",
+    "sentence": "She drank the potion and began to glow.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "goblin",
+    "meaning": "goblin",
+    "sentence": "A sneaky goblin hid behind the barrel.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "bridge",
+    "meaning": "puente",
+    "sentence": "We crossed the old bridge over the stream.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "kitchen",
+    "meaning": "cocina",
+    "sentence": "Dad is making soup in the kitchen.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "pillow",
+    "meaning": "almohada",
+    "sentence": "I hugged my pillow and fell asleep.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "basket",
+    "meaning": "cesta",
+    "sentence": "She carried a basket of apples to the market.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "pirate",
+    "meaning": "pirata",
+    "sentence": "The pirate buried his treasure on the beach.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "candle",
+    "meaning": "vela",
+    "sentence": "Please blow out the candle before bed.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "jungle",
+    "meaning": "selva",
+    "sentence": "A parrot screeched in the thick jungle.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "ticket",
+    "meaning": "billete",
+    "sentence": "Have you got your train ticket?",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "mirror",
+    "meaning": "espejo",
+    "sentence": "The mirror in the attic showed a strange room.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "unicorn",
+    "meaning": "unicornio",
+    "sentence": "A white unicorn drank from the silver pool.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "treasure",
+    "meaning": "tesoro",
+    "sentence": "The map led us to the hidden treasure.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "dungeon",
+    "meaning": "mazmorra",
+    "sentence": "The prisoner was locked in a cold dungeon.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "journey",
+    "meaning": "viaje",
+    "sentence": "Our journey to Scotland took six hours.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "whisper",
+    "meaning": "susurrar",
+    "sentence": "Please whisper because the baby is asleep.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "blanket",
+    "meaning": "manta",
+    "sentence": "He wrapped a woollen blanket around his shoulders.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "umbrella",
+    "meaning": "paraguas",
+    "sentence": "Don't forget your umbrella; it looks like rain.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "mountain",
+    "meaning": "montaña",
+    "sentence": "They climbed the mountain before sunrise.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "traveller",
+    "meaning": "viajero",
+    "sentence": "A tired traveller knocked on the inn door.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "village",
+    "meaning": "pueblo",
+    "sentence": "Our village has a tiny church and a bakery.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "shadow",
+    "meaning": "sombra",
+    "sentence": "My shadow grew longer as the sun went down.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "weather",
+    "meaning": "tiempo atmosférico",
+    "sentence": "The weather was warm and sunny all week.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "enchanted",
+    "meaning": "encantado",
+    "sentence": "They wandered through an enchanted forest.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "invisible",
+    "meaning": "invisible",
+    "sentence": "The wizard drank a potion and became invisible.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "adventure",
+    "meaning": "aventura",
+    "sentence": "Reading a good book is an adventure.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "mysterious",
+    "meaning": "misterioso",
+    "sentence": "A mysterious light shone in the window.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "favourite",
+    "meaning": "favorito",
+    "sentence": "Blue is my favourite colour.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "delicious",
+    "meaning": "delicioso",
+    "sentence": "Grandma's apple pie was absolutely delicious.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "vegetable",
+    "meaning": "verdura",
+    "sentence": "Carrots are my favourite vegetable.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "dangerous",
+    "meaning": "peligroso",
+    "sentence": "It is dangerous to swim in the river after a storm.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "enormous",
+    "meaning": "enorme",
+    "sentence": "An enormous dragon slept on the mountain.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "scissors",
+    "meaning": "tijeras",
+    "sentence": "Pass me the scissors so I can cut the paper.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "restaurant",
+    "meaning": "restaurante",
+    "sentence": "We had lunch at an Italian restaurant.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "wardrobe",
+    "meaning": "armario",
+    "sentence": "The coats hung in the wardrobe in the hall.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "astonished",
+    "meaning": "asombrado",
+    "sentence": "She was astonished to see a fox in the classroom.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "sword",
+    "meaning": "espada",
+    "sentence": "The knight lifted his sword high.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "crown",
+    "meaning": "corona",
+    "sentence": "The queen wore a crown of gold.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "cloak",
+    "meaning": "capa",
+    "sentence": "He pulled his cloak tight against the wind.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "quest",
+    "meaning": "misión",
+    "sentence": "The heroes set off on a dangerous quest.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "witch",
+    "meaning": "bruja",
+    "sentence": "The witch stirred her cauldron at midnight.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "ghost",
+    "meaning": "fantasma",
+    "sentence": "They say a ghost lives in the old tower.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "tower",
+    "meaning": "torre",
+    "sentence": "A lonely light burned in the tower.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "flame",
+    "meaning": "llama",
+    "sentence": "The flame flickered and went out.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "shield",
+    "meaning": "escudo",
+    "sentence": "She raised her shield to block the arrow.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "cave",
+    "meaning": "cueva",
+    "sentence": "We sheltered from the rain in a cave.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "mist",
+    "meaning": "neblina",
+    "sentence": "Thick mist covered the valley this morning.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "wolf",
+    "meaning": "lobo",
+    "sentence": "A grey wolf howled at the moon.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "phoenix",
+    "meaning": "fénix",
+    "sentence": "The phoenix rose from the ashes.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "dwarf",
+    "meaning": "enano",
+    "sentence": "The dwarf dug deep into the mountain.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "legend",
+    "meaning": "leyenda",
+    "sentence": "According to legend, a dragon guards the lake.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "riddle",
+    "meaning": "acertijo",
+    "sentence": "Can you solve this riddle?",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "cavern",
+    "meaning": "caverna",
+    "sentence": "Water dripped inside the vast cavern.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "goblet",
+    "meaning": "copa",
+    "sentence": "The king raised his golden goblet.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "banner",
+    "meaning": "estandarte",
+    "sentence": "A red banner flew above the castle.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "lantern",
+    "meaning": "farol",
+    "sentence": "She carried a lantern down the dark path.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "scroll",
+    "meaning": "pergamino",
+    "sentence": "The wizard unrolled an ancient scroll.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "fortune",
+    "meaning": "fortuna",
+    "sentence": "He made his fortune selling spices.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "mermaid",
+    "meaning": "sirena",
+    "sentence": "A mermaid sang beside the rocks.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "harvest",
+    "meaning": "cosecha",
+    "sentence": "The harvest was good this autumn.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "silence",
+    "meaning": "silencio",
+    "sentence": "A sudden silence fell over the room.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "sorcerer",
+    "meaning": "hechicero",
+    "sentence": "The sorcerer cast a spell on the door.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "prophecy",
+    "meaning": "profecía",
+    "sentence": "An old prophecy spoke of a hero from the north.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "guardian",
+    "meaning": "guardián",
+    "sentence": "A stone guardian stood at the gate.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "labyrinth",
+    "meaning": "laberinto",
+    "sentence": "They got lost in the labyrinth of tunnels.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "banquet",
+    "meaning": "banquete",
+    "sentence": "The king held a banquet for his guests.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "gallery",
+    "meaning": "galería",
+    "sentence": "We visited an art gallery on Saturday.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "mixture",
+    "meaning": "mezcla",
+    "sentence": "Stir the mixture until it is smooth.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "passage",
+    "meaning": "pasadizo",
+    "sentence": "A secret passage led behind the bookcase.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "ancestor",
+    "meaning": "antepasado",
+    "sentence": "My ancestor sailed here two hundred years ago.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "thousand",
+    "meaning": "mil",
+    "sentence": "A thousand stars shone above the desert.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "vanish",
+    "meaning": "desaparecer",
+    "sentence": "The magician made the rabbit vanish.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "hostile",
+    "meaning": "hostil",
+    "sentence": "The crowd was hostile to the strangers.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "enchantment",
+    "meaning": "encantamiento",
+    "sentence": "The enchantment broke at the stroke of midnight.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "extraordinary",
+    "meaning": "extraordinario",
+    "sentence": "She has an extraordinary talent for music.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "apprentice",
+    "meaning": "aprendiz",
+    "sentence": "The apprentice learned his first spell.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "mischievous",
+    "meaning": "travieso",
+    "sentence": "The mischievous pixie hid my shoes.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "vocabulary",
+    "meaning": "vocabulario",
+    "sentence": "Reading helps you build your vocabulary.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "reluctant",
+    "meaning": "reacio",
+    "sentence": "He was reluctant to enter the dark cellar.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "temperature",
+    "meaning": "temperatura",
+    "sentence": "The temperature dropped sharply overnight.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "sophisticated",
+    "meaning": "sofisticado",
+    "sentence": "The robot had a sophisticated design.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "unfortunately",
+    "meaning": "desgraciadamente",
+    "sentence": "Unfortunately, the shop was already closed.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "responsibility",
+    "meaning": "responsabilidad",
+    "sentence": "Looking after a pet is a big responsibility.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "tournament",
+    "meaning": "torneo",
+    "sentence": "The knights gathered for the tournament.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "suspicious",
+    "meaning": "sospechoso",
+    "sentence": "The guard noticed a suspicious shadow.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "shimmering",
+    "meaning": "reluciente",
+    "sentence": "The shimmering lake looked like silver.",
+    "grade": 7,
+    "stage": 4
   }
 ]

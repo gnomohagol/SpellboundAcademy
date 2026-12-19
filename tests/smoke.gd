@@ -13,7 +13,7 @@ func run():
 	await process_frame
 	if DisplayServer.get_name() != "headless":
 		root.get_texture().get_image().save_png("/tmp/spell_preview.png")
-	assert(game.db.size()==160 and game.deck.size()==79)
+	assert(game.db.size()==260 and game.deck.size()==129)
 	assert(game.current.stage==1 and game.current.word.length()==3)
 	for w in game.db:
 		assert(load("res://student/%s.wav" % w.word).get_length()>0)
@@ -21,7 +21,7 @@ func run():
 			assert(load("res://voice/%s_%s.wav" % [w.word,kind]).get_length()>0)
 	game.field.text = "zzz"
 	game.submit()
-	assert(game.stat("gold")==0 and game.deck.size()==80)
+	assert(game.stat("gold")==0 and game.deck.size()==130)
 	for i in 7:
 		game.submit()
 		if game.menu.visible:

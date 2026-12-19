@@ -103,6 +103,14 @@ func _ready():
 	hide()
 
 const PLACES = ["Enchanted Forest","Ruined Tower","Crystal Glacier","Ash Volcano","Midnight Castle"]
+const WILD = ["Forest Spider","Skeleton Guard","Frost Wolf","Lava Bat","Shadow Wraith"]
+const WILD_RECTS = [Rect2(843,51,400,310),Rect2(28,391,374,394),Rect2(414,400,414,380),Rect2(835,413,416,302),Rect2(12,803,391,425)]
+const REALM = preload("res://art/realm.png")
+var skirmish = false
+
+func opponent():
+	return WILD[zone] if skirmish else FOES[zone]
+
 const FOES = ["Forest Slime","Tower Goblin","Ice Golem","Fire Salamander","Amethyst Dragon"]
 const PINS = [Vector2(210,587),Vector2(508,291),Vector2(845,539),Vector2(1160,254),Vector2(1491,473)]
 const SCENES = preload("res://art/scenes.png")
@@ -159,9 +167,10 @@ func world():
 		if i==mini(4,done): marker.grab_focus()
 	controls.hide()
 
-func visit(index):
+func visit(index,optional=false):
 	if index<0 or index>=5 or index>game.progress.cleared(game.profile): return
 	zone = index
+	skirmish = optional
 	open()
 
 func pause_academy():
@@ -184,7 +193,7 @@ func open():
 	controls.show()
 	fight = Battle.new()
 	fight.configure(game.progress,game.profile)
-	fight.encounter(zone)
+	fight.encounter(zone,skirmish)
 	foe_fx.reset()
 	companion.setup(game.nursery,fight)
 	dragon_bonus = 2*maxi(0,fight.pet_stage) if fight.pet_id=="dragon" else 0
@@ -211,13 +220,14 @@ func open():
 		game.persist()
 	phase = "intro"
 	sound.stop()
-	if zone==0:
+	if zone==0 and not skirmish:
 		sound.stream = preload("res://ceremony/forest.wav")
 		sound.play()
 	clear()
 	var cloak = game.Progress.CLOAKS[zone]
 	var quest = cloak+" earned" if game.progress.owns(game.profile,cloak) else "Perfect spelling wins the "+cloak
-	label("%s   ·   %s" % [FOES[zone],quest],120,658,1432,57,38,controls)
+	if skirmish: quest = "Side battle   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
+	label("%s   ·   %s" % [opponent(),quest],120,658,1432,57,38,controls)
 	label("Counterattack: %d damage on a hit, %d on a miss. Healing prevents a hit." % [maxi(0,5+zone-fight.protection-owl_guard),maxi(0,12+zone-fight.protection-owl_guard)],100,718,1472,46,26,controls,Color.WHITE)
 	button("Start battle",576,794,520,start_turn).grab_focus()
 
@@ -233,10 +243,10 @@ func refresh():
 	hp_text.text = "%s   ·   %d/60   ·   Mana %d/%d" % [game.stat("alias","Apprentice"),hp,fight.mana,fight.max_mana]
 	hp_text.add_theme_font_size_override("font_size",22 if game.stat("alias","").length()>9 else 26)
 	var weaknesses = PackedStringArray()
-	for element in Battle.WEAKNESSES[zone]:
+	for element in fight.weaknesses():
 		weaknesses.append(element.capitalize())
 	weakness_text.text = "Weak to " + " & ".join(weaknesses) + "   ·   +50%"
-	foe_text.text = "%s   ·   %d/%d" % [FOES[zone],foe,fight.enemy_max]
+	foe_text.text = "%s   ·   %d/%d" % [opponent(),foe,fight.enemy_max]
 	life.value = hp
 	enemy.value = foe
 
@@ -287,7 +297,7 @@ func start_turn():
 		if compact: action.size.y = 54
 		if options.size()>=4: action.add_theme_font_size_override("font_size",21)
 		if i==0: action.grab_focus()
-		var advantage = opt[0] in Battle.WEAKNESSES[zone]
+		var advantage = opt[0] in fight.weaknesses()
 		var detail = levels[opt[4]]+("   ·   Free" if i==0 else "   ·   1 mana")
 		if advantage: detail += "   ·   +%d vs foe" % fight.weakness_bonus(opt[0])
 		label(detail,x,y+(54 if compact else 81),width,38,20,controls,Color("a2ffbb") if advantage else GOLD)
@@ -350,10 +360,10 @@ func check(value):
 	message = "Correct!   ·   Enemy −%d   ·   Health %+d" % [old_foe-fight.slime_hp,fight.hp-old_hp]
 	if success and move=="ice": message = "Frozen!   ·   Enemy −%d   ·   No counterattack" % (old_foe-fight.slime_hp)
 	if success and move=="heal": message = "Healed!   ·   +%d HP" % (fight.hp-old_hp)
-	if success and move in Battle.WEAKNESSES[zone]: message = "Weakness!   ·   "+message
+	if success and move in fight.weaknesses(): message = "Weakness!   ·   "+message
 	if not success: message = "Listen again   ·   %s   ·   Health −%d" % [word.word,old_hp-fight.hp]
 	if fight.claim(game.progress,game.profile):
-		unlocked = perfect and game.progress.award_cloak(game.profile,zone)
+		unlocked = not skirmish and perfect and game.progress.award_cloak(game.profile,zone)
 		stored = game.progress.save()==OK
 	clear()
 	refresh()
@@ -362,7 +372,7 @@ func check(value):
 	if fight.pet_effect>0:
 		caption = game.nursery.display_name(fight.pet_id)+"  ·  "+companion.NAMES[fight.pet_id]
 	if fight.enemy_strikes:
-		var attack = FOES[zone]+"  ·  "+fight.enemy_power()
+		var attack = opponent()+"  ·  "+fight.enemy_power()
 		if fight.pet_effect>0:
 			label(caption,154,773,650,66,28,controls,Color("9bf3df"))
 			label(attack,826,773,709,66,28,controls,Color("ffd19a"))
@@ -382,9 +392,10 @@ func outcome():
 			effects.stream = preload("res://ceremony/chimes.wav")
 			effects.play()
 		label("Victory at %s!" % PLACES[zone] if won else "Try again!",335,655,1002,65,38,controls)
-		var detail = "+%d gold   ·   +%d XP   ·   %s" % [20+zone*5,30+zone*5,PLACES[zone]] if won else message
+		var detail = "+%d gold   ·   +%d XP   ·   %s" % [fight.gold_reward(),fight.xp_reward(),PLACES[zone]] if won else message
+		if won and skirmish: detail = "+%d gold   ·   +%d XP   ·   %s defeated" % [fight.gold_reward(),fight.xp_reward(),opponent()]
 		if unlocked: detail += "   ·   "+game.Progress.CLOAKS[zone]+" unlocked in the shop!"
-		if not stored: detail = "Could not save your reward."
+		if won and not stored: detail = "Could not save your reward."
 		label(detail,104,721,1464,57,27,controls,Color.WHITE)
 		button("View map" if won else "Retry",546,798,580,world if won else open).grab_focus()
 
@@ -422,7 +433,10 @@ func _draw():
 	var shrink = 1.0-smoothstep(.55,1,t) if fight.slime_hp==0 else 1.0
 	var normal = MONSTERS if zone>0 else DUEL
 	var rect = region(MONSTERS) if zone>0 else Rect2(887,0,887,887)
-	foe_fx.draw_foe(self,zone,normal,rect,[364,402,420,430,456][zone],hit,shrink,clock)
+	if skirmish:
+		normal = REALM
+		rect = WILD_RECTS[zone]
+	foe_fx.draw_foe(self,zone,normal,rect,[364,402,420,430,456][zone],hit,shrink,clock,skirmish)
 	if success and t<.69:
 		if move in SpellFX.TINT:
 			SpellFX.cast(self,move,t,hero)

@@ -49,7 +49,7 @@ func _init(save_path = "user://apprentices.cfg"):
 		for section in data.get_sections():
 			for key in ["gold","xp","model"]:
 				var value = get_stat(section,key)
-				if typeof(value)!=TYPE_INT or value<0 or (key=="model" and value>3):
+				if typeof(value)!=TYPE_INT or value<0 or (key=="model" and value>5):
 					load_error = ERR_INVALID_DATA
 			if not items(section) is Array or not get_stat(section,"alias","") is String:
 				load_error = ERR_INVALID_DATA

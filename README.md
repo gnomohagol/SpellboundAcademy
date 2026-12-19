@@ -4,7 +4,11 @@ A local British English spelling adventure for Godot 4.4.1. On this Linux machin
 
 ## Academy
 
-Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. The first three correct answers unlock character selection and naming. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 80 words per grade. Missed words return later in the session.
+Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. The first three correct answers unlock character selection and naming. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 130 words per grade. Missed words return later in the session.
+
+## New apprentices and side battles
+
+Choose Elf or Gnome alongside the four original portraits. On each regional trail, select the creature or its name to start a shorter battle. The Forest Spider, Skeleton Guard, Frost Wolf, Lava Bat and Shadow Wraith award gold and XP. Defeat the main enemy to open the next region or earn a cloak.
 
 ## Pet Nursery
 

@@ -21,6 +21,7 @@ var reveal_time := 0.0
 
 func unveil():
 	veil = face.duplicate()
+	veil.scale = Vector2(.35,.35)
 	veil.texture = preload("res://art/hood.svg")
 	veil.position = Vector2(1185,168)
 	veil.visible = true
@@ -80,7 +81,8 @@ func set_model(index):
 	face.visible = index != 0
 	if index:
 		face.texture = preload("res://enrolment.gd").portrait(index)
-		face.position.x = 1185 if index < 0 else [0,1185,1197,1183][index]
+		face.scale = Vector2.ONE*(.67 if index>=4 else .35)
+		face.position.x = 1185 if index < 0 else [0,1185,1197,1183,1190,1192][index]
 
 func celebrate():
 	cheer = 0.0
@@ -189,13 +191,13 @@ func _draw():
 	if model >= 0 and (not veil or reveal_time > 0.8):
 		var happy := cheer < 0.75
 		var b := maxf(blink(3.9,0.6),smoothstep(0,0.12,cheer)*(1-smoothstep(0.54,0.74,cheer)))
-		var eye_l = [Vector2(1252,302),Vector2(1258,296),Vector2(1259,294),Vector2(1250,297)][model]
-		var eye_r = [Vector2(1302,295),Vector2(1306,287),Vector2(1307,284),Vector2(1302,288)][model]
-		var skin = [Color("ffb77f"),Color("dc844f"),Color("ffb686"),Color("ed9b62")][model]
+		var eye_l = [Vector2(1252,302),Vector2(1258,296),Vector2(1259,294),Vector2(1250,297),Vector2(1251,279),Vector2(1254,273)][model]
+		var eye_r = [Vector2(1302,295),Vector2(1306,287),Vector2(1307,284),Vector2(1302,288),Vector2(1293,278),Vector2(1289,280)][model]
+		var skin = [Color("ffb77f"),Color("dc844f"),Color("ffb686"),Color("ed9b62"),Color("f7b578"),Color("ee9b61")][model]
 		lid(eye_l,Vector2(9,12),b,skin,happy)
 		lid(eye_r,Vector2(16,13),b,skin,happy)
 		if student_mouth>0.09:
-			var lip = [Vector2(1274,334),Vector2(1279,328),Vector2(1280,326),Vector2(1275,329)][model]
+			var lip = [Vector2(1274,334),Vector2(1279,328),Vector2(1280,326),Vector2(1275,329),Vector2(1265,311),Vector2(1267,309)][model]
 			var radius := 2+student_mouth*7
 
 			draw_set_transform_matrix(joints.Apprentice.transform*Transform2D(-0.2,Vector2(16,radius),0,lip))

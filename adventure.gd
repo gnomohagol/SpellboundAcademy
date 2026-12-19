@@ -157,6 +157,18 @@ func trail():
 	txt(objective(z),72,747,1110,64,25)
 	txt(CLUE[z] if not region().get("found",false) else ("Chest opened" if region().get("hits",0)==2 else "Secret chest found! Return to "+SPOTS[z][1]+"."),72,809,1110,66,23,"b8ede1")
 	btn("Battle now",1210,783,365,battle,true)
+	var wild = AtlasTexture.new()
+	wild.atlas = f.REALM
+	wild.region = f.WILD_RECTS[z]
+	var creature = g.place(TextureButton.new(),1325,385,176,160,self)
+	creature.ignore_texture_size = true
+	creature.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	creature.texture_normal = wild
+	creature.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	creature.focus_mode = FOCUS_NONE
+	creature.tooltip_text = "Side battle · "+f.WILD[z]
+	creature.pressed.connect(battle.bind(true))
+	stops.append(btn(f.WILD[z],1235,552,345,battle.bind(true)))
 
 func travel(i,hero):
 	if moving: return
@@ -177,9 +189,10 @@ func travel(i,hero):
 		tween.tween_property(hero,"position",PTS[step]-Vector2(0,39),.34).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(arrive.bind(i))
 
-func battle():
+func battle(optional=false):
+	if moving: return
 	close()
-	f.visit(z)
+	f.visit(z,optional)
 
 func arrive(i):
 	moving = false

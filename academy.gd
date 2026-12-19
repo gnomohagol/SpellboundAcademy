@@ -228,8 +228,8 @@ func build_deck():
 		var stage = item.get("stage",3 if item.word.length() <= grade+1 else 4)
 		groups[stage-1].append(item)
 	for group in groups: group.shuffle()
-	var warmup = groups[0].slice(0,4)
-	groups[0] = groups[0].slice(4)
+	var warmup = groups[0].filter(func(row): return row.word.length()<=grade-3).slice(0,4)
+	for row in warmup: groups[0].erase(row)
 	var earned = int(stat("xp")/15.0)
 	var unlocked = 1 if earned<16 else (2 if earned<32 else (3 if earned<48 else 4))
 	var mixed = []

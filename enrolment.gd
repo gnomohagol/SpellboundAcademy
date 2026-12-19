@@ -26,6 +26,11 @@ static func portrait(index):
 	if index == HOODED:
 		return preload("res://art/hood.svg")
 	var tex = AtlasTexture.new()
+	if index in [4,5]:
+		tex.atlas = preload("res://art/realm.png")
+		tex.region = Rect2(46 if index==4 else 444,25,350,350)
+		tex.filter_clip = true
+		return tex
 	tex.atlas = ART if index == 0 else FACES
 	tex.region = Rect2(31,25,120,121) if index == 0 else Rect2((index-1)*724,0,724,724)
 	return tex
@@ -129,9 +134,16 @@ func customise():
 	clear_panel()
 	heading = label_at("Choose your character",22,40,GOLD)
 	label_at("Trial complete! Select your portrait to change your look later.",78,23)
-	for i in 4:
-		var b = button_at("",60+i*230,149,210,187)
-		picture(b,i,26,10,158)
+	for i in 6:
+		var b = button_at("",33+i*161,140,149,202)
+		picture(b,i,6,8,137)
+		var title = game.place(Label.new(),0,144,149,43,b)
+		title.text = ["Apprentice","Apprentice","Apprentice","Apprentice","Elf","Gnome"][i]
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.mouse_filter = MOUSE_FILTER_IGNORE
+		title.add_theme_font_size_override("font_size",22)
+		preload("res://heraldry.gd").lettering(title)
+		title.modulate = GOLD
 		b.pressed.connect(select_model.bind(i))
 		choices.append(b)
 	select_model(game.stat("model"))

@@ -20,7 +20,7 @@ const WEAKNESSES = [["earth"], ["lightning"], ["fire"], ["water", "ice"], ["ligh
 
 # Bonus por debilidad: la mitad del daño base si el enemigo de la zona es vulnerable.
 func weakness_bonus(element):
-	if element in WEAKNESSES[clampi(zone, 0, WEAKNESSES.size() - 1)]:
+	if element in weaknesses():
 		return roundi(ELEMENTS[element][2] * 0.5)
 	return 0
 
@@ -38,9 +38,16 @@ var claimed = false
 var zone = 0
 var enemy_max = 45
 
-func encounter(index):
+var skirmish = false
+const WILD_WEAKNESSES = [["fire"],["light"],["fire"],["water","ice"],["light"]]
+
+func weaknesses():
+	return (WILD_WEAKNESSES if skirmish else WEAKNESSES)[zone]
+
+func encounter(index,optional=false):
+	skirmish = optional
 	zone = index
-	enemy_max = [45,60,75,90,105][zone]
+	enemy_max = (30+zone*10) if skirmish else [45,60,75,90,105][zone]
 	slime_hp = enemy_max
 
 var attack_damage = 15
@@ -144,11 +151,18 @@ func resolve(action: String, correct: bool) -> bool:
 	mana = maxi(mana, 0)
 	return true
 
+func gold_reward():
+	return 10+zone*2 if skirmish else 20+zone*5
+
+func xp_reward():
+	return 15+zone*2 if skirmish else 30+zone*5
+
 # Recompensa única por victoria. No guarda: el llamador debe invocar persist().
 func claim(progress, profile) -> bool:
 	if status() != "won" or claimed: return false
 	claimed = true
-	progress.reward(profile, 20+zone*5, 30+zone*5)
+	progress.reward(profile,gold_reward(),xp_reward())
+	if skirmish: return true
 	progress.set_stat(profile,"cleared",maxi(progress.cleared(profile),zone+1))
 	if not progress.owns(profile, BADGE):
 		var bag = progress.items(profile).duplicate()

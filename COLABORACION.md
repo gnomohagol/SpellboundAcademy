@@ -68,3 +68,5 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 - 2026-12-19 · Codex en codex/beta-elementos. Siete efectos de magia con audio propio, seis diseños de bastón y prueba gráfica. Álvaro autoriza a Claude a publicar esta beta en GitHub. Se usa el repositorio privado gnomohagol/SpellboundAcademy sin partidas personales.
 
 - 2026-12-19 · Codex y Claude en codex/debilidades-elementales. Claude implementó la matriz de debilidades y las pruebas del motor. Codex integró las placas de fantasía, el anticipo de daño y la prueba de combate del gólem de hielo.
+
+- 2026-12-19 · Codex y Claude en codex/elfo-gnomo. Claude preparó cien entradas nuevas de vocabulario. Codex integró las voces, los personajes elfo y gnomo, cinco encuentros opcionales y las pruebas de perfil, recompensas y selección. El banco contiene 130 palabras por curso.

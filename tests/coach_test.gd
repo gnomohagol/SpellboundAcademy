@@ -22,8 +22,9 @@ func run():
 	for grade in [6,7]:
 		game.grade = grade
 		game.reset_round()
-		for i in 32:
-			assert(game.current.stage == (1 if i<16 else 2))
+		var first = game.db.filter(func(row): return row.grade==grade and row.get("stage",0)==1).size()
+		for i in first+16:
+			assert(game.current.stage == (1 if i<first else 2))
 			game.next_word()
 		game.reset_round()
 	game.field.text = game.current.word
