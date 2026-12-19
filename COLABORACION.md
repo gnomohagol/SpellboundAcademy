@@ -60,3 +60,5 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 - 2026-12-19 · Codex en codex/elemental-cloaks. Cinco retos de ortografía perfecta con capas regionales, probador y guardado mediante el inventario existente. Las regiones se pueden repetir.
 
 - 2026-12-19 · Codex en codex/diseno-aventura. Propuesta en docs/aventura.md. Implementación pendiente de indicaciones de Álvaro.
+
+- 2026-12-19 · Codex en codex/claridad-dictado. Regenerados los 160 dictados con «The word is…» al ritmo de las frases, que se conservan intactas. Actualizadas las animaciones de voz.

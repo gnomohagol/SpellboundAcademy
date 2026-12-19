@@ -15,19 +15,11 @@ lines = {"ask":"What is your name, young apprentice?",
          "fallback":"Welcome to Spellbound Academy, young apprentice!",
          "forest":"Take this staff, young apprentice. Cast your spells and clear the bridge!"}
 
-# Treat isolated prompts as complete utterances so final stops are released.
-MONOSYLLABLES = set("""
-climb choose breathe height weight straight queue sun map red cat dog hat bag pen bed
-box cup fox bus big run top milk frog fish star hand jump book tree rain moon lamp nest
-tent sand ship wind pond bell gold king rock park desk bird play help fast pink snow
-boat ring shop spell green plant leaf frost spark flame
-""".split())
-
 def render(text, single=False):
     pace = 1.21
     if single:
-        pace = 1.48 if text.lower() in MONOSYLLABLES else 1.34
-        text += "."
+        # Keep the target in a short utterance at the same pace as the examples.
+        text = f"The word is {text}."
     buf = io.BytesIO()
     with wave.open(buf, "wb") as stream:
         voice.synthesize_wav(text, stream, SynthesisConfig(length_scale=pace, noise_scale=.38, noise_w_scale=.25))
@@ -35,7 +27,10 @@ def render(text, single=False):
     return buf.getvalue()
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--bank"]:
+    if sys.argv[1:] == ["--words"]:
+        for row in json.loads((root/"data/words.json").read_text()):
+            (root/"voice"/(row["word"]+"_word.wav")).write_bytes(render(row["word"], True))
+    elif sys.argv[1:] == ["--bank"]:
         for row in json.loads((root/"data/words.json").read_text()):
             for kind in ("word","sentence"):
                 path = root/"voice"/(row["word"]+"_"+kind+".wav")
