@@ -4,7 +4,8 @@ extends RefCounted
 const MAX_HP = 60
 const MAX_SLIME_HP = 45
 const BADGE = "Insignia del bosque"
-const ACTIONS = ["attack", "fire", "heal"]
+const ACTIONS = ["attack", "fire", "heal", "ice"]
+var ice_known = false
 
 var hp = 60
 var slime_hp = 45
@@ -42,6 +43,7 @@ func enemy_power() -> String:
 # Aplica el equipo del perfil. Llamar antes de combatir: reinicia el maná inicial.
 func configure(progress, profile) -> void:
 	apply_kit(progress.loadout(profile))
+	ice_known = progress.owns(profile,"Hechizo de hielo")
 	pet_id = progress.active_pet(profile)
 	pet_stage = progress.pet_stage(profile, pet_id) if pet_id != "" else -1
 
@@ -68,6 +70,7 @@ func resolve(action: String, correct: bool) -> bool:
 	enemy_strikes = false
 	enemy_damage = 0
 	if status() != "playing" or not action in ACTIONS: return false
+	if action == "ice" and not ice_known: return false
 	if action != "attack" and mana < 1: return false
 	var stage = maxi(pet_stage, 0)
 	var dragon_bonus = 2 * stage if pet_id == "dragon" else 0
@@ -81,6 +84,9 @@ func resolve(action: String, correct: bool) -> bool:
 				mana -= 1
 				slime_hp -= 25 + dragon_bonus
 				pet_effect = mini(foe_before, 25 + dragon_bonus) - mini(foe_before, 25)
+			"ice":
+				mana -= 1
+				slime_hp -= 18
 			"heal":
 				mana -= 1
 				hp += 20
@@ -89,7 +95,7 @@ func resolve(action: String, correct: bool) -> bool:
 	var strike = 0
 	if not correct:
 		strike = 12 + zone
-	elif action != "heal" and slime_hp > 0:
+	elif action not in ["heal","ice"] and slime_hp > 0:
 		strike = 5 + zone
 	if strike > 0:
 		enemy_strikes = true

@@ -5,6 +5,7 @@ const DUEL = preload("res://art/duel.png")
 const GOLD = Color("ffda85")
 const INK = "10282bf5"
 var game
+var adventure = preload("res://adventure.gd").new()
 var fight
 var phase = "intro"
 var move = ""
@@ -96,6 +97,8 @@ func _ready():
 	add_child(companion)
 	world_panel.size = size
 	add_child(world_panel)
+	add_child(adventure)
+	adventure.setup(self)
 	world_panel.hide()
 	hide()
 
@@ -115,6 +118,7 @@ var stage = 1
 var weapon_name = ""
 
 func world():
+	adventure.close()
 	if game.stat("xp")<45 or game.stat("alias","")=="": return
 	pause_academy()
 	phase = "map"
@@ -143,11 +147,13 @@ func world():
 		if game.progress.owns(game.profile,cloak): count += 1
 	var hint = "Win without spelling mistakes to earn a cloak." if count<5 else "All cloaks collected! Try them on in the shop."
 	label("Cloaks %d/5   ·   %s" % [count,hint],446,811,1012,84,26,world_panel)
+	var diary = button("Journal",1250,38,190,adventure.journal)
+	diary.reparent(world_panel,false)
 	var back = button("‹  Academy",215,818,221,leave)
 	back.reparent(world_panel,false)
 	for i in range(mini(5,done+1)):
 		var pos = PINS[i]
-		var marker = button(("✓  " if i<done else str(i+1)+"   ")+PLACES[i],pos.x-155,pos.y-35,310,visit.bind(i),"1c564e" if i<done else "814622")
+		var marker = button(("✓  " if i<done else str(i+1)+"   ")+PLACES[i],pos.x-155,pos.y-35,310,adventure.explore.bind(i),"1c564e" if i<done else "814622")
 		marker.reparent(world_panel,false)
 		marker.add_theme_font_size_override("font_size",23)
 		if i==mini(4,done): marker.grab_focus()
@@ -238,6 +244,7 @@ func clear():
 	button("‹  Map",111,659,210,world,"314247")
 
 func leave():
+	adventure.close()
 	companion.reset()
 	foe_fx.reset()
 	sound.stop()
@@ -254,18 +261,29 @@ func start_turn():
 	sound.stop()
 	clear()
 	label("Turn %d   ·   Choose your move" % turn,340,665,992,55,35,controls)
-	button("%s   ·   %d damage" % [weapon_name,fight.attack_damage+dragon_bonus],173,753,420,choose.bind("attack")).grab_focus()
-	button("Fireball   ·   %d damage" % (25+dragon_bonus),626,753,420,choose.bind("fire"),"8c3925",fight.mana>0)
-	button("Heal   ·   +20 HP",1079,753,420,choose.bind("heal"),"385483",fight.mana>0 and fight.hp<60)
 	var levels = ["Easy","Medium","Hard","Expert"]
 	var tier = [0,0,1,1,2][zone]
-	for i in 3:
-		label([levels[tier]+"   ·   Free",levels[tier+1]+"   ·   1 mana","Easy   ·   1 mana"][i],173+453*i,834,420,48,23,controls)
+	var options = [
+		["attack", "%s   ·   %d damage" % [weapon_name,fight.attack_damage+dragon_bonus], "225650", true, tier],
+		["fire", "Fireball   ·   %d damage" % (25+dragon_bonus), "8c3925", fight.mana>0, tier+1],
+		["heal", "Heal   ·   +20 HP", "385483", fight.mana>0 and fight.hp<60, 0],
+	]
+	if fight.ice_known:
+		options.append(["ice", "Ice Spell   ·   18 damage", "245382", fight.mana>0, tier+1])
+	for i in options.size():
+		var opt = options[i]
+		var x = 110+i*366 if fight.ice_known else 173+453*i
+		var width = 350 if fight.ice_known else 420
+		var action = button(opt[1],x,753,width,choose.bind(opt[0]),opt[2],opt[3])
+		if fight.ice_known: action.add_theme_font_size_override("font_size",22)
+		if i==0: action.grab_focus()
+		label(levels[opt[4]]+("   ·   Free" if i==0 else "   ·   1 mana"),x,834,width,48,23,controls)
 
 func choose(action):
 	if phase!="choose": return
+	if action=="ice" and (not fight.ice_known or fight.mana<1): return
 	move = action
-	stage = [1,1,2,2,3][zone] + (1 if move=="fire" else 0)
+	stage = [1,1,2,2,3][zone] + (1 if move in ["fire","ice"] else 0)
 	if move=="heal": stage=1
 	if not bags.has(stage) or bags[stage].is_empty():
 		bags[stage] = game.db.filter(func(row): return row.grade==game.grade and row.get("stage",3 if row.word.length()<=game.grade+1 else 4)==stage)
@@ -273,7 +291,7 @@ func choose(action):
 	word = bags[stage].pop_back()
 	phase = "spell"
 	clear()
-	var title = {"attack":weapon_name,"fire":"Fireball","heal":"Healing"}[move]
+	var title = {"attack":weapon_name,"fire":"Fireball","heal":"Healing","ice":"Ice Spell"}[move]
 	label(title+"   ·   Listen and type the word",330,664,1012,60,34,controls)
 	button("Repeat",141,781,213,listen)
 	button("Hear a sentence",967,781,229,listen.bind("sentence"))
@@ -313,6 +331,7 @@ func check(value):
 	sound.stream = load("res://student/%s.wav" % word.word) if success else load("res://voice/%s_word.wav" % word.word)
 	sound.play()
 	message = "Correct!   ·   Enemy −%d   ·   Health %+d" % [old_foe-fight.slime_hp,fight.hp-old_hp]
+	if success and move=="ice": message = "Frozen!   ·   Enemy −%d   ·   No counterattack" % (old_foe-fight.slime_hp)
 	if success and move=="heal": message = "Healed!   ·   +%d HP" % (fight.hp-old_hp)
 	if not success: message = "Listen again   ·   %s   ·   Health −%d" % [word.word,old_hp-fight.hp]
 	if fight.claim(game.progress,game.profile):
@@ -387,6 +406,7 @@ func _draw():
 	foe_fx.draw_foe(self,zone,normal,rect,[364,402,420,430,456][zone],hit,shrink,clock)
 	if success and t<.69:
 		var tint = Color("ff942b") if move=="fire" else Color("50ffe2")
+		if move=="ice": tint = Color("98dbff")
 		if move=="attack" and hero_view.kit.weapon!="":
 			tint = Color("ffcd53") if weapon_name=="Sword" else Color("8baaff")
 		for i in 24:

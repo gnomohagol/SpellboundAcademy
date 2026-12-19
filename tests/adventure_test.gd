@@ -1,0 +1,121 @@
+extends SceneTree
+var game
+var scene
+
+func _initialize():
+	if OS.get_environment("SPELL_TEST")!="1" or not OS.get_environment("XDG_DATA_HOME").begins_with("/tmp/"):
+		quit(1)
+		return
+	call_deferred("run")
+
+func capture(title):
+	if DisplayServer.get_name()=="headless": return
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(OS.get_environment("XDG_DATA_HOME")+"/"+title+".png")
+
+func run():
+	game = load("res://academy.tscn").instantiate()
+	root.add_child(game)
+	scene = game.forest
+	game.menu.enter(2)
+	game.profile = "Test"
+	game.put("alias","Willow")
+	game.put("xp",45)
+	game.put("gold",100)
+	game.refresh()
+	var a = scene.adventure
+	await capture("academy")
+	game.enter_forest()
+	for button in scene.world_panel.get_children():
+		if button is Button and button.text.contains("Enchanted Forest"):
+			button.pressed.emit()
+	assert(a.mode=="trail")
+	await capture("trail")
+	a.stops[0].pressed.emit()
+	await create_timer(.15).timeout
+	assert(a.mode=="dialog")
+	a.accept()
+	a.stops[1].pressed.emit()
+	await create_timer(.65).timeout
+	assert(a.region().pos==1)
+	a.stops[2].pressed.emit()
+	await create_timer(1.0).timeout
+	assert(a.region().pos==2)
+	await capture("chest")
+	a.start_quiz("chest")
+	a.answer("zzzzz")
+	assert(a.region().get("hits",0)==0)
+	a.answer(a.target.word)
+	a.back()
+	a.back()
+	scene.leave()
+	var reload_progress = game.Progress.new(game.SAVE)
+	assert(reload_progress.get_stat("Test","adventure_v1")["0"].hits==1)
+	game.enter_forest()
+	a.explore(0)
+	assert(a.region().pos==2)
+	a.arrive(2)
+	assert(a.region().hits==1)
+	a.start_quiz("chest")
+	a.answer(a.target.word)
+	assert(a.owns(0))
+	a.claim()
+	assert(a.owns(5))
+	a.room()
+	a.try_item(5)
+	a.place_item()
+	a.choose_slot(0)
+	a.try_item(0)
+	a.place_item()
+	await capture("room")
+	a.back()
+	game.put("cleared",5)
+	for i in range(1,5):
+		a.explore(i)
+		a.accept()
+		for j in [1,2,3]:
+			a.arrive(j)
+			if a.mode=="quiz": a.answer(a.target.word)
+			if j==2:
+				a.start_quiz("chest")
+				a.answer(a.target.word)
+				a.answer(a.target.word)
+		a.claim()
+		assert(a.owns(i) and a.owns(i+5))
+	a.room()
+	for id in [8,7,9,6,4]:
+		a.choose_slot(a.SLOT[id])
+		a.try_item(id)
+		a.place_item()
+	await capture("full")
+	a.back()
+	a.journal()
+	await capture("journal")
+	a.back()
+	var saved = game.Progress.new(game.SAVE)
+	assert(saved.get_stat("Test","adventure_v1").room["2"]==9)
+	assert(saved.get_stat("Other","adventure_v1",{}).is_empty())
+	var b = scene.Battle.new()
+	b.configure(saved,"Test")
+	assert(not b.resolve("ice",true))
+	game.toggle_shop()
+	game.shop.select("Hechizo de hielo")
+	game.shop.apply_item()
+	game.toggle_shop()
+	assert(game.stat("gold")==60)
+	game.enter_forest()
+	scene.visit(0)
+	scene.start_turn()
+	await capture("ice")
+	for option in scene.controls.get_children():
+		if option is Button and option.text.begins_with("Ice Spell"): option.pressed.emit()
+	assert(scene.move=="ice" and scene.phase=="spell")
+	scene.check(scene.word.word)
+	assert(scene.fight.hp==60 and scene.fight.mana==1 and scene.fight.slime_hp==27)
+	assert(not scene.fight.enemy_strikes)
+	scene.sound.stop()
+	await create_timer(.2).timeout
+	print("PASS")
+	quit()

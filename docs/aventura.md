@@ -1,6 +1,12 @@
 # Spellbound Academy · Explorar y decorar
 
-**Propuesta de diseño · 19 de diciembre de 2026 · Pendiente de implementación**
+**Diseño de referencia · 19 de diciembre de 2026**
+
+La versión jugable cubre las cinco regiones. Desde Adventure Map, elige una región y pulsa un destino. El aprendiz sigue el camino automáticamente. Las flechas recorren los destinos, Intro confirma y Escape vuelve. Battle now permite saltar la exploración. El diario muestra todos los encargos. En My Room elige una zona, prueba una pieza y pulsa Save. Wardrobe abre el probador.
+
+El progreso se guarda por perfil en `adventure_v1`. Cada cofre requiere dos aciertos. La tienda también habilita Ice Spell automáticamente para propietarios anteriores y nuevos. Un acierto gasta un punto de maná, inflige 18 de daño y bloquea la réplica de ese turno.
+
+El diseño original que sigue describe la intención y ejemplos de recorrido. En el juego los caminos se calculan entre destinos y las pistas usan texto y destellos.
 
 El aprendiz encuentra una pluma junto al sendero, sigue las pistas de una guardabosques y descubre un cofre entre las raíces. Al volver a la Academia, coloca la lámpara que ha encontrado junto a su cama. La habitación cuenta así la historia de sus viajes.
 

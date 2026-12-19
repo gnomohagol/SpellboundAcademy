@@ -62,3 +62,5 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 - 2026-12-19 · Codex en codex/diseno-aventura. Propuesta en docs/aventura.md. Implementación pendiente de indicaciones de Álvaro.
 
 - 2026-12-19 · Codex en codex/claridad-dictado. Regenerados los 160 dictados con «The word is…» al ritmo de las frases, que se conservan intactas. Actualizadas las animaciones de voz.
+
+- 2026-12-19 · Codex en codex/aventura-habitacion. Cinco regiones explorables, diario, cofres y habitaciones por perfil. Hechizo de hielo habilitado en combate según inventario. Pruebas en tests/adventure_test.gd.

@@ -140,6 +140,12 @@ func _ready():
 	pet_icon.mouse_filter = MOUSE_FILTER_IGNORE
 	pet_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pet_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	for i in 2:
+		var access = place(Button.new(),30,405+70*i,290,60)
+		access.text = ["My Room","Quest Journal"][i]
+		access.add_theme_font_size_override("font_size",23)
+		access.add_theme_stylebox_override("normal",style)
+		access.pressed.connect(forest.adventure.room if i==0 else forest.adventure.journal)
 	place(shop,190,92,1292,757)
 	shop.add_theme_stylebox_override("panel",box("211933"))
 	shop.hide()

@@ -86,6 +86,7 @@ func render():
 		caption(["Damage","Defence","Mana"][i],873,239+i*58,152,52,22)
 		caption("%d   →   %d" % row,1034,239+i*58,194,52,26,"80ebbc" if row[1]>row[0] else ("ffa69a" if row[1]<row[0] else "c3c4dd"))
 	var note = {"armor":"Less damage taken per hit","weapon":"Basic attack damage","cape":"Mana at the start of battle"}.get(slot,"Collectible · No battle bonus")
+	if selected=="Hechizo de hielo": note = "18 damage · Stops the counterattack"
 	if selected=="Búho de nieve": note = "Hatch an owl to block damage."
 	caption(note,834,419,424,56,19,"e3c18d")
 	var owned = p.owns(key,selected)
@@ -93,6 +94,7 @@ func render():
 	var title = "Buy for %d gold" % price
 	if owned: title = ("Remove" if active else "Equip") if slot!="" else "In your collection"
 	elif gold<price: title = "You need %d more gold" % (price-gold)
+	if owned and selected=="Hechizo de hielo": title = "Ready in battle · 1 mana"
 	var action = button(title,582,529,604,68,apply_item,true)
 	action.disabled = (owned and slot=="") or (not owned and gold<price)
 	if selected in CLOAKS and not owned:
@@ -122,6 +124,7 @@ func apply_item():
 		if selected in CLOAKS: return
 		if not p.buy(game.profile,selected,game.CATALOG[selected]): return
 		status = "Purchased! Select Equip to wear it." if SLOTS.has(selected) else "Added to your collection."
+		if selected=="Hechizo de hielo": status = "Ice Spell is now available in battle."
 	elif p.equip(game.profile,selected):
 		just_removed = p.equipped(game.profile,SLOTS[selected]) != selected
 		status = "Equipment updated."
