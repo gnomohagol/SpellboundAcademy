@@ -34,3 +34,7 @@ python -B tools/sample_voice.py /ruta/a/modelos
 - [Northern English Male](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/northern_english_male/medium). Alternativa masculina del norte de Inglaterra para el mago, 22,05 kHz. Conjunto [OpenSLR 83](https://www.openslr.org/83/), CC BY-SA 4.0 según la ficha. SHA-256 del modelo 41199d55776c142c151e018cf77bea80ca5f01b7b834f81cd781df5b751bf2fb.
 
 Para uso interno. Revisar por separado las condiciones de cada motor, modelo y salida antes de publicar. No se incluyó Alan por las restricciones indicadas en su ficha.
+
+## Voz elegida por Álvaro · Archimago
+
+La prueba local se inicia con `./tools/archimago.sh` y se verifica con `./tools/archimago.sh --test`. Usa un escenario temporal y partidas independientes. Los audios de producción permanecen en voice/. Para regenerar los candidatos, instala praat-parselmouth junto a Piper y ejecuta `python -B tools/build_archimago.py /ruta/alba.onnx`. Conserva los 14 archivos de la audición original. Los demás usan la misma transformación de tono y resonancia con duración multiplicada por 1,18.
