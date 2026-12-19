@@ -17,8 +17,11 @@ var busy := false
 
 const HOODED = -1
 
+func trial_complete(key):
+	return game.progress.xp(key)>=45
+
 func appearance(key):
-	if game.progress.get_stat(key,"alias","").is_empty():
+	if not trial_complete(key) or game.progress.get_stat(key,"alias","").is_empty():
 		return HOODED
 	return game.progress.get_stat(key,"model",0)
 
@@ -101,7 +104,6 @@ func picture(parent,index,x,y,w):
 var slot = 0
 var slots = []
 var actions = {}
-var creating = false
 
 func key_for(i):
 	return "Aprendiz "+str(i+1)
@@ -119,7 +121,6 @@ func menu_action(title,x,y,w,callback):
 
 func start():
 	clear_panel()
-	creating = false
 	slots.clear()
 	actions.clear()
 	panel.position = Vector2(236,161)
@@ -144,6 +145,8 @@ func start():
 			l.clip_text = true
 			l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			l.text = (nickname_text if used else "Empty") if j==0 else ("Level %d" % game.progress.level(key) if used else "Slot %d" % (i+1))
+			if j==1 and used and not trial_complete(key):
+				l.text = "Trial · %d/3" % int(game.progress.xp(key)/15)
 			l.add_theme_font_size_override("font_size",21 if j==0 else 19)
 			l.modulate = IVORY if j==0 else Color("8fe5da")
 		b.pressed.connect(select_slot.bind(i))
@@ -167,24 +170,26 @@ func select_slot(i):
 	var damaged = game.progress.load_error!=OK
 	for title in actions:
 		actions[title].disabled = damaged or (used if title=="New game" else not used)
-	actions["Choose character"].disabled = damaged
-	heading.text = "Slot %d   ·   " % (i+1) + ("Continue or change your character." if used else "Start a new game and choose your character.")
+	actions["Choose character"].disabled = damaged or not trial_complete(key_for(i))
+	heading.text = "Slot %d   ·   " % (i+1) + ("Continue or change your character." if trial_complete(key_for(i)) else "Get three words right to choose your character.")
 	if damaged: heading.text = "Could not read the save file. Changes are disabled."
 
 func new_game():
 	if occupied(slot): return
-	creating = true
-	game.profile = key_for(slot)
-	game.reset_round()
-	customise()
+	if game.progress.load_error!=OK: return
+	var key = key_for(slot)
+	game.progress.set_stat(key,"xp",0)
+	if game.progress.save()!=OK:
+		game.progress.data.erase_section(key)
+		heading.text = "Could not create your save. Please try again."
+		return
+	enter(slot)
 
 func continue_game():
 	if occupied(slot): enter(slot)
 
 func edit_slot():
-	if not occupied(slot):
-		new_game()
-		return
+	if not trial_complete(key_for(slot)): return
 	game.profile = key_for(slot)
 	game.reset_round()
 	customise()
@@ -213,14 +218,14 @@ func remove_slot(deleting):
 	start()
 
 func enter(index):
-	creating = false
 	game.profile = "Aprendiz "+str(index+1)
 	hide()
 	game.reset_round()
-	if game.stat("xp")>=45 and game.stat("alias","")=="":
+	if trial_complete(game.profile) and game.stat("alias","")=="":
 		customise()
 
 func customise():
+	if not trial_complete(game.profile): return
 	clear_panel()
 	heading = label_at("Choose your character",22,40,GOLD)
 	label_at("Select your portrait to change your look later.",78,23)
@@ -239,7 +244,7 @@ func customise():
 	select_model(game.stat("model"))
 	if appearance(game.profile) == HOODED:
 		button_at("Choose character",244,378,330,76).pressed.connect(reveal)
-		button_at("Back" if creating else "Later",600,378,190,76).pressed.connect(start if creating else resume)
+		button_at("Later",600,378,190,76).pressed.connect(resume)
 		choices[chosen].grab_focus()
 	else:
 		name_field(378)
@@ -329,7 +334,6 @@ func confirm():
 		if not valid.search(value):
 			heading.text = "Use letters to write your name"
 			return
-	creating = false
 	game.put("model",chosen)
 	game.put("alias",value)
 	game.persist()

@@ -14,6 +14,7 @@ func show_pet(id,stage):
 	companion = null if id=="" else preload("res://nursery.gd").icon(id,stage)
 	pet_size = [99,128,154,177][maxi(0,stage)]
 
+const GNOME_OFFSET = Vector2(10,25)
 var model := 0
 var face := Sprite2D.new()
 var costume := Sprite2D.new()
@@ -117,7 +118,8 @@ func set_model(index):
 	if index:
 		face.texture = preload("res://enrolment.gd").portrait(index)
 		face.scale = Vector2.ONE*(.67 if index>=4 else .35)
-		face.position.x = 1185 if index < 0 else [0,1185,1197,1183,1190,1192][index]
+		face.position = Vector2(1185 if index < 0 else [0,1185,1197,1183,1190,1192][index],168)
+		if index==5: face.position += GNOME_OFFSET
 
 func celebrate():
 	cheer = 0.0
@@ -156,7 +158,12 @@ func _process(dt):
 	var angle := response*(0.03+0.022*sin(clock*5.2))
 	var gesture := Transform2D(angle,Vector2.ZERO)
 	gesture.origin = pivot-gesture*pivot + Vector2(-3*response,student_mouth*1.4)
-	joints.Apprentice.transform = joints.Apprentice.transform*gesture
+	if model==5:
+		# La barba descansa en el cuello. Los gestos pivotan desde ahí.
+		var neck = costume.position + preload("res://lineage.gd").COLLARS[1]*costume.scale
+		turn("Apprentice",neck,.46*(joints.Apprentice.rotation+angle),Vector2.ZERO)
+	else:
+		joints.Apprentice.transform = joints.Apprentice.transform*gesture
 	queue_redraw()
 
 func blink(period: float, offset: float) -> float:
@@ -229,10 +236,14 @@ func _draw():
 		var eye_l = [Vector2(1252,302),Vector2(1258,296),Vector2(1259,294),Vector2(1250,297),Vector2(1251,279),Vector2(1254,273)][model]
 		var eye_r = [Vector2(1302,295),Vector2(1306,287),Vector2(1307,284),Vector2(1302,288),Vector2(1293,278),Vector2(1289,280)][model]
 		var skin = [Color("ffb77f"),Color("dc844f"),Color("ffb686"),Color("ed9b62"),Color("f7b578"),Color("ee9b61")][model]
+		if model==5:
+			eye_l += GNOME_OFFSET
+			eye_r += GNOME_OFFSET
 		lid(eye_l,Vector2(9,12),b,skin,happy)
 		lid(eye_r,Vector2(16,13),b,skin,happy)
 		if student_mouth>0.09:
 			var lip = [Vector2(1274,334),Vector2(1279,328),Vector2(1280,326),Vector2(1275,329),Vector2(1265,311),Vector2(1267,309)][model]
+			if model==5: lip += GNOME_OFFSET
 			var radius := 2+student_mouth*7
 
 			draw_set_transform_matrix(joints.Apprentice.transform*Transform2D(-0.2,Vector2(16,radius),0,lip))

@@ -72,3 +72,5 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 - 2026-12-19 · Codex y Claude en codex/elfo-gnomo. Claude preparó cien entradas nuevas de vocabulario. Codex integró las voces, los personajes elfo y gnomo, cinco encuentros opcionales y las pruebas de perfil, recompensas y selección. El banco contiene 130 palabras por curso.
 
 - 2026-12-19 · Codex en codex/cuerpos-y-partidas. Seis ranuras con creación, continuación, cambio de personaje, reinicio y eliminación. El lanzador ya no importa partidas antiguas. Cuerpos independientes para elfo y gnomo en Academia, aventura y probador. Pruebas con perfiles temporales en tests/save_slots_test.gd.
+
+- 2026-12-19 · Codex en codex/capucha-y-gnomo. Nueva partida comienza con capucha y el selector se desbloquea con tres aciertos. El gnomo gira la cabeza desde el cuello y la barba se superpone al cuello en la Academia, probador y aventura.

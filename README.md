@@ -4,11 +4,11 @@ A local British English spelling adventure for Godot 4.4.1. On this Linux machin
 
 ## Save slots
 
-Select one of the six slots. New game opens character selection for an empty slot. Continue resumes a saved adventure. Choose character changes the appearance without losing progress. Reset character keeps the name and appearance and clears everything else in the selected slot. Delete save frees that slot. Both actions require confirmation.
+Select one of the six slots. New game starts the spelling trial with a hooded apprentice. Continue resumes a saved adventure. Choose character changes the appearance without losing progress. Reset character keeps the name and appearance and clears everything else in the selected slot. Delete save frees that slot. Both actions require confirmation.
 
 ## Academy
 
-Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. Choose your character and name when you start a new game. Three correct answers unlock the map. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 130 words per grade. Missed words return later in the session.
+Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. Three correct answers unlock character selection, naming and the map. During the trial, even a returning apprentice wears the hood. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 130 words per grade. Missed words return later in the session.
 
 ## New apprentices and side battles
 

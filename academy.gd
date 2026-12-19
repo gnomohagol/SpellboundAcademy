@@ -178,7 +178,7 @@ func enter_forest():
 
 func edit_profile():
 	if not shop.visible and not menu.visible:
-		if stat("xp")>=45 or stat("alias","")!="": menu.customise()
+		if menu.trial_complete(profile): menu.customise()
 		else: info.text = "Trial · %d of 3 correct" % int(stat("xp")/15)
 
 func stat(key, default_value=0):
@@ -295,7 +295,7 @@ func submit():
 	voice.stop()
 	correct = guess == current.word.to_lower()
 	if correct:
-		unlock = stat("alias","")=="" and stat("xp") < 45 and stat("xp")+15 >= 45
+		unlock = stat("xp") < 45 and stat("xp")+15 >= 45
 		actors.celebrate()
 		progress.reward(profile,10,15)
 		var pet = progress.active_pet(profile)

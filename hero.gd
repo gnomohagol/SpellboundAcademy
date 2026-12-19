@@ -118,6 +118,7 @@ func draw_lineage():
 		var chest = Vector2(164,125) if n==0 else Vector2(185,124)
 		draw_texture_rect_region(GEAR,Rect2(collar+Vector2(-chest.x*.46,-12),chest),Rect2(640 if kit.armor.ends_with("bronce") else 0,640,640,640))
 	var head = 207 if n==0 else 222
-	draw_set_transform(collar+Vector2(3,2*sin(clock*2)),0,Vector2(-1,1))
+	var head_offset = Vector2(3,2*sin(clock*2)) if n==0 else Vector2(2,22)
+	draw_set_transform(collar+head_offset,.012*sin(clock*2) if n==1 else 0.0,Vector2(-1,1))
 	draw_texture_rect(preload("res://enrolment.gd").portrait(model),Rect2(-head*.5,-head*.81,head,head),false)
 	draw_set_transform(Vector2.ZERO)

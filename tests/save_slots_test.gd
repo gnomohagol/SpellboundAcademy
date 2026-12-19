@@ -25,7 +25,19 @@ func run():
 	await capture("start")
 	menu.slots[5].pressed.emit()
 	menu.actions["New game"].pressed.emit()
-	assert(menu.choices.size()==6 and game.stat("xp")==0)
+	assert(not menu.visible and game.stat("xp")==0 and game.actors.model==menu.HOODED)
+	await capture("hood")
+	menu.start()
+	assert(menu.actions["Choose character"].disabled)
+	menu.actions["Continue"].pressed.emit()
+	for i in 3:
+		game.edit_profile()
+		assert(not menu.visible and game.actors.model==menu.HOODED)
+		game.field.text = game.current.word
+		game.submit()
+		game.submit()
+	assert(menu.visible and menu.choices.size()==6 and game.stat("xp")==45)
+	await capture("unlocked")
 	menu.choices[5].pressed.emit()
 	menu.reveal()
 	await create_timer(2.2).timeout
@@ -34,6 +46,7 @@ func run():
 	menu.confirm()
 	while menu.busy: await process_frame
 	assert(not menu.visible and game.stat("model")==5 and game.stat("alias")=="Pip")
+	await capture("gnome")
 	game.put("gold",55)
 	game.put("items",["Bastón de fuego","Capa de estrellas","Armadura de plata"])
 	for item in game.stat("items"): game.progress.equip(game.profile,item)
@@ -66,6 +79,9 @@ func run():
 	menu.actions["Reset"].pressed.emit()
 	menu.actions["Continue"].pressed.emit()
 	assert(game.stat("alias")=="Pip" and game.stat("model")==4 and game.stat("xp")==0)
+	assert(game.actors.model==menu.HOODED)
+	game.edit_profile()
+	assert(not menu.visible)
 	for key in ["gold","items","pets","equipment","cleared","adventure_v1"]:
 		assert(not game.progress.data.has_section_key("Aprendiz 6",key))
 	menu.start()
