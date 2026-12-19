@@ -58,3 +58,5 @@ Al terminar cada tarea, el otro agente la revisa (Álvaro puede usar `/codex:rev
 Codex integró la copia de progreso de Claude en codex/integracion-archimago (bdb5d48). Al fusionar, conservar las claves de perfil originales y los campos alias y model, el bloqueo de guardado tras un error de lectura y el rechazo de precios negativos. Ejecutar ./test.sh. El acceso ./aprendices.sh mantiene partidas independientes. Tras cambiar clips, ejecutar python3 tools/refresh_speech.py .
 
 - 2026-12-19 · Codex en codex/elemental-cloaks. Cinco retos de ortografía perfecta con capas regionales, probador y guardado mediante el inventario existente. Las regiones se pueden repetir.
+
+- 2026-12-19 · Codex en codex/diseno-aventura. Propuesta en docs/aventura.md. Implementación pendiente de indicaciones de Álvaro.

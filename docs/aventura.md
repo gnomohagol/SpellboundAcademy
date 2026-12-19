@@ -1,0 +1,79 @@
+# Spellbound Academy · Explorar y decorar
+
+**Propuesta de diseño · 19 de diciembre de 2026 · Pendiente de implementación**
+
+El aprendiz encuentra una pluma junto al sendero, sigue las pistas de una guardabosques y descubre un cofre entre las raíces. Al volver a la Academia, coloca la lámpara que ha encontrado junto a su cama. La habitación cuenta así la historia de sus viajes.
+
+## 1. Mapa explorable
+
+Se conservan las cinco regiones, la niebla y el acceso actual a la aventura con 45 XP y un alias. Al elegir una región disponible se abre un mapa local. El aprendiz puede ir directamente al combate o desviarse para explorar. Vencer al enemigo sigue abriendo la región siguiente. Las capas siguen dependiendo de la ortografía perfecta durante el combate.
+
+Para la primera versión se propone viajar por caminos entre puntos conectados. Con ratón o toque se elige un destino adyacente. Con flechas se selecciona el camino y con Intro se confirma. El avatar recorre el tramo con su capa y su mascota. Un contorno señala el destino y un rótulo indica su nombre. Escape vuelve al mapa regional.
+
+### Primer recorrido por Enchanted Forest
+
+~~~text
+Entrada ─── Claro de la guardabosques ─── Puente ─── Forest Slime
+                    │                       │
+              Roble hueco              Orilla del río
+                    │
+              Cofre oculto
+~~~
+
+El claro ofrece la misión. En la orilla se encuentra una pluma que da una pista sobre el roble. Quien descubra el roble antes puede investigarlo igualmente. El diario reconoce las acciones previas. Al regresar se recupera el último punto seguro y se conserva la opción de volver a la Academia.
+
+## 2. Cofres secretos
+
+Cada región contiene un cofre permanente por aprendiz. Una señal visual y una pista escrita permiten descubrirlo incluso con el sonido desactivado. El mapa muestra el recuento regional sin revelar el escondite. Tras descubrirlo, el cofre queda marcado como cerrado o abierto.
+
+Para abrirlo, el aprendiz escucha y escribe dos palabras de su curso. Puede repetir el audio, escuchar la frase de ejemplo y volver a intentarlo sin perder oro. Cada acierto queda registrado. Los errores aquí no afectan a la capa del combate. Al segundo acierto se guardan juntos el objeto y la apertura. Si falla el guardado, se ofrece reintentar sin duplicar la recompensa.
+
+| Región | Pista ambiental | Decoración del cofre | Lugar |
+|---|---|---|---|
+| Enchanted Forest | Luciérnagas entre las raíces | Lámpara de bellota | Mesilla |
+| Ruined Tower | Una piedra con una runa invertida | Tapiz de constelaciones | Pared |
+| Crystal Glacier | Huellas que terminan ante el hielo | Alfombra de copos | Suelo |
+| Ash Volcano | Una grieta que emite destellos | Huevo de obsidiana | Estantería |
+| Midnight Castle | Una sombra con forma de luna | Dosel de medianoche | Cama |
+
+## 3. Misiones de personajes
+
+El diario, accesible desde la Academia y el mapa, muestra quién ofrece la misión, el siguiente paso, el progreso y el premio. Se puede seguir una misión en pantalla y conservar las demás abiertas. Los personajes usan frases breves en inglés británico. El vocabulario evaluado procede del banco de palabras del curso seleccionado.
+
+| Personaje y región | Encargo | Premio al regresar |
+|---|---|---|
+| Guardabosques del bosque | Encontrar la pluma e investigar el roble | Retrato de búho |
+| Bibliotecario de la torre | Recuperar dos páginas por caminos distintos | Libros flotantes |
+| Cartógrafa del glaciar | Localizar tres señales en el hielo | Mapa enmarcado |
+| Herrero del volcán | Encender dos braseros mediante dictados | Farol de cobre |
+| Astrónoma del castillo | Reunir tres fragmentos de una constelación | Alfombra lunar |
+
+### Ejemplo jugable propuesto · The Lost Feather
+
+1. En el claro, la guardabosques pregunta “Can you find the owl’s feather?” El aprendiz puede aceptar o seguir hacia el puente.
+2. En la orilla, al recoger la pluma, el diario muestra “Look inside the hollow oak.”
+3. Al examinar el roble aparece el cofre. La misión ya se puede entregar aunque se deje el cofre para más tarde.
+4. De vuelta en el claro, la guardabosques entrega el retrato. El diario marca la misión como completada y ofrece “Visit my room”.
+
+El premio del personaje y el del cofre se reciben una sola vez y son independientes. Repetir un combate o cambiar de región no reinicia la misión.
+
+## 4. Habitación de cada aprendiz
+
+**My Room** se abre desde la Academia. Cada perfil empieza con una cama, una mesilla, una estantería, una pared y una zona para alfombras. La mascota activa descansa junto a la cama. Un perchero muestra la capa equipada y permite abrir el probador.
+
+Al seleccionar una zona aparecen los objetos compatibles. Se puede previsualizar, colocar, quitar o cancelar. Sustituir un objeto lo devuelve a la colección. Los objetos pendientes muestran una pista sobre su región. Las decoraciones son cosméticas y no modifican el combate.
+
+La lámpara y el farol comparten la mesilla. El tapiz, el retrato y el mapa comparten la pared. Los libros y el huevo comparten la estantería. Las dos alfombras comparten el suelo. El dosel se coloca en la cama.
+
+## 5. Guardado y comprobaciones
+
+Usar la clave estable del aprendiz, independiente del alias. Añadir campos opcionales para ubicación, descubrimientos, aciertos de cofres, objetivos, recompensas y decoración por zona. Usar identificadores estables independientes de los textos traducidos. Las partidas anteriores empiezan con una habitación básica y conservan regiones, mascotas, equipo, oro y XP.
+
+La primera entrega propuesta comprende el bosque, la guardabosques, un cofre y la habitación con lámpara y retrato. Antes de extenderla a las otras cuatro regiones, comprobar lo siguiente.
+
+- Ir directamente al combate permite avanzar sin aceptar la misión.
+- Encontrar la pluma antes de hablar con la guardabosques cuenta para el encargo.
+- Salir tras el primer acierto y volver conserva ese acierto.
+- Abrir el cofre y entregar la misión en cualquier orden concede ambos premios una sola vez.
+- Cancelar una decoración conserva la anterior. Al reiniciar, cada aprendiz recupera su propia habitación incluso si cambia de alias.
+- Un fallo de escritura permite reintentar sin perder objetos ni sobrescribir una partida dañada.
