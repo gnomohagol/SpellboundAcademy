@@ -7,7 +7,7 @@ section{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:18px 0;b
 strong{flex:1;min-width:170px}button,select{font:inherit;background:#f8dfaf;color:#18203a;border:0;border-radius:9px;padding:10px 15px;cursor:pointer}button.play{background:#78ecda}details{margin:22px 0}summary{cursor:pointer;color:#78ecda}#note{color:#ffd396}label{display:block;margin:24px 0}
 </style>
 <small>SPELLBOUND ACADEMY · PRUEBA DE AUDIO</small><h1>Elige la voz del mago</h1>
-<p>Escucha la misma palabra con varias voces. Intenta escribirla antes de abrir la solución. Luego compara el ritmo de las frases.</p>
+<p>Las tres voces bajo Alba son versiones de la misma voz con distinto tono, resonancia y ritmo. Intenta escribirla antes de abrir la solución. Luego compara el ritmo de las frases.</p>
 <label>Reto <select></select></label><main></main><details><summary>Ver la palabra y la frase</summary><p lang="en-GB"></p></details>
 <p id="note">El reto 1 incluye también Flite y eSpeak RP. Todas las muestras funcionan sin conexión.</p>
 <script>
@@ -19,7 +19,7 @@ function draw(){
  clear();document.querySelector('details').open=false;
  const main=document.querySelector('main'),{word,sentence}=items[sel.selectedIndex];
  main.replaceChildren();document.querySelector('details p').textContent=word+' — '+sentence;
- const voices=[['Actual','../voice/'+word],['Piper · Alba','alba_'+word],['Piper · Norte de Inglaterra','northern_english_male_'+word]];
+ const voices=[['Alba · original','alba_'+word],['Maestro · cálido','maestro_'+word],['Merlín · veterano','merlin_'+word],['Archimago · profundo','archimago_'+word],['Actual','../voice/'+word],['Piper · Norte de Inglaterra','northern_english_male_'+word]];
  if(!sel.selectedIndex)voices.push(['Flite · AWB','awb'],['eSpeak · RP','rp']);
  for(const [name,path] of voices){
  const row=document.createElement('section'),title=document.createElement('strong');title.textContent=name;row.append(title);
