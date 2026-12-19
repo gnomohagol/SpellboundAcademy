@@ -24,6 +24,8 @@ var max_mana = 2
 # Mascota activa ("" si no hay) y su fase (-1 sin mascota, 0 huevo ... 3 adulto).
 var pet_id = ""
 var pet_stage = -1
+# Magnitud efectiva atribuible a la mascota en el último resolve() (0 si no aplica).
+var pet_effect = 0
 
 # Aplica el equipo del perfil. Llamar antes de combatir: reinicia el maná inicial.
 func configure(progress, profile) -> void:
@@ -50,28 +52,39 @@ func status():
 
 # Devuelve true si la acción se aplicó; false si es inválida o el combate acabó.
 func resolve(action: String, correct: bool) -> bool:
+	pet_effect = 0
 	if status() != "playing" or not action in ACTIONS: return false
 	if action != "attack" and mana < 1: return false
 	var stage = maxi(pet_stage, 0)
 	var dragon_bonus = 2 * stage if pet_id == "dragon" else 0
 	if correct:
+		var foe_before = slime_hp
 		match action:
 			"attack":
 				slime_hp -= attack_damage + dragon_bonus
+				pet_effect = mini(foe_before, attack_damage + dragon_bonus) - mini(foe_before, attack_damage)
 			"fire":
 				mana -= 1
 				slime_hp -= 25 + dragon_bonus
+				pet_effect = mini(foe_before, 25 + dragon_bonus) - mini(foe_before, 25)
 			"heal":
 				mana -= 1
 				hp += 20
 	# El slime contraataca: 12 si fallas; 5 si aciertas, salvo al curar o si muere.
 	var owl_guard = stage if pet_id == "owl" else 0
+	var strike = 0
 	if not correct:
-		hp -= maxi(12 + zone - protection - owl_guard, 0)
+		strike = 12 + zone
 	elif action != "heal" and slime_hp > 0:
-		hp -= maxi(5 + zone - protection - owl_guard, 0)
+		strike = 5 + zone
+	if strike > 0:
+		hp -= maxi(strike - protection - owl_guard, 0)
+		if owl_guard > 0:
+			pet_effect = maxi(strike - protection, 0) - maxi(strike - protection - owl_guard, 0)
 	if correct and pet_id == "fox" and hp > 0:
+		var hp_before_fox = mini(hp, MAX_HP)
 		hp += 2 * stage
+		pet_effect = mini(hp, MAX_HP) - hp_before_fox
 	hp = clampi(hp, 0, MAX_HP)
 	slime_hp = clampi(slime_hp, 0, enemy_max)
 	mana = maxi(mana, 0)

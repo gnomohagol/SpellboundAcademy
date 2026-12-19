@@ -31,3 +31,7 @@ Run `./test.sh` to validate the audio bank, game flow, progression, pets, equipm
 The Archmage uses Piper's northern_english_male model without pitch shifting. The apprentice uses Alba. The word bank works offline. Personalised messages require the Python environment at ~/.local/opt/spellbound/voice/v/bin/python with piper_tts and the northern_english_male.onnx and .onnx.json files in ~/.local/opt/spellbound/voice/. To regenerate the wizard bank, run tools/welcome.py --bank with this interpreter, then python3 tools/refresh_speech.py . and ./jugar.sh --headless --import. The archived voice experiments are not part of this pipeline.
 
 The wizard reads one-syllable prompts more slowly than full sentences. Run tools/pet_audio.py with the voice interpreter to rebuild the six spell words and the hatching and evolution sounds.
+
+### Companion powers in battle
+
+Hatched companions act automatically. Wild Vines strikes alongside a successful attack or fireball, Frost Ward intercepts counterattacks, and Healing Flame restores health after a correct answer if the apprentice survives. The animation shows the actual extra damage, protection or healing, accounting for remaining health and armour. When there is no benefit, the pet stays idle. Baby, young and adult pets have distinct casting poses. The elemental sound cues can be regenerated with tools/power_audio.py using NumPy.
