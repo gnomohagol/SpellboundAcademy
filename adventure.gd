@@ -246,7 +246,8 @@ func chest():
 
 func start_quiz(kind):
 	quiz = kind
-	var choices = g.db.filter(func(row): return row.grade==g.grade and row.word!=target.get("word",""))
+	var first = region().get("chest_first","") if kind=="chest" else ""
+	var choices = g.db.filter(func(row): return row.grade==g.grade and row.word!=target.get("word","") and row.word!=first)
 	target = choices.pick_random()
 	page("quiz")
 	panel(196,180,1280,590)
@@ -278,7 +279,13 @@ func answer(value):
 		if save_change("marks",region().get("marks",0)|(1<<(region().pos-1))): trail()
 	else:
 		var n = region().get("hits",0)+1
-		if n>2 or not save_change("hits",n): return
+		if n>2: return
+		var data = region().duplicate()
+		data["hits"] = n
+		if n==1: data["chest_first"] = target.word
+		else: data.erase("chest_first")
+		state[str(z)] = data
+		if not commit(): return
 		if n==2: reward(z)
 		else: start_quiz("chest")
 
