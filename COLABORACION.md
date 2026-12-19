@@ -64,3 +64,5 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 - 2026-12-19 · Codex en codex/claridad-dictado. Regenerados los 160 dictados con «The word is…» al ritmo de las frases, que se conservan intactas. Actualizadas las animaciones de voz.
 
 - 2026-12-19 · Codex en codex/aventura-habitacion. Cinco regiones explorables, diario, cofres y habitaciones por perfil. Hechizo de hielo habilitado en combate según inventario. Pruebas en tests/adventure_test.gd.
+
+- 2026-12-19 · Codex en codex/beta-elementos. Siete efectos de magia con audio propio, seis diseños de bastón y prueba gráfica. Álvaro autoriza a Claude a publicar esta beta en GitHub. Se usa el repositorio privado gnomohagol/SpellboundAcademy sin partidas personales.

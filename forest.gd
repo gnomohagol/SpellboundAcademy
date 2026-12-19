@@ -13,6 +13,7 @@ var word = {}
 var bags = {}
 var line = LineEdit.new()
 var sound = AudioStreamPlayer.new()
+const SpellFX = preload("res://spell_fx.gd")
 var effects = AudioStreamPlayer.new()
 var controls = Control.new()
 var hp_text
@@ -324,6 +325,10 @@ func check(value):
 	var old_hp = fight.hp
 	var old_foe = fight.slime_hp
 	if not fight.resolve(move,success): return
+	if success and move in SpellFX.TINT:
+		effects.stream = load("res://ceremony/spell_"+move+".wav")
+		effects.volume_db = -10
+		effects.play()
 	perfect = perfect and success
 	phase = "resolve"
 	hp_before = old_hp
@@ -366,6 +371,7 @@ func outcome():
 	else:
 		var won = phase=="won"
 		if won:
+			effects.volume_db = 0
 			effects.stream = preload("res://ceremony/chimes.wav")
 			effects.play()
 		label("Victory at %s!" % PLACES[zone] if won else "Try again!",335,655,1002,65,38,controls)
@@ -411,17 +417,18 @@ func _draw():
 	var rect = region(MONSTERS) if zone>0 else Rect2(887,0,887,887)
 	foe_fx.draw_foe(self,zone,normal,rect,[364,402,420,430,456][zone],hit,shrink,clock)
 	if success and t<.69:
-		var tint = Color("ff942b") if move=="fire" else Color("50ffe2")
-		if move in Battle.ELEMENTS: tint = Color(Battle.ELEMENTS[move][3])
+		if move in SpellFX.TINT:
+			SpellFX.cast(self,move,t,hero)
+			return
+		var tint = Color("50ffe2")
 		if move=="attack" and hero_view.kit.weapon!="":
 			tint = Color("ffcd53") if weapon_name=="Sword" else Color("8baaff")
 		for i in 24:
 			var u = clampf((t-i*.005)/.43,0,1)
 			var pos = Vector2(586,241).lerp(Vector2(1192,481),u)-Vector2(0,105*sin(PI*u))
-			if move=="heal": pos = hero+Vector2(115*cos(u*TAU+i),-345*u)
 			draw_circle(pos,(25-i)*sin(PI*u),tint)
 		for i in 24:
-			var centre = Vector2(1230,465) if move!="heal" else hero-Vector2(0,180)
+			var centre = Vector2(1230,465)
 			draw_circle(centre+Vector2.from_angle(i*2.4)*hit*(100+i*4),6*hit,tint)
 
 func region(tex):

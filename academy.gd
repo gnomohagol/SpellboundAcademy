@@ -86,6 +86,7 @@ func listening_button(x,txt,action):
 		b.add_theme_color_override("font_"+("" if state=="normal" else state+"_")+"color",Color("3a2218"))
 
 func _ready():
+	get_window().title = "Spellbound Academy · Beta 0.1.0"
 	var art = TextureRect.new()
 	art.texture = preload("res://art/academy.png")
 	place(art,0,0,1672,941)

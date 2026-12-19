@@ -1,4 +1,4 @@
-# Spellbound Academy
+# Spellbound Academy · Beta 0.1.0
 
 A local British English spelling adventure for Godot 4.4.1. On this Linux machine, launch Spellbound Academy - Aprendices or run `./aprendices.sh`. On its first run the launcher copies the earlier Archmage save if available, then keeps its own profiles. Running `./jugar.sh` or the editor uses Godot's default save directory.
 
@@ -41,3 +41,9 @@ Hatched companions act automatically. Wild Vines strikes alongside a successful 
 Each region has its own counterattack, casting pose, motion and sound. The Forest Slime spits venom bubbles, the Tower Goblin launches a boulder, the Ice Golem raises glacier spikes, the Fire Salamander breathes fire and the Amethyst Dragon summons violet lightning. These elemental attacks keep the established damage rules. The damage number shows health lost after armour and Frost Ward, before the fox heals. A successful healing spell or defeating the enemy prevents a counterattack. Return to the map to stop a battle and its audio.
 
 Run tools/enemy_audio.py with NumPy to rebuild the five original sound cues. tests/enemy_attack_test.gd checks the battle logic and tests/enemy_fx_test.gd verifies the animation timeline.
+
+## Elemental magic · Beta 0.1.0
+
+Open Shop & Equipment and choose Spells or Staves. Each matching staff adds six damage to its spell. Fireball, ice, earth, water, light, lightning and healing each have a separate animation and sound. Run python3 tools/spell_audio.py with NumPy and SciPy to regenerate the seven cues.
+
+For a fresh Linux installation, set GODOT to the path of a Godot 4.4.1 executable and run ./jugar.sh. The first launch imports the local assets.

@@ -1,6 +1,7 @@
 config_version=5
 [application]
 config/name="Spellbound Academy"
+config/version="0.1.0-beta.1"
 run/main_scene="res://academy.tscn"
 [display]
 window/size/viewport_width=1672
