@@ -20,7 +20,7 @@ MONOSYLLABLES = set("""
 climb choose breathe height weight straight queue sun map red cat dog hat bag pen bed
 box cup fox bus big run top milk frog fish star hand jump book tree rain moon lamp nest
 tent sand ship wind pond bell gold king rock park desk bird play help fast pink snow
-boat ring shop spell green plant
+boat ring shop spell green plant leaf frost spark flame
 """.split())
 
 def render(text, single=False):
@@ -34,18 +34,19 @@ def render(text, single=False):
         stream.writeframes(bytes(2*int(stream.getframerate()*(.18 if single else .12))))
     return buf.getvalue()
 
-if sys.argv[1:] == ["--bank"]:
-    for row in json.loads((root/"data/words.json").read_text()):
-        for kind in ("word","sentence"):
-            path = root/"voice"/(row["word"]+"_"+kind+".wav")
-            path.write_bytes(render(row[kind], kind=="word"))
-    for name,text in lines.items():
-        (root/"ceremony"/(name+".wav")).write_bytes(render(text))
-else:
-    name = sys.argv[1]
-    text = f"Welcome to Spellbound Academy, {name}!"
-    if sys.argv[2:] == ["--feedback"]:
-        text = name
-    elif name.startswith("@"):
-        text = lines.get(name[1:], text)
-    print(base64.b64encode(render(text)).decode())
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--bank"]:
+        for row in json.loads((root/"data/words.json").read_text()):
+            for kind in ("word","sentence"):
+                path = root/"voice"/(row["word"]+"_"+kind+".wav")
+                path.write_bytes(render(row[kind], kind=="word"))
+        for name,text in lines.items():
+            (root/"ceremony"/(name+".wav")).write_bytes(render(text))
+    else:
+        name = sys.argv[1]
+        text = f"Welcome to Spellbound Academy, {name}!"
+        if sys.argv[2:] == ["--feedback"]:
+            text = name
+        elif name.startswith("@"):
+            text = lines.get(name[1:], text)
+        print(base64.b64encode(render(text)).decode())

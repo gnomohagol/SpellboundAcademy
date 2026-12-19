@@ -17,7 +17,15 @@ func cleanup() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP))
 
 func train(p, profile, n) -> void:
-	for i in n: p.train_pet(profile)
+	# Evoluciona con el hechizo correcto cuando el entrenamiento se bloquea.
+	for i in n:
+		if not p.train_pet(profile):
+			var id = p.active_pet(profile)
+			if p.evolve(profile, id, p.pet_element(id)):
+				p.train_pet(profile)
+	var last = p.active_pet(profile)
+	if last != "" and p.ready_to_evolve(profile, last):
+		p.evolve(profile, last, p.pet_element(last))
 
 func fight(p, profile, id, points) -> Object:
 	p.set_stat(profile, "gold", 100)
@@ -65,10 +73,75 @@ func _init():
 	var expected = {0:0, 4:0, 5:1, 14:1, 15:2, 29:2, 30:3}
 	for n in expected:
 		p.set_stat("Ana", "pets", {"dragon": n})
+		p.set_stat("Ana", "pet_evo", {})  # sin dato = partida antigua: fase por puntos
 		check(p.pet_stage("Ana", "dragon") == expected[n], "fase con %d puntos" % n)
 	p.set_stat("Ana", "pets", {"dragon": 29})
 	check(p.train_pet("Ana") and p.pet_points("Ana", "dragon") == 30, "llega a 30")
 	check(not p.train_pet("Ana") and p.pet_points("Ana", "dragon") == 30, "máximo 30")
+	check(p.pet_stage("Ana", "dragon") == 2 and p.ready_to_evolve("Ana", "dragon"), "30 sin evolucionar sigue en fase 2")
+
+	# Evolución, bloqueos y nombres (perfil nuevo).
+	check(p.pet_element("dragon") == "nature" and p.pet_element("owl") == "ice" and p.pet_element("fox") == "fire" and p.pet_element("x") == "", "elementos")
+	p.set_stat("Eva", "gold", 0)
+	check(p.adopt("Eva", "fox") and p.pet_name("Eva", "fox") == "", "nombre por defecto vacío")
+	for i in 4: p.train_pet("Eva")
+	check(p.pet_stage("Eva", "fox") == 0, "huevo con 4")
+	p.train_pet("Eva")
+	check(p.pet_stage("Eva", "fox") == 1, "eclosión automática a 5")
+	for i in 20: p.train_pet("Eva")
+	check(p.pet_points("Eva", "fox") == 15 and p.pet_stage("Eva", "fox") == 1, "entrenamiento bloqueado en 15")
+	check(p.ready_to_evolve("Eva", "fox") and not p.ready_to_evolve("Eva", "owl"), "lista en 15")
+	check(not p.evolve("Eva", "fox", "ice") and not p.evolve("Eva", "owl", "ice"), "elemento o mascota incorrectos")
+	check(p.evolve("Eva", "fox", "fire") and p.gold("Eva") == 0, "evoluciona sin oro")
+	check(p.pet_stage("Eva", "fox") == 2 and not p.ready_to_evolve("Eva", "fox"), "fase 2 tras evolucionar")
+	check(not p.evolve("Eva", "fox", "fire"), "no evoluciona dos veces")
+	for i in 20: p.train_pet("Eva")
+	check(p.pet_points("Eva", "fox") == 30 and p.pet_stage("Eva", "fox") == 2, "bloqueado en 30")
+	check(not p.train_pet("Eva") and p.ready_to_evolve("Eva", "fox"), "lista en 30")
+	check(p.evolve("Eva", "fox", "fire") and p.pet_stage("Eva", "fox") == 3, "fase 3")
+	check(p.rename_pet("Eva", "fox", "Zoë-Ann d'Arc") and p.pet_name("Eva", "fox") == "Zoë-Ann d'Arc", "renombra")
+	for bad in ["", " ", " Ana", "1234", "Rex!", "A\nB", "Abcdefghijklmno", "---"]:
+		check(not p.rename_pet("Eva", "fox", bad), "nombre inválido: %s" % bad.c_escape())
+	check(not p.rename_pet("Eva", "owl", "Hedwig") and not p.rename_pet("Eva", "cat", "Hedwig"), "solo mascotas propias")
+	check(p.pet_name("Eva", "fox") == "Zoë-Ann d'Arc", "nombre intacto tras fallos")
+	p.set_stat("Eva", "gold", 40)
+	check(p.adopt("Eva", "owl") and p.rename_pet("Eva", "owl", "Ñandú") and p.pet_name("Eva", "owl") == "Ñandú", "renombra huevo")
+	check(p.pet_name("Ana", "dragon") == "", "nombres aislados por perfil")
+
+	# Partida antigua con etapas implícitas (fichero aparte).
+	var LEG = "user://pets_test_legacy.cfg"
+	var legacy = ConfigFile.new()
+	for k in ["gold", "xp"]: legacy.set_value("Old", k, 0)
+	legacy.set_value("Old", "items", [])
+	legacy.set_value("Old", "pet", "dragon")
+	legacy.set_value("Old", "pets", {"dragon": 20, "fox": 30, "owl": 14})
+	legacy.save(LEG)
+	var lp = Progress.new(LEG)
+	check(lp.load_error == OK, "carga partida antigua con fases")
+	check(lp.pet_stage("Old", "dragon") == 2 and lp.pet_stage("Old", "fox") == 3 and lp.pet_stage("Old", "owl") == 1, "conserva joven/adulta/bebé")
+	check(lp.save() == OK, "guarda partida migrada")
+	var lq = Progress.new(LEG)
+	check(lq.pet_stage("Old", "dragon") == 2 and lq.pet_stage("Old", "fox") == 3 and lq.pet_points("Old", "fox") == 30, "migración persiste sin degradar")
+	lq.select_pet("Old", "owl")
+	check(lq.train_pet("Old") and not lq.train_pet("Old") and lq.pet_points("Old", "owl") == 15, "antigua con 14 se bloquea en 15")
+	check(lq.evolve("Old", "owl", "ice") and lq.pet_stage("Old", "owl") == 2, "antigua evoluciona")
+	lq.select_pet("Old", "dragon")
+	check(lq.train_pet("Old") and lq.pet_stage("Old", "dragon") == 2, "antigua joven sigue entrenando")
+	check(lq.rename_pet("Old", "dragon", "Smaug") and lq.save() == OK, "renombra y guarda")
+	var lr = Progress.new(LEG)
+	check(lr.pet_name("Old", "dragon") == "Smaug" and lr.pet_stage("Old", "owl") == 2 and lr.pet_stage("Old", "fox") == 3, "nombres y evolución persisten")
+	var badn = ConfigFile.new()
+	for k in ["gold", "xp"]: badn.set_value("Z", k, 0)
+	badn.set_value("Z", "items", [])
+	badn.set_value("Z", "pets", {"fox": 1})
+	badn.set_value("Z", "pet_names", {"fox": "R2-D2!"})
+	badn.save(LEG)
+	check(Progress.new(LEG).load_error != OK, "rechaza nombre inválido guardado")
+	badn.set_value("Z", "pet_names", {})
+	badn.set_value("Z", "pet_evo", {"fox": 9})
+	badn.save(LEG)
+	check(Progress.new(LEG).load_error != OK, "rechaza evolución inválida")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(LEG))
 
 	# Guardado y recarga.
 	check(p.save() == OK, "guarda")

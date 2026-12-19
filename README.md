@@ -8,7 +8,7 @@ Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Ent
 
 ## Pet Nursery
 
-Select Pet Nursery under Adventure Map. Your first egg is free. Extra eggs cost 40 gold each. Existing owners of the Snowy Owl collectible can claim its egg for free. Each correct Academy answer gives the active pet one point. Eggs hatch at 5 points, become young companions at 15 and adults at 30. Switch companions in the nursery without losing progress. Eggs have no combat effect.
+Select Pet Nursery under Adventure Map. Your first egg is free. Extra eggs cost 40 gold each. Existing owners of the Snowy Owl collectible can claim its egg for free. Each correct Academy answer gives the active pet one point. Name or rename any egg or companion with Name or Rename. Eggs hatch automatically at 5 points. At 15 and 30 points growth pauses until you select Evolve. Choose Nature for the Emerald Dragon, Ice for the Snowy Owl or Fire for the Ember Fox. Listen to the spell, type the word and press Enter. Incorrect attempts cost nothing. You do not need to buy an item or spend mana. Older saves keep their existing growth stages. Switch companions in the nursery without losing progress. Eggs have no combat effect.
 
 | Companion | Baby | Young | Adult |
 |---|---|---|---|
@@ -29,3 +29,5 @@ Battles start at 60 HP and 2 mana, or 3 with the Star Cloak. A fireball deals 25
 Run `./test.sh` to validate the audio bank, game flow, progression, pets, equipment and battles with disposable saves. Keep existing Spanish save identifiers for backwards compatibility. All player-facing text is in English.
 
 The Archmage uses Piper's northern_english_male model without pitch shifting. The apprentice uses Alba. The word bank works offline. Personalised messages require the Python environment at ~/.local/opt/spellbound/voice/v/bin/python with piper_tts and the northern_english_male.onnx and .onnx.json files in ~/.local/opt/spellbound/voice/. To regenerate the wizard bank, run tools/welcome.py --bank with this interpreter, then python3 tools/refresh_speech.py . and ./jugar.sh --headless --import. The archived voice experiments are not part of this pipeline.
+
+The wizard reads one-syllable prompts more slowly than full sentences. Run tools/pet_audio.py with the voice interpreter to rebuild the six spell words and the hatching and evolution sounds.

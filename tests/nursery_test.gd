@@ -27,6 +27,9 @@ func run():
 	n.open()
 	await capture("eggs")
 	n.choose("dragon")
+	n.edit_name("dragon")
+	n.save_name("Moss")
+	assert(n.display_name("dragon")=="Moss")
 	assert(game.stat("gold")==0 and game.progress.active_pet(game.profile)=="dragon")
 	n.close()
 	await capture("shoulder")
@@ -37,9 +40,32 @@ func run():
 	for i in 30:
 		game.field.text = game.current.word
 		game.submit()
-		if i in [4,14,29]:
-			assert(game.progress.pet_stage(game.profile,"dragon")==[4,14,29].find(i)+1)
-			await capture("stage"+str(i))
+		if i==4:
+			await game.student.finished
+			assert(n.magic.visible and n.magic.sound.playing)
+			await create_timer(.76).timeout
+			await capture("crack")
+			await n.magic.completed
+			assert(not n.visible)
+		if i in [14,29]:
+			assert(game.progress.ready_to_evolve(game.profile,"dragon"))
+			n.open()
+			n.begin_spell("dragon")
+			n.select_spell("ice")
+			assert(not n.magic.visible and game.progress.ready_to_evolve(game.profile,"dragon"))
+			await capture("elements")
+			n.select_spell("nature")
+			assert(n.audio.playing)
+			n.cast("wrong")
+			assert(game.progress.ready_to_evolve(game.profile,"dragon"))
+			await capture("spell")
+			n.cast(n.answer.to_upper())
+			assert(n.magic.visible and n.magic.sound.playing)
+			await create_timer(1.95).timeout
+			await capture("magic"+str(i))
+			await n.magic.completed
+			assert(game.progress.pet_stage(game.profile,"dragon")== (2 if i==14 else 3))
+			n.close()
 		game.submit()
 	n.open()
 	n.choose("fox")
@@ -71,7 +97,7 @@ func run():
 	await capture("shop")
 	game.voice.stop()
 	game.student.stop()
-	game.pet_glow.stop()
+	assert(game.Progress.new(game.SAVE).pet_name(game.profile,"dragon")=="Moss")
 	await create_timer(.5).timeout
 	print("PASS")
 	quit()

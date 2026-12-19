@@ -32,8 +32,7 @@ var quest = Button.new()
 var nursery = preload("res://nursery.gd").new()
 var pet_button = Button.new()
 var pet_icon = TextureRect.new()
-var pet_glow = AudioStreamPlayer.new()
-var pet_tween: Tween
+var hatch_pending = ""
 
 func place(n, x, y, w, h, parent=self):
 	parent.add_child(n)
@@ -141,9 +140,6 @@ func _ready():
 	pet_icon.mouse_filter = MOUSE_FILTER_IGNORE
 	pet_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pet_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	add_child(pet_glow)
-	pet_glow.stream = preload("res://ceremony/chimes.wav")
-	pet_glow.volume_db = -12
 	place(shop,190,92,1292,757)
 	shop.add_theme_stylebox_override("panel",box("211933"))
 	shop.hide()
@@ -178,7 +174,7 @@ func refresh():
 	var id = progress.active_pet(profile)
 	actors.show_pet(id,progress.pet_stage(profile,id))
 	pet_icon.texture = nursery.icon(id if id!="" else "dragon",progress.pet_stage(profile,id))
-	pet_button.text = "Pet Nursery\nFree first egg" if id=="" else nursery.NAMES[id]+"\n"+nursery.growth(progress.pet_points(profile,id))
+	pet_button.text = "Pet Nursery\nFree first egg" if id=="" else nursery.display_name(id)+"\n"+nursery.progress_text(id)
 	pet_button.add_theme_stylebox_override("normal",quest.get_theme_stylebox("normal"))
 	for state in ["normal","hover","pressed","focus"]:
 		var bg = quest.get_theme_stylebox("normal").duplicate()
@@ -244,6 +240,7 @@ func next_word():
 	play_word()
 
 func speak(kind):
+	if hatch_pending!="": return
 	coach.cancel()
 	if menu.visible: return
 	spelling.clear()
@@ -258,6 +255,9 @@ func play_word():
 func submit():
 	if shop.visible or menu.visible or nursery.visible: return
 	if answered:
+		if hatch_pending!="":
+			begin_hatch()
+			return
 		if unlock:
 			unlock = false
 			menu.customise()
@@ -286,13 +286,10 @@ func submit():
 		progress.train_pet(profile)
 		info.text = "Correct!   +10 gold   +15 XP   ·   Enter to continue"
 		if progress.pet_stage(profile,pet)>before:
-			info.text = nursery.NAMES[pet]+(" hatched!" if before==0 else " evolved!")+"   ·   +10 gold   +15 XP"
-			pet_glow.play()
-			pet_icon.pivot_offset = Vector2(39,39)
-			if pet_tween: pet_tween.kill()
-			pet_tween = create_tween()
-			pet_tween.tween_property(pet_icon,"scale",Vector2(1.6,1.6),.32)
-			pet_tween.tween_property(pet_icon,"scale",Vector2.ONE,.58).set_trans(Tween.TRANS_BOUNCE)
+			hatch_pending = pet
+			info.text = nursery.display_name(pet)+" hatched!   ·   Enter to continue"
+		elif progress.ready_to_evolve(profile,pet):
+			info.text = "Ready to evolve!   ·   Visit the Pet Nursery"
 		if unlock: info.text = "Trial complete! · Choose your character"
 		persist()
 	else:
@@ -312,12 +309,21 @@ func read_answer(guess):
 		if ch >= "a" and ch <= "z": spelling.append(ch)
 	after_response()
 
+func begin_hatch():
+	var id = hatch_pending
+	hatch_pending = ""
+	student.stop()
+	nursery.celebrate(id,0)
+
 func after_response():
 	if not spelling.is_empty():
 		student.stream = load("res://letters/%s.wav" % spelling.pop_front())
 		student.play()
 		return
 	if not answered or menu.visible: return
+	if hatch_pending!="":
+		begin_hatch()
+		return
 	if unlock and not shop.visible and not nursery.visible:
 		unlock = false
 		menu.customise()
@@ -329,6 +335,9 @@ func after_response():
 		coach.ready_to_speak = true
 
 func _input(event):
+	if hatch_pending!="" and (event is InputEventMouseButton or event is InputEventKey):
+		get_viewport().set_input_as_handled()
+		return
 	if forest.visible or nursery.visible: return
 	if answered and not menu.visible and not shop.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()

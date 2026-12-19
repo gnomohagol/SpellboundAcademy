@@ -168,7 +168,7 @@ func open():
 	owl_guard = maxi(0,fight.pet_stage) if fight.pet_id=="owl" else 0
 	pet_badge.visible = fight.pet_stage>0
 	if pet_badge.visible:
-		pet_badge.text = game.nursery.NAMES[fight.pet_id]+" · "+game.nursery.perk(fight.pet_id,fight.pet_stage)
+		pet_badge.text = game.nursery.display_name(fight.pet_id)+" · "+game.nursery.perk(fight.pet_id,fight.pet_stage)
 	heading.text = PLACES[zone]
 	hero_view.setup(game,game.progress.loadout(game.profile))
 	weapon_name = "Sword" if hero_view.kit.weapon=="Espada de ámbar" else "Staff"
