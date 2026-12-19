@@ -67,7 +67,7 @@ def check(root):
         try:
             error = check_audio(voice / name, kind)
         except (OSError, EOFError, wave.Error, ValueError, ZeroDivisionError) as exc:
-            error = f"WAV ilegible ({exc or type(exc).__name__})"
+            error = f"WAV ilegible ({str(exc) or type(exc).__name__})"
         if error:
             errors.append(f"{name}: {error}")
     return errors
