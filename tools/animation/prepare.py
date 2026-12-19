@@ -9,6 +9,8 @@ from pathlib import Path
 
 stage = Path(sys.argv[1])
 shutil.copy(Path(__file__).with_name('actors.gd'), stage)
+for asset in ("rig.gd", "classroom.png"):
+    shutil.copy(Path(__file__).with_name(asset), stage)
 # Precalcular la energía de la voz a 40 Hz, sin acceder al micrófono.
 envelopes = {}
 for path in (stage / 'voice').glob('*.wav'):

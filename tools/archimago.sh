@@ -18,6 +18,8 @@ PY
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/spellbound-archimago"
 if [[ ${1:-} == --test ]]; then
     "$stage/test.sh"
+    cp tools/animation/check_rig.gd "$stage/"
+    XDG_DATA_HOME="$stage/rigdata" SPELL_TEST=1 timeout 15 "$stage/jugar.sh" --headless --script check_rig.gd | grep -x "RIG PASS"
 else
     "$stage/jugar.sh"
 fi

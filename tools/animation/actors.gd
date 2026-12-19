@@ -1,4 +1,4 @@
-extends Node2D
+extends "res://rig.gd"
 # Capa ilustrada independiente, bajo los controles de la academia.
 var energy = JSON.parse_string(FileAccess.get_file_as_string("res://speech.json"))
 var clock := 0.0
@@ -29,6 +29,7 @@ func _process(dt):
 		if idx >= 0 and idx < track.size():
 			target = track[idx]
 	mouth = lerpf(mouth, target, 1.0-exp(-dt*24))
+	pose(dt, clock, cheer, game.voice.playing)
 	queue_redraw()
 
 func blink(period: float, offset: float) -> float:
@@ -36,9 +37,9 @@ func blink(period: float, offset: float) -> float:
 	return smoothstep(0.0,0.07,t)*(1.0-smoothstep(0.095,0.19,t))
 
 func oval(center: Vector2, radii: Vector2, color: Color):
-	draw_set_transform(center,0,radii)
+	draw_set_transform_matrix(joints.Wizard.transform * Transform2D(0,radii,0,center))
 	draw_circle(Vector2.ZERO,1.0,color,true,-1,true)
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform_matrix(joints.Wizard.transform)
 
 func lid(center: Vector2, size: Vector2, amount: float, skin: Color, happy=false):
 	if amount < 0.03: return
@@ -86,6 +87,7 @@ func star(pt: Vector2, radius: float, color: Color):
 	draw_colored_polygon(points,color)
 
 func _draw():
+	draw_set_transform_matrix(joints.Wizard.transform)
 	smile()
 	var w := blink(4.7,1.8)
 	lid(Vector2(399,294),Vector2(10,12),w,wizard_skin)
@@ -93,20 +95,23 @@ func _draw():
 	if w>0.2:
 		draw_line(Vector2(387,302),Vector2(406,292),Color("92511c"),2,true)
 		draw_line(Vector2(430,289),Vector2(443,282),Color("92511c"),2,true)
+	draw_set_transform_matrix(joints.Apprentice.transform)
 	var happy := cheer < 0.75
 	var b := maxf(blink(3.9,0.6),smoothstep(0,0.12,cheer)*(1-smoothstep(0.54,0.74,cheer)))
 	lid(Vector2(1252,302),Vector2(9,12),b,Color("f7a16b"),happy)
 	lid(Vector2(1302,295),Vector2(16,13),b,Color("ffb77f"),happy)
+	draw_set_transform_matrix(joints.Dragon.transform)
 	lid(Vector2(1416,345),Vector2(12,9),blink(3.3,1.6),Color("b8da83"))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 	if mouth>0.04:
 		for i in 12:
 			var u := fmod(clock*0.68+i/12.0,1.0)
-			star(Vector2(707+134*u,307+142*u-45*sin(PI*u)),(3+mouth*7)*sin(PI*u),Color("fff6ad"))
+			star((joints.Arm.transform*Vector2(700,307)).lerp(Vector2(841,449),u)-Vector2(0,45*sin(PI*u)),(3+mouth*7)*sin(PI*u),Color("fff6ad"))
 		draw_circle(Vector2(412,497),15+mouth*18,Color(0.1,1,1,mouth*0.28))
 	if cheer<1.6:
 		for i in 36:
 			var t := cheer-i*0.018
 			if t<=0 or t>=0.95: continue
 			var speed := 160.0+95.0*sin(i*7.0)
-			var pos := Vector2(1384,366)+Vector2(-speed*t,(-12+80*cos(i*3.4))*t+115*t*t)
+			var pos: Vector2 = joints.Dragon.transform*Vector2(1384,366)+Vector2(-speed*t,(-12+80*cos(i*3.4))*t+115*t*t)
 			star(pos,(5+i%8)*sin(PI*t),Color("ffe38b") if i%3 else Color("8cfff8"))
