@@ -6,6 +6,7 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cp -r project.godot academy.{gd,tscn} art data jugar.sh tests test.sh "$stage/"
 cp -r voice_candidates/archimago "$stage/voice"
+python3 -B tools/animation/prepare.py "$stage"
 python3 -B - "$stage" <<'PY'
 import sys
 from pathlib import Path
