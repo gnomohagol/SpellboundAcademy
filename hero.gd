@@ -28,6 +28,9 @@ func cut(coords, tint=Color.WHITE):
 
 func _draw():
 	if not original: return
+	if model>=4:
+		draw_lineage()
+		return
 	var base = Vector2(-250,-490)
 	draw_set_transform(base)
 	var weapon = kit.weapon
@@ -66,15 +69,55 @@ func _draw():
 	cut([130,189,159,191,217,201,246,199,279,187,288,190,249,223,227,234,137,215])
 	if weapon!="":
 		draw_set_transform(base+Vector2(383,200),.36)
-		if weapon.begins_with("Bastón de "):
-			var elements = preload("res://battle.gd").ELEMENTS
-			for element in elements:
-				if weapon=="Bastón de "+elements[element][0]:
-					preload("res://spell_fx.gd").staff(self,element,clock)
-					break
-		elif weapon=="Bastón lunar":
-			draw_texture_rect_region(GEAR,Rect2(-162,-204,324,371),Rect2(0,0,640,640))
-		else:
-			draw_texture_rect_region(GEAR,Rect2(-144,-241,288,295),Rect2(640,0,640,640))
+		draw_weapon(weapon)
 	draw_set_transform(base)
 	cut([361,189,379,179,401,186,403,195,392,216,378,218,360,209])
+
+func draw_weapon(weapon):
+	if weapon.begins_with("Bastón de "):
+		var elements = preload("res://battle.gd").ELEMENTS
+		for element in elements:
+			if weapon=="Bastón de "+elements[element][0]:
+				preload("res://spell_fx.gd").staff(self,element,clock)
+				break
+	elif weapon=="Bastón lunar":
+		draw_texture_rect_region(GEAR,Rect2(-162,-204,324,371),Rect2(0,0,640,640))
+	else:
+		draw_texture_rect_region(GEAR,Rect2(-144,-241,288,295),Rect2(640,0,640,640))
+
+func draw_lineage():
+	var bodies = preload("res://lineage.gd")
+	var n = model-4
+	var factor = .417 if n==0 else .405
+	var dims = bodies.REGIONS[n].size*factor
+	var origin = Vector2(-bodies.COLLARS[n].x*factor,-dims.y+4)
+	var collar = origin+bodies.COLLARS[n]*factor
+	var grip = origin+bodies.HANDS[n]*factor
+	if kit.cape!="":
+		var progress = preload("res://progress.gd")
+		var idx = progress.CLOAKS.find(kit.cape)
+		var tint = Color("665aff") if idx<0 else Color(progress.CLOAK_COLOURS[idx])
+		var hem = collar+Vector2(-164+6*sin(clock*2),190 if n==0 else 149)
+		var edge = PackedVector2Array([collar+Vector2(29,20),collar+Vector2(-49,3),hem+Vector2(26,-75),hem,hem+Vector2(37,-9),hem+Vector2(56,3),hem+Vector2(114,-19),collar+Vector2(6,84)])
+		draw_colored_polygon(edge,tint.darkened(.32))
+		draw_polyline(edge,Color("ffc66e"),4,true)
+		for j in 3:
+			draw_line(collar+Vector2(-29,21),hem+Vector2(24+j*32,-18),Color(tint,.8),5,true)
+	draw_set_transform(grip,.32)
+	if kit.weapon=="":
+		draw_set_transform(grip,.32,Vector2(.83,.83))
+		draw_line(Vector2(0,-153),Vector2(0,124),Color("623523"),15,true)
+		draw_line(Vector2(-3,-155),Vector2(-3,122),Color("edaf58"),4,true)
+		draw_arc(Vector2(0,-162),24,0,TAU,32,Color("f1b650"),6,true)
+		preload("res://spell_fx.gd").crystal(self,Vector2(0,-161),Vector2.UP*29,15,Color("4eecd9"))
+	else:
+		draw_weapon(kit.weapon)
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect_region(bodies.ART,Rect2(origin,dims),bodies.REGIONS[n])
+	if kit.armor!="":
+		var chest = Vector2(164,125) if n==0 else Vector2(185,124)
+		draw_texture_rect_region(GEAR,Rect2(collar+Vector2(-chest.x*.46,-12),chest),Rect2(640 if kit.armor.ends_with("bronce") else 0,640,640,640))
+	var head = 207 if n==0 else 222
+	draw_set_transform(collar+Vector2(3,2*sin(clock*2)),0,Vector2(-1,1))
+	draw_texture_rect(preload("res://enrolment.gd").portrait(model),Rect2(-head*.5,-head*.81,head,head),false)
+	draw_set_transform(Vector2.ZERO)

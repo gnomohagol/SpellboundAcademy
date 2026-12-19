@@ -16,6 +16,10 @@ func show_pet(id,stage):
 
 var model := 0
 var face := Sprite2D.new()
+var costume := Sprite2D.new()
+var backdrop: Polygon2D
+var desk: Polygon2D
+var wand := Node2D.new()
 var veil: Sprite2D
 var reveal_time := 0.0
 
@@ -68,15 +72,46 @@ func draw_magic():
 
 func _ready():
 	super()
+	backdrop = layer("CostumeRoom",[1130,156,1580,156,1626,565,1600,751,1378,751,1358,682,1122,613],ROOM)
+	move_child(backdrop,joints.RoomRight.get_index()+1)
+	costume.centered = false
+	costume.show_behind_parent = true
+	add_child(costume)
+	move_child(costume,joints.Apprentice.get_index())
+	wand.show_behind_parent = true
+	add_child(wand)
+	move_child(wand,costume.get_index())
+	wand.draw.connect(draw_wand)
+	desk = layer("DeskFront",[1080,620,1201,618,1233,623,1262,635,1284,654,1306,651,1327,659,1330,676,1354,688,1398,697,1433,712,1455,741,1457,763,1440,798,1422,858,1080,837],ROOM)
+	move_child(desk,joints.Apprentice.get_index())
 	joints.Apprentice.add_child(face)
 	face.centered = false
 	face.scale = Vector2(0.35,0.35)
 	face.position = Vector2(1185,168)
 	face.hide()
 
+func draw_wand():
+	wand.draw_line(Vector2(0,-95),Vector2(0,57),Color("492a1a"),13,true)
+	wand.draw_line(Vector2(-2,-95),Vector2(-2,56),Color("df9a41"),4,true)
+	wand.draw_arc(Vector2(0,-101),16,0,TAU,32,Color("ffd478"),4,true)
+	preload("res://spell_fx.gd").crystal(wand,Vector2(0,-101),Vector2.UP*22,11,Color("6fffff"))
+
 func set_model(index):
 	if index != model: stop_reveal()
 	model = index
+	costume.visible = index>=4
+	backdrop.visible = index>=4
+	desk.visible = index>=4
+	wand.visible = index>=4
+	joints.Scarf.visible = index<4
+	if index>=4:
+		var bodies = preload("res://lineage.gd")
+		var factor = .56 if index==4 else .68
+		costume.texture = bodies.body(index)
+		costume.scale = Vector2(-factor,factor)
+		costume.position = Vector2(1320,364)-bodies.COLLARS[index-4]*costume.scale
+		wand.position = costume.position+bodies.HANDS[index-4]*costume.scale
+		wand.rotation = -.31
 	joints.Apprentice.self_modulate.a = 0 if index else 1
 	face.visible = index != 0
 	if index:

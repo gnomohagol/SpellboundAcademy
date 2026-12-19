@@ -1,10 +1,14 @@
 # Spellbound Academy · Beta 0.1.0
 
-A local British English spelling adventure for Godot 4.4.1. On this Linux machine, launch Spellbound Academy - Aprendices or run `./aprendices.sh`. On its first run the launcher copies the earlier Archmage save if available, then keeps its own profiles. Running `./jugar.sh` or the editor uses Godot's default save directory.
+A local British English spelling adventure for Godot 4.4.1. On this Linux machine, launch Spellbound Academy - Aprendices or run `./aprendices.sh`. The launcher keeps six independent local save slots. Running `./jugar.sh` or the editor uses Godot's default save directory.
+
+## Save slots
+
+Select one of the six slots. New game opens character selection for an empty slot. Continue resumes a saved adventure. Choose character changes the appearance without losing progress. Reset character keeps the name and appearance and clears everything else in the selected slot. Delete save frees that slot. Both actions require confirmation.
 
 ## Academy
 
-Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. The first three correct answers unlock character selection and naming. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 130 words per grade. Missed words return later in the session.
+Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. Choose your character and name when you start a new game. Three correct answers unlock the map. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 130 words per grade. Missed words return later in the session.
 
 ## New apprentices and side battles
 
@@ -24,7 +28,7 @@ Dragon damage applies to attacks and fireballs. The owl shields against countera
 
 ## Gear and adventures
 
-Open the backpack to preview, buy and equip items. Each profile saves one weapon, one suit of armour and one cloak. After naming your apprentice, open Adventure Map. Clear each encounter to reveal the next region. Leaving for the map ends the current battle.
+Open the backpack to preview, buy and equip items. Each profile saves one weapon, one suit of armour and one cloak. After three correct answers, open Adventure Map. Clear each encounter to reveal the next region. Leaving for the map ends the current battle.
 
 Battles start at 60 HP and 2 mana, or 3 with the Star Cloak. A fireball deals 25 base damage and healing restores up to 20 HP. Both cost one mana only on a correct answer. A successful healing spell prevents a counterattack. Battle rewards increase from 20 gold and 30 XP to 40 gold and 50 XP.
 

@@ -306,3 +306,19 @@ func egg_price(profile,id):
 	if not has_any or (id == "owl" and owns(profile, OWL_ITEM)):
 		price = 0
 	return price
+
+# Reset preserves only the identity. Deleting frees the complete slot.
+func clear_slot(profile,deleting):
+	if load_error!=OK: return load_error
+	if not data.has_section(profile): return ERR_DOES_NOT_EXIST
+	var previous = {}
+	for key in data.get_section_keys(profile):
+		previous[key] = data.get_value(profile,key)
+	data.erase_section(profile)
+	if not deleting:
+		set_stat(profile,"alias",previous.get("alias",""))
+		set_stat(profile,"model",previous.get("model",0))
+	var result = save()
+	if result!=OK:
+		for key in previous: set_stat(profile,key,previous[key])
+	return result
