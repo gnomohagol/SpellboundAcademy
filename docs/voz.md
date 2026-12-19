@@ -19,6 +19,18 @@ espeak-ng -v en-gb-x-rp -s 145 -w voice_candidates/rp_word.wav different
 
 Escuchar a volumen equivalente y en orden aleatorio junto al par different de voice/. Pedir a un docente que transcriba primero sin ver la solución y después valore claridad, acento británico, ritmo y naturalidad. Ampliar a «answer», «weight» y «pronunciation» antes de decidir. Descartar voces que oculten finales o induzcan errores. Comprobar todas las frases y ejecutar `python3 tools/check_data.py` al integrar la voz elegida.
 
-## Petición
+## Comparador local
 
-Autorizar una prueba de Piper en entorno aislado con los [archivos de Alba](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alba/medium) en_GB-alba-medium.onnx (unos 63 MB) y su .onnx.json. No se descargaron. Revisar por separado las condiciones del motor, la voz y los clips antes de distribuirlos. La ficha atribuye CC BY 4.0 al conjunto de entrenamiento. Conservar fuente, versión y atribución.
+Abrir [la prueba de escucha](../voice_candidates/index.html). El primer reto compara las cinco variantes con el mismo texto. Los otros seis comparan la voz actual con dos modelos Piper. La selección es provisional hasta probar la inteligibilidad con la familia. Los controles técnicos comprueban señal y formato, no la pronunciación. Las muestras quedan fuera de Godot mediante .gdignore.
+
+Se generaron 28 clips de prueba en CPU con piper-tts 1.9.2 en un entorno virtual temporal. No se distribuyen modelos. Para repetir, descargar los archivos .onnx y .onnx.json de cada carpeta medium y guardarlos como alba.onnx, alba.onnx.json, northern_english_male.onnx y northern_english_male.onnx.json en una carpeta externa. Ejecutar con el intérprete del entorno virtual:
+
+```sh
+python -m pip install piper-tts==1.9.2
+python -B tools/sample_voice.py /ruta/a/modelos
+```
+
+- [Alba](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alba/medium). Conjunto de [Edimburgo](https://datashare.ed.ac.uk/handle/10283/3270), CC BY 4.0 según la ficha. SHA-256 del modelo 1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7.
+- [Northern English Male](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/northern_english_male/medium). Alternativa masculina del norte de Inglaterra para el mago, 22,05 kHz. Conjunto [OpenSLR 83](https://www.openslr.org/83/), CC BY-SA 4.0 según la ficha. SHA-256 del modelo 41199d55776c142c151e018cf77bea80ca5f01b7b834f81cd781df5b751bf2fb.
+
+Para uso interno. Revisar por separado las condiciones de cada motor, modelo y salida antes de publicar. No se incluyó Alan por las restricciones indicadas en su ficha.
