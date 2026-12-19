@@ -27,6 +27,8 @@ var coin = Label.new()
 var level = Label.new()
 var xp = ProgressBar.new()
 var shop = Panel.new()
+var forest = preload("res://forest.gd").new()
+var quest = Button.new()
 
 func place(n, x, y, w, h, parent=self):
 	parent.add_child(n)
@@ -103,13 +105,32 @@ func _ready():
 	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	field.placeholder_text = "Escribe la palabra"
 	field.text_submitted.connect(func(_value): submit())
-	place(shop,489,116,694,489)
+	place(quest,30,225,290,64)
+	quest.text = "Bosque Encantado"
+	quest.add_theme_font_size_override("font_size",24)
+	var style = box("123b36",18)
+	style.set_border_width_all(2)
+	style.border_color = Color("e2bc6d")
+	quest.add_theme_stylebox_override("normal",style)
+	quest.add_theme_color_override("font_color",Color("ffdf91"))
+	quest.pressed.connect(enter_forest)
+	place(shop,489,116,694,604)
 	shop.add_theme_stylebox_override("panel",box("211933"))
 	shop.hide()
 	field.max_length = 32
 	add_child(menu)
+	add_child(forest)
 	refresh()
 	menu.start()
+
+func enter_forest():
+	if menu.visible or shop.visible or forest.visible: return
+	if stat("xp")<45:
+		info.text = "Bosque · Consigue tres aciertos para entrar"
+	elif stat("alias","")=="":
+		menu.customise()
+	else:
+		forest.open()
 
 func edit_profile():
 	if not shop.visible and not menu.visible:
@@ -123,6 +144,7 @@ func put(key,value):
 	progress.set_stat(profile,key,value)
 
 func refresh():
+	quest.text = "Bosque Encantado" if stat("xp")>=45 else "Bosque · %d/3 aciertos" % int(stat("xp")/15)
 	profile_button.text = stat("alias",profile) + "  ▾"
 	var appearance = menu.appearance(profile)
 	avatar.texture = menu.portrait(appearance)
@@ -255,6 +277,7 @@ func after_response():
 		coach.ready_to_speak = true
 
 func _input(event):
+	if forest.visible: return
 	if answered and not menu.visible and not shop.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
 		submit()
@@ -284,6 +307,11 @@ func render_shop():
 		b.disabled = owned or stat("gold") < CATALOG[item]
 		b.pressed.connect(buy.bind(item))
 		y += 65
+
+	for item in ["Bastón de aprendiz","Insignia del bosque"]:
+		if progress.owns(profile,item):
+			place(Label.new(),36,y,640,45,shop).text = item+"   ·   Aventura"
+			y += 48
 
 func buy(item):
 	if progress.buy(profile,item,CATALOG[item]):
