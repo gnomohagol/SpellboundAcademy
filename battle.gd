@@ -15,8 +15,17 @@ const ELEMENTS = {
 var known = ["fire"]
 var affinity = ""
 
+# Elementos a los que es vulnerable el enemigo de cada zona (índice = zona).
+const WEAKNESSES = [["earth"], ["lightning"], ["fire"], ["water", "ice"], ["light"]]
+
+# Bonus por debilidad: la mitad del daño base si el enemigo de la zona es vulnerable.
+func weakness_bonus(element):
+	if element in WEAKNESSES[clampi(zone, 0, WEAKNESSES.size() - 1)]:
+		return roundi(ELEMENTS[element][2] * 0.5)
+	return 0
+
 func damage(element):
-	return ELEMENTS[element][2] + (6 if affinity==element else 0)
+	return ELEMENTS[element][2] + weakness_bonus(element) + (6 if affinity==element else 0)
 
 func can_use(action):
 	return action=="attack" or (mana>0 and (action=="heal" or action in known))

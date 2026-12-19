@@ -127,7 +127,7 @@ func run():
 		assert(duel.affinity==element)
 		duel.hp = 40
 		assert(duel.resolve(element,true))
-		assert(duel.mana==1 and duel.slime_hp==45-scene.Battle.ELEMENTS[element][2]-6)
+		assert(duel.mana==1 and duel.slime_hp==45-scene.Battle.ELEMENTS[element][2]-6-(11 if element=="earth" else 0))
 		assert(duel.hp=={"earth":39,"water":45,"light":46,"ice":40}.get(element,35))
 		duel.mana = 0
 		assert(not duel.resolve(element,true))
@@ -147,6 +147,26 @@ func run():
 	assert(scene.fight.hp==60 and scene.fight.mana==1 and scene.fight.slime_hp==27)
 	assert(not scene.fight.enemy_strikes)
 	scene.sound.stop()
-	await create_timer(.2).timeout
+	scene.effects.stop()
+	scene.visit(2)
+	scene.start_turn()
+	assert(scene.weakness_text.text.contains("Fire"))
+	await capture("golem")
+	var fire_button = false
+	for option in scene.controls.get_children():
+		if option is Button and option.text.begins_with("Fireball"):
+			assert(option.text.contains("38 damage"))
+			option.pressed.emit()
+			fire_button = true
+			break
+	assert(fire_button)
+	await capture("fire_prompt")
+	scene.check(scene.word.word)
+	assert(scene.fight.slime_hp==37 and scene.message.contains("Weakness"))
+	scene.foe_fx.reset()
+	scene.companion.reset()
+	scene.sound.stop()
+	scene.effects.stop()
+	await create_timer(1.2).timeout
 	print("PASS")
 	quit()

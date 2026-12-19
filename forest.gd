@@ -18,6 +18,7 @@ var effects = AudioStreamPlayer.new()
 var controls = Control.new()
 var hp_text
 var foe_text
+var weakness_text
 var life = ProgressBar.new()
 var enemy = ProgressBar.new()
 var turn = 1
@@ -45,6 +46,7 @@ func frame(x,y,w,h,parent=self):
 
 func label(text,x,y,w,h,sz,parent,color=GOLD):
 	var l = game.place(Label.new(),x,y,w,h,parent)
+	preload("res://heraldry.gd").lettering(l)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size",sz)
@@ -58,11 +60,7 @@ func button(title,x,y,w,callback,tint="225650",enabled=true):
 	b.disabled = not enabled
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	b.add_theme_font_size_override("font_size",26)
-	for state in ["normal","hover","pressed","disabled","focus"]:
-		var style = game.box(tint if state=="normal" else ("243638" if state=="disabled" else "317b70"),16)
-		style.set_border_width_all(2)
-		style.border_color = Color("bd9654") if state=="normal" else GOLD
-		b.add_theme_stylebox_override(state,style)
+	preload("res://heraldry.gd").plaque(b,tint)
 	b.pressed.connect(callback)
 	return b
 
@@ -72,10 +70,11 @@ func _ready():
 	add_child(sound)
 	add_child(effects)
 	frame(40,34,472,119)
-	frame(1160,34,472,119)
+	frame(1160,34,472,162)
 	frame(581,34,510,82)
 	heading = label("Enchanted Forest",581,34,510,82,37,self)
 	hp_text = label("",48,43,456,54,26,self)
+	weakness_text = label("",1168,135,456,45,24,self,Color("ffdb86"))
 	foe_text = label("",1168,43,456,54,26,self)
 	for bar in [life,enemy]:
 		game.place(bar,70 if bar==life else 1190,106,412,22,self)
@@ -233,6 +232,10 @@ func refresh():
 			hp = fight.hp-fight.pet_effect
 	hp_text.text = "%s   ·   %d/60   ·   Mana %d/%d" % [game.stat("alias","Apprentice"),hp,fight.mana,fight.max_mana]
 	hp_text.add_theme_font_size_override("font_size",22 if game.stat("alias","").length()>9 else 26)
+	var weaknesses = PackedStringArray()
+	for element in Battle.WEAKNESSES[zone]:
+		weaknesses.append(element.capitalize())
+	weakness_text.text = "Weak to " + " & ".join(weaknesses) + "   ·   +50%"
 	foe_text.text = "%s   ·   %d/%d" % [FOES[zone],foe,fight.enemy_max]
 	life.value = hp
 	enemy.value = foe
@@ -284,7 +287,10 @@ func start_turn():
 		if compact: action.size.y = 54
 		if options.size()>=4: action.add_theme_font_size_override("font_size",21)
 		if i==0: action.grab_focus()
-		label(levels[opt[4]]+("   ·   Free" if i==0 else "   ·   1 mana"),x,y+(54 if compact else 81),width,38,20,controls)
+		var advantage = opt[0] in Battle.WEAKNESSES[zone]
+		var detail = levels[opt[4]]+("   ·   Free" if i==0 else "   ·   1 mana")
+		if advantage: detail += "   ·   +%d vs foe" % fight.weakness_bonus(opt[0])
+		label(detail,x,y+(54 if compact else 81),width,38,20,controls,Color("a2ffbb") if advantage else GOLD)
 
 func choose(action):
 	if phase!="choose": return
@@ -344,6 +350,7 @@ func check(value):
 	message = "Correct!   ·   Enemy −%d   ·   Health %+d" % [old_foe-fight.slime_hp,fight.hp-old_hp]
 	if success and move=="ice": message = "Frozen!   ·   Enemy −%d   ·   No counterattack" % (old_foe-fight.slime_hp)
 	if success and move=="heal": message = "Healed!   ·   +%d HP" % (fight.hp-old_hp)
+	if success and move in Battle.WEAKNESSES[zone]: message = "Weakness!   ·   "+message
 	if not success: message = "Listen again   ·   %s   ·   Health −%d" % [word.word,old_hp-fight.hp]
 	if fight.claim(game.progress,game.profile):
 		unlocked = perfect and game.progress.award_cloak(game.profile,zone)

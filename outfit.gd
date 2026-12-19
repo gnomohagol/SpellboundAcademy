@@ -26,6 +26,7 @@ func _ready():
 
 func caption(txt,x,y,w,h,sz,tint="fff1d2"):
 	var l = game.place(Label.new(),x,y,w,h,self)
+	preload("res://heraldry.gd").lettering(l)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.text = txt
@@ -38,11 +39,7 @@ func button(txt,x,y,w,h,cb,active=false):
 	b.text = txt
 	b.add_theme_font_size_override("font_size",23)
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	for state in ["normal","hover","focus","pressed"]:
-		var style = game.box("216462" if active or state!="normal" else "302d47",13)
-		style.set_border_width_all(2)
-		style.border_color = Color("efbd62" if active or state!="normal" else "55516b")
-		b.add_theme_stylebox_override(state,style)
+	preload("res://heraldry.gd").plaque(b,"763136" if active else "362738",active)
 	b.pressed.connect(cb)
 	return b
 

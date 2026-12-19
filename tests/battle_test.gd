@@ -41,5 +41,36 @@ func run():
 	for i in 5: l.resolve("attack", false)
 	check(l.hp == 0 and l.status() == "lost" and not l.resolve("attack", true), "derrota")
 	check(not l.claim(p, "Perdedor") and p.gold("Perdedor") == 0, "sin claim al perder")
+	# Debilidades: 5 zonas x 6 elementos, con y sin bastón, al resolver y con fallo.
+	check(Battle.WEAKNESSES == [["earth"], ["lightning"], ["fire"], ["water", "ice"], ["light"]], "tabla de debilidades")
+	for z in 5:
+		for element in Battle.ELEMENTS:
+			var base = Battle.ELEMENTS[element][2]
+			var bonus = roundi(base * 0.5) if element in Battle.WEAKNESSES[z] else 0
+			for staff in [false, true]:
+				var w = Battle.new()
+				w.encounter(z)
+				w.max_mana = 3
+				w.mana = 3
+				w.affinity = element if staff else ""
+				var expected = base + bonus + (6 if staff else 0)
+				var label = "%s z%d bastón=%s" % [element, z, staff]
+				check(w.weakness_bonus(element) == bonus, "bonus " + label)
+				check(w.damage(element) == expected, "damage " + label)
+				w.known = [element]
+				var foe = w.slime_hp
+				check(w.resolve(element, true) and foe - w.slime_hp == expected, "resolve " + label)
+				var m = Battle.new()
+				m.encounter(z)
+				m.known = [element]
+				m.affinity = element if staff else ""
+				check(m.resolve(element, false) and m.slime_hp == m.enemy_max and m.mana == 2, "fallo " + label)
+	# El dragón suma aparte del bonus de debilidad.
+	var d = Battle.new()
+	d.encounter(2)
+	d.pet_id = "dragon"
+	d.pet_stage = 3
+	d.resolve("fire", true)
+	check(d.slime_hp == 75 - (25 + 13 + 6), "dragón + debilidad")
 	print("PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
