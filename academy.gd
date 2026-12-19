@@ -29,6 +29,11 @@ var xp = ProgressBar.new()
 var shop = preload("res://outfit.gd").new()
 var forest = preload("res://forest.gd").new()
 var quest = Button.new()
+var nursery = preload("res://nursery.gd").new()
+var pet_button = Button.new()
+var pet_icon = TextureRect.new()
+var pet_glow = AudioStreamPlayer.new()
+var pet_tween: Tween
 
 func place(n, x, y, w, h, parent=self):
 	parent.add_child(n)
@@ -57,6 +62,19 @@ func hot(x,y,w,h,action,tip):
 	b.tooltip_text = tip
 	b.add_theme_stylebox_override("hover",box("fff0ad33"))
 	b.pressed.connect(action)
+	return b
+
+func listening_button(x,txt,action):
+	var b = hot(x,638,330 if x>800 else 304,76,action,txt)
+	b.flat = false
+	b.text = txt
+	b.add_theme_font_size_override("font_size",26)
+	for state in ["normal","hover","pressed","focus"]:
+		var bg = box("ffedc5" if state=="normal" else "ffd58e",36)
+		bg.set_border_width_all(4)
+		bg.border_color = Color("7c4120")
+		b.add_theme_stylebox_override(state,bg)
+		b.add_theme_color_override("font_"+("" if state=="normal" else state+"_")+"color",Color("3a2218"))
 
 func _ready():
 	var art = TextureRect.new()
@@ -73,7 +91,7 @@ func _ready():
 	disk.add_theme_stylebox_override("panel",box("292139",64))
 	place(avatar,33,26,115,115)
 	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	hot(20,14,140,140,edit_profile,"Personalizar aprendiz")
+	hot(20,14,140,140,edit_profile,"Customise apprentice")
 	badge(level,163,32,151,47)
 	badge(coin,1405,41,108,49)
 	place(xp,174,86,286,29)
@@ -81,10 +99,10 @@ func _ready():
 	xp.add_theme_stylebox_override("background",box("352222"))
 	xp.add_theme_stylebox_override("fill",box("30cfce"))
 	badge(info,480,555,712,54)
-	hot(490,640,296,73,play_word,"Escuchar la palabra")
-	hot(866,640,323,73,func(): speak("sentence"),"Escuchar el ejemplo")
-	hot(1211,728,131,112,submit,"Comprobar o continuar")
-	hot(1540,12,126,126,toggle_shop,"Tienda e inventario")
+	listening_button(488,"Repeat",play_word)
+	listening_button(860,"Hear a sentence",func(): speak("sentence"))
+	hot(1211,728,131,112,submit,"Check or continue")
+	hot(1540,12,126,126,toggle_shop,"Shop and equipment")
 	place(profile_button,28,155,250,51)
 	profile_button.add_theme_font_size_override("font_size",22)
 	profile_button.add_theme_stylebox_override("normal",box("301d1a"))
@@ -103,10 +121,10 @@ func _ready():
 	field.add_theme_color_override("caret_color",Color("34201a"))
 	field.add_theme_color_override("font_placeholder_color",Color("84654b"))
 	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	field.placeholder_text = "Escribe la palabra"
+	field.placeholder_text = "Type the word"
 	field.text_submitted.connect(func(_value): submit())
 	place(quest,30,225,290,64)
-	quest.text = "Mapa de aventuras"
+	quest.text = "Adventure Map"
 	quest.add_theme_font_size_override("font_size",24)
 	var style = box("123b36",18)
 	style.set_border_width_all(2)
@@ -114,10 +132,23 @@ func _ready():
 	quest.add_theme_stylebox_override("normal",style)
 	quest.add_theme_color_override("font_color",Color("ffdf91"))
 	quest.pressed.connect(enter_forest)
+	place(pet_button,30,301,290,92)
+	pet_button.add_theme_stylebox_override("normal",style)
+	pet_button.add_theme_font_size_override("font_size",19)
+	pet_button.add_theme_color_override("font_color",Color("fff0b8"))
+	pet_button.pressed.connect(nursery.open)
+	place(pet_icon,8,7,78,78,pet_button)
+	pet_icon.mouse_filter = MOUSE_FILTER_IGNORE
+	pet_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pet_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	add_child(pet_glow)
+	pet_glow.stream = preload("res://ceremony/chimes.wav")
+	pet_glow.volume_db = -12
 	place(shop,190,92,1292,757)
 	shop.add_theme_stylebox_override("panel",box("211933"))
 	shop.hide()
 	field.max_length = 32
+	add_child(nursery)
 	add_child(menu)
 	add_child(forest)
 	refresh()
@@ -126,7 +157,7 @@ func _ready():
 func enter_forest():
 	if menu.visible or shop.visible or forest.visible: return
 	if stat("xp")<45:
-		info.text = "Mapa · Consigue tres aciertos para entrar"
+		info.text = "Map · Get three words right to enter"
 	elif stat("alias","")=="":
 		menu.customise()
 	else:
@@ -135,7 +166,7 @@ func enter_forest():
 func edit_profile():
 	if not shop.visible and not menu.visible:
 		if stat("xp")>=45: menu.customise()
-		else: info.text = "Prueba de acceso · %d de 3 aciertos" % int(stat("xp")/15)
+		else: info.text = "Trial · %d of 3 correct" % int(stat("xp")/15)
 
 func stat(key, default_value=0):
 	return progress.get_stat(profile,key,default_value)
@@ -144,21 +175,31 @@ func put(key,value):
 	progress.set_stat(profile,key,value)
 
 func refresh():
-	quest.text = "Mapa de aventuras" if stat("xp")>=45 else "Mapa · %d/3 aciertos" % int(stat("xp")/15)
-	profile_button.text = stat("alias",profile) + "  ▾"
+	var id = progress.active_pet(profile)
+	actors.show_pet(id,progress.pet_stage(profile,id))
+	pet_icon.texture = nursery.icon(id if id!="" else "dragon",progress.pet_stage(profile,id))
+	pet_button.text = "Pet Nursery\nFree first egg" if id=="" else nursery.NAMES[id]+"\n"+nursery.growth(progress.pet_points(profile,id))
+	pet_button.add_theme_stylebox_override("normal",quest.get_theme_stylebox("normal"))
+	for state in ["normal","hover","pressed","focus"]:
+		var bg = quest.get_theme_stylebox("normal").duplicate()
+		bg.content_margin_left = 83
+		if state=="hover": bg.bg_color = Color("205c52")
+		pet_button.add_theme_stylebox_override(state,bg)
+	quest.text = "Adventure Map" if stat("xp")>=45 else "Map · %d/3 correct" % int(stat("xp")/15)
+	profile_button.text = stat("alias",profile.replace("Aprendiz","Apprentice")) + "  ▾"
 	var appearance = menu.appearance(profile)
 	avatar.texture = menu.portrait(appearance)
 	avatar.visible = appearance != 0
 	disk.visible = avatar.visible
 	actors.set_model(appearance)
-	level.text = "Nivel %d" % progress.level(profile)
+	level.text = "Level %d" % progress.level(profile)
 	coin.text = str(stat("gold"))
 	xp.value = progress.xp_in_level(profile)
 
 func persist():
 	refresh()
 	if progress.save() != OK:
-		info.text = "Error al guardar el progreso"
+		info.text = "Could not save your progress"
 
 func reset_round():
 	shop.hide()
@@ -197,9 +238,9 @@ func next_word():
 	answered = false
 	field.clear()
 	field.grab_focus()
-	info.text = "Escucha y escribe · Pulsa Intro para comprobar"
+	info.text = "Listen and type · Press Enter to check"
 	if stat("xp")<45:
-		info.text = "Prueba de acceso · %d/3 aciertos · Pulsa Intro" % int(stat("xp")/15)
+		info.text = "Trial · %d/3 correct · Press Enter" % int(stat("xp")/15)
 	play_word()
 
 func speak(kind):
@@ -215,7 +256,7 @@ func play_word():
 	speak("word")
 
 func submit():
-	if shop.visible or menu.visible: return
+	if shop.visible or menu.visible or nursery.visible: return
 	if answered:
 		if unlock:
 			unlock = false
@@ -226,7 +267,7 @@ func submit():
 	var guess = field.text.strip_edges().to_lower()
 	for ch in guess:
 		if ch < "a" or ch > "z":
-			info.text = "Escribe solo letras de la A a la Z"
+			info.text = "Use letters A to Z only"
 			field.grab_focus()
 			return
 	if guess.is_empty():
@@ -240,12 +281,23 @@ func submit():
 		unlock = stat("xp") < 45 and stat("xp")+15 >= 45
 		actors.celebrate()
 		progress.reward(profile,10,15)
-		info.text = "¡Correcto!   +10 oro   +15 XP   ·   Intro para seguir"
-		if unlock: info.text = "¡Prueba superada! · Elige tu personaje"
+		var pet = progress.active_pet(profile)
+		var before = progress.pet_stage(profile,pet)
+		progress.train_pet(profile)
+		info.text = "Correct!   +10 gold   +15 XP   ·   Enter to continue"
+		if progress.pet_stage(profile,pet)>before:
+			info.text = nursery.NAMES[pet]+(" hatched!" if before==0 else " evolved!")+"   ·   +10 gold   +15 XP"
+			pet_glow.play()
+			pet_icon.pivot_offset = Vector2(39,39)
+			if pet_tween: pet_tween.kill()
+			pet_tween = create_tween()
+			pet_tween.tween_property(pet_icon,"scale",Vector2(1.6,1.6),.32)
+			pet_tween.tween_property(pet_icon,"scale",Vector2.ONE,.58).set_trans(Tween.TRANS_BOUNCE)
+		if unlock: info.text = "Trial complete! · Choose your character"
 		persist()
 	else:
 		deck.insert(maxi(0,deck.size()-3),current)
-		info.text = "%s · %s · Pulsa Intro" % [current.word,current.meaning]
+		info.text = "Correct spelling: %s · Press Enter" % current.word
 	coach.plan(correct)
 	read_answer(guess)
 	field.grab_focus()
@@ -266,7 +318,7 @@ func after_response():
 		student.play()
 		return
 	if not answered or menu.visible: return
-	if unlock and not shop.visible:
+	if unlock and not shop.visible and not nursery.visible:
 		unlock = false
 		menu.customise()
 	elif not correct:
@@ -277,7 +329,7 @@ func after_response():
 		coach.ready_to_speak = true
 
 func _input(event):
-	if forest.visible: return
+	if forest.visible or nursery.visible: return
 	if answered and not menu.visible and not shop.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
 		submit()

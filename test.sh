@@ -5,7 +5,7 @@ tmp=$(mktemp -d /tmp/spellbound.XXXXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 export XDG_DATA_HOME="$tmp" SPELL_TEST=1
 python3 tools/check_data.py
-for script in tests/smoke.gd tests/progress_test.gd tests/enrolment_test.gd tests/coach_test.gd tests/battle_test.gd tests/equipment_test.gd tests/forest_test.gd tests/expedition_test.gd; do
+for script in tests/smoke.gd tests/progress_test.gd tests/enrolment_test.gd tests/coach_test.gd tests/battle_test.gd tests/equipment_test.gd tests/forest_test.gd tests/expedition_test.gd tests/pets_test.gd tests/nursery_test.gd; do
 	timeout 30 ./jugar.sh --headless --script "$script" | tee "$tmp/log"
 	grep -qx PASS "$tmp/log"
 done

@@ -29,7 +29,7 @@ func run():
 			game.submit()
 		game.field.text = game.current.word
 		game.submit()
-	assert(game.stat("gold")==70 and game.level.text=="Nivel 2")
+	assert(game.stat("gold")==70 and game.level.text=="Level 2")
 	game.toggle_shop()
 	game.buy("Bastón lunar")
 	game.buy("Bastón lunar")

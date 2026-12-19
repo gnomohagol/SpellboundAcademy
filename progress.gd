@@ -36,6 +36,13 @@ func _init(save_path = "user://apprentices.cfg"):
 				for slot in worn:
 					if not slot is String or not worn[slot] is String:
 						load_error = ERR_INVALID_DATA
+			var pets = get_stat(section,"pets",{})
+			if not pets is Dictionary or not get_stat(section,"pet","") is String:
+				load_error = ERR_INVALID_DATA
+			else:
+				for id in pets:
+					if not id in PETS or not pets[id] is int or pets[id] < 0:
+						load_error = ERR_INVALID_DATA
 		if load_error != OK:
 			data.clear()
 
@@ -106,6 +113,75 @@ func buy(profile, item, price):
 func loadout(profile):
 	return {"weapon":equipped(profile,"weapon"), "armor":equipped(profile,"armor"), "cape":equipped(profile,"cape")}
 
+const PETS = ["dragon", "owl", "fox"]
+const PET_MAX = 30
+const PET_COST = 40
+const OWL_ITEM = "Búho de nieve"
+
+# Puntos de la mascota: -1 sin huevo, 0..30 si se posee.
+func pet_points(profile, id) -> int:
+	var pets = get_stat(profile, "pets", {})
+	if not pets is Dictionary or not pets.has(id) or not pets[id] is int:
+		return -1
+	return clampi(pets[id], 0, PET_MAX)
+
+# Mascota activa ("" si no hay o ya no se posee).
+func active_pet(profile) -> String:
+	var id = get_stat(profile, "pet", "")
+	if id is String and id in PETS and pet_points(profile, id) >= 0:
+		return id
+	return ""
+
+# Fase: -1 sin huevo, 0 huevo (0-4), 1 bebé (5-14), 2 joven (15-29), 3 adulto (30).
+func pet_stage(profile, id) -> int:
+	var p = pet_points(profile, id)
+	if p < 0: return -1
+	if p < 5: return 0
+	if p < 15: return 1
+	if p < PET_MAX: return 2
+	return 3
+
+# Adopta un huevo y lo activa. Primero gratis; el búho gratis con "Búho de nieve";
+# el resto cuesta 40 de oro. No guarda: quien llama usa save().
+func adopt(profile, id) -> bool:
+	if not id in PETS or pet_points(profile, id) >= 0:
+		return false
+	var price = egg_price(profile,id)
+	if gold(profile) < price:
+		return false
+	var pets = get_stat(profile, "pets", {})
+	pets = pets.duplicate() if pets is Dictionary else {}
+	pets[id] = 0
+	set_stat(profile, "pets", pets)
+	set_stat(profile, "pet", id)
+	set_stat(profile, "gold", gold(profile) - price)
+	return true
+
+func select_pet(profile, id) -> bool:
+	if not id in PETS or pet_points(profile, id) < 0:
+		return false
+	set_stat(profile, "pet", id)
+	return true
+
+# Suma 1 punto a la mascota activa (máx. 30). Devuelve true si subió.
+func train_pet(profile) -> bool:
+	var id = active_pet(profile)
+	if id == "" or pet_points(profile, id) >= PET_MAX:
+		return false
+	var pets = get_stat(profile, "pets", {}).duplicate()
+	pets[id] = pet_points(profile, id) + 1
+	set_stat(profile, "pets", pets)
+	return true
+
 func cleared(profile):
 	var n = get_stat(profile,"cleared",0)
 	return clampi(maxi(n if n is int else 0,1 if owns(profile,"Insignia del bosque") else 0),0,5)
+
+func egg_price(profile,id):
+	var has_any = false
+	for p in PETS:
+		if pet_points(profile, p) >= 0: has_any = true
+	var price = PET_COST
+	if not has_any or (id == "owl" and owns(profile, OWL_ITEM)):
+		price = 0
+	return price

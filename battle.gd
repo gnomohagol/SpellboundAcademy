@@ -21,10 +21,15 @@ func encounter(index):
 var attack_damage = 15
 var protection = 0
 var max_mana = 2
+# Mascota activa ("" si no hay) y su fase (-1 sin mascota, 0 huevo ... 3 adulto).
+var pet_id = ""
+var pet_stage = -1
 
 # Aplica el equipo del perfil. Llamar antes de combatir: reinicia el maná inicial.
 func configure(progress, profile) -> void:
 	apply_kit(progress.loadout(profile))
+	pet_id = progress.active_pet(profile)
+	pet_stage = progress.pet_stage(profile, pet_id) if pet_id != "" else -1
 
 func apply_kit(kit):
 	attack_damage = 15
@@ -47,21 +52,26 @@ func status():
 func resolve(action: String, correct: bool) -> bool:
 	if status() != "playing" or not action in ACTIONS: return false
 	if action != "attack" and mana < 1: return false
+	var stage = maxi(pet_stage, 0)
+	var dragon_bonus = 2 * stage if pet_id == "dragon" else 0
 	if correct:
 		match action:
 			"attack":
-				slime_hp -= attack_damage
+				slime_hp -= attack_damage + dragon_bonus
 			"fire":
 				mana -= 1
-				slime_hp -= 25
+				slime_hp -= 25 + dragon_bonus
 			"heal":
 				mana -= 1
 				hp += 20
 	# El slime contraataca: 12 si fallas; 5 si aciertas, salvo al curar o si muere.
+	var owl_guard = stage if pet_id == "owl" else 0
 	if not correct:
-		hp -= maxi(12 + zone - protection, 0)
+		hp -= maxi(12 + zone - protection - owl_guard, 0)
 	elif action != "heal" and slime_hp > 0:
-		hp -= maxi(5 + zone - protection, 0)
+		hp -= maxi(5 + zone - protection - owl_guard, 0)
+	if correct and pet_id == "fox" and hp > 0:
+		hp += 2 * stage
 	hp = clampi(hp, 0, MAX_HP)
 	slime_hp = clampi(slime_hp, 0, enemy_max)
 	mana = maxi(mana, 0)

@@ -1,35 +1,39 @@
-"""Locución local del Archimago para la ceremonia de iniciación."""
+"""Generate the wizard's British English voice without pitch shifting."""
 import base64
 import io
+import json
 import sys
 import wave
 from pathlib import Path
-import numpy as np
-from parselmouth import Sound
-from parselmouth.praat import call
 from piper_tts import PiperVoice
+from piper_tts.config import SynthesisConfig
 
-model = Path(sys.prefix).parent / "alba.onnx"
-name = sys.argv[1]
-text = {"@ask": "What is your name, young apprentice?",
-        "@fallback": "Welcome to Spellbound Academy, young apprentice!"}.get(
-            name, f"Welcome to Spellbound Academy, {name}!")
-if sys.argv[2:] == ["--feedback"]:
-    text = name
-source = io.BytesIO()
-with wave.open(source, "wb") as stream:
-    PiperVoice.load(str(model)).synthesize_wav(text, stream)
-source.seek(0)
-with wave.open(source) as stream:
-    rate = stream.getframerate()
-    samples = np.frombuffer(stream.readframes(stream.getnframes()), dtype="<i2")
-original = Sound(samples.astype(float) / 32768, sampling_frequency=rate)
-freq = original.to_pitch(pitch_floor=100, pitch_ceiling=425).selected_array["frequency"]
-hz = 102 * np.clip(np.median(freq[freq > 0]) / 205, .94, 1.07)
-voice = call(original, "Change gender", 100, 425, .79, float(hz), .87, 1.18)
-voice.scale_peak(.87)
-out = io.BytesIO()
-with wave.open(out, "wb") as stream:
-    stream.setparams((1, 2, rate, 0, "NONE", "NONE"))
-    stream.writeframes((voice.values[0]*32767).astype("<i2").tobytes())
-print(base64.b64encode(out.getvalue()).decode())
+model = Path(sys.prefix).parent / "northern_english_male.onnx"
+voice = PiperVoice.load(str(model))
+root = Path(__file__).resolve().parents[1]
+lines = {"ask":"What is your name, young apprentice?",
+         "fallback":"Welcome to Spellbound Academy, young apprentice!",
+         "forest":"Take this staff, young apprentice. Cast your spells and clear the bridge!"}
+
+def render(text, single=False):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as stream:
+        voice.synthesize_wav(text, stream, SynthesisConfig(length_scale=1.14 if single else 1.04, noise_scale=.38, noise_w_scale=.25))
+        stream.writeframes(bytes(2*int(stream.getframerate()*.12)))
+    return buf.getvalue()
+
+if sys.argv[1:] == ["--bank"]:
+    for row in json.loads((root/"data/words.json").read_text()):
+        for kind in ("word","sentence"):
+            path = root/"voice"/(row["word"]+"_"+kind+".wav")
+            path.write_bytes(render(row[kind], kind=="word"))
+    for name,text in lines.items():
+        (root/"ceremony"/(name+".wav")).write_bytes(render(text))
+else:
+    name = sys.argv[1]
+    text = f"Welcome to Spellbound Academy, {name}!"
+    if sys.argv[2:] == ["--feedback"]:
+        text = name
+    elif name.startswith("@"):
+        text = lines.get(name[1:], text)
+    print(base64.b64encode(render(text)).decode())

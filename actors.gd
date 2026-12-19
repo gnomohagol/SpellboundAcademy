@@ -6,6 +6,14 @@ var mouth := 0.0
 var cheer := 10.0
 var response := 0.0
 var student_mouth := 0.0
+var companion: Texture2D
+var pet_size = 0
+func show_pet(id,stage):
+	for part in ["Dragon","Wing","PetBody"]:
+		joints[part].visible = id==""
+	companion = null if id=="" else preload("res://nursery.gd").icon(id,stage)
+	pet_size = [99,128,154,177][maxi(0,stage)]
+
 var model := 0
 var face := Sprite2D.new()
 var veil: Sprite2D
@@ -194,8 +202,24 @@ func _draw():
 			draw_circle(Vector2.ZERO,1.0,Color("551e24"),true,-1,true)
 			draw_set_transform_matrix(joints.Apprentice.transform*Transform2D(-0.2,Vector2(9,radius*0.26),0,lip+Vector2(1,radius*0.58)))
 			draw_circle(Vector2.ZERO,1.0,Color("ed8880"),true,-1,true)
-	draw_set_transform_matrix(joints.Dragon.transform)
-	lid(Vector2(1416,345),Vector2(12,9),blink(3.3,1.6),Color("b8da83"))
+	if companion:
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		# A leather perch covers the feet painted into the original scarf.
+		var perch = points([1370,414,1376,394,1398,382,1442,388,1475,407,1496,463,1462,445,1413,432,1385,432])
+		draw_colored_polygon(perch,Color("422129"))
+		draw_colored_polygon(points([1374,412,1381,396,1402,386,1440,392,1472,410,1490,455,1455,438,1411,428,1383,428]),Color("954229"))
+		draw_colored_polygon(points([1374,412,1381,396,1402,386,1440,392,1472,410,1480,429,1448,412,1412,403,1390,404]),Color("cc7336"))
+		draw_polyline(points([1375,414,1401,409,1444,418,1472,431,1490,454]),Color("f7c55b"),3,true)
+		for stud in [Vector2(1388,421),Vector2(1450,431),Vector2(1470,440)]:
+			draw_circle(stud,4,Color("f6c367"))
+			draw_circle(stud-Vector2(1,1),2,Color("fff3af"))
+		var dims = companion.get_size()*pet_size/maxf(companion.get_width(),companion.get_height())
+		var hop = 32*sin(PI*clampf(cheer/.58,0,1))
+		draw_set_transform(Vector2(1432,410-hop+2*sin(clock*2.7)),.032*sin(clock*2.8),Vector2(-1,1))
+		draw_texture_rect(companion,Rect2(Vector2(-dims.x*.5,-dims.y),dims),false)
+	else:
+		draw_set_transform_matrix(joints.Dragon.transform)
+		lid(Vector2(1416,345),Vector2(12,9),blink(3.3,1.6),Color("b8da83"))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	if mouth>0.04:
 		for i in 12:

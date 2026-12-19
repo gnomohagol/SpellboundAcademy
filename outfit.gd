@@ -1,6 +1,7 @@
 extends Panel
 const Battle = preload("res://battle.gd")
 const SLOTS = preload("res://progress.gd").EQUIPMENT_SLOTS
+const NAMES = {"Bastón lunar":"Moon Staff","Espada de ámbar":"Amber Sword","Armadura de bronce":"Bronze Armour","Armadura de plata":"Silver Armour","Capa de estrellas":"Star Cloak","Hechizo de hielo":"Ice Spell","Insignia solar":"Sun Badge","Búho de nieve":"Snowy Owl","Bastón de aprendiz":"Apprentice Staff","Insignia del bosque":"Forest Badge"}
 var game
 var selected = "Bastón lunar"
 var doll
@@ -46,16 +47,17 @@ func render():
 	var p = game.progress
 	var key = game.profile
 	var gold = p.gold(key)
-	caption("Tienda y equipo",20,15,440,64,39,"ffda87")
-	caption("%d de oro" % gold,840,23,238,49,27,"ffda87")
-	button("Volver",1102,22,157,52,game.toggle_shop)
+	caption("Shop & Equipment",20,15,440,64,39,"ffda87")
+	caption("%d gold" % gold,840,23,238,49,27,"ffda87")
+	button("Back",1102,22,157,52,game.toggle_shop)
 	var y = 104
 	for item in game.CATALOG:
-		var b = button("   "+item,33,y,454,60,select.bind(item),item==selected)
+		var b = button("   "+NAMES[item],33,y,454,60,select.bind(item),item==selected)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var text = "%d oro" % game.CATALOG[item]
-		if p.owns(key,item):
-			text = "En uso" if p.equipped(key,SLOTS.get(item,""))==item else "En bolsa"
+		var text = "%d gold" % game.CATALOG[item]
+		if item=="Búho de nieve": text="Nursery"
+		elif p.owns(key,item):
+			text = "Worn" if p.equipped(key,SLOTS.get(item,""))==item else "Owned"
 		var cost = caption(text,355,y,122,60,20,"ffda87")
 		cost.mouse_filter = MOUSE_FILTER_IGNORE
 		y+=70
@@ -75,37 +77,44 @@ func render():
 	doll.position = Vector2(704,482)
 	doll.scale = Vector2(.73,.73)
 	doll.setup(game,preview)
-	caption("Equipo actual" if just_removed else ("Equipado" if active else ("Probador" if slot!="" else "Colección")),878,119,355,50,24,"8edccc")
-	caption(selected,854,167,395,53,28)
+	caption("Current gear" if just_removed else ("Equipped" if active else ("Try it on" if slot!="" else "Collection")),878,119,355,50,24,"8edccc")
+	caption(NAMES[selected],854,167,395,53,28)
 	comparison = [[a.attack_damage,b.attack_damage],[a.protection,b.protection],[a.max_mana,b.max_mana]]
 	for i in 3:
 		var row = comparison[i]
-		caption(["Daño","Protección","Maná"][i],873,239+i*58,152,52,22)
+		caption(["Damage","Defence","Mana"][i],873,239+i*58,152,52,22)
 		caption("%d   →   %d" % row,1034,239+i*58,194,52,26,"80ebbc" if row[1]>row[0] else ("ffa69a" if row[1]<row[0] else "c3c4dd"))
-	var note = {"armor":"Menos daño por cada golpe recibido","weapon":"Daño del ataque básico","cape":"Maná al empezar cada combate"}.get(slot,"Coleccionable sin efecto en combate")
+	var note = {"armor":"Less damage taken per hit","weapon":"Basic attack damage","cape":"Mana at the start of battle"}.get(slot,"Collectible · No battle bonus")
+	if selected=="Búho de nieve": note = "Hatch an owl to block damage."
 	caption(note,834,419,424,56,19,"e3c18d")
 	var owned = p.owns(key,selected)
 	var price = game.CATALOG[selected]
-	var title = "Comprar por %d de oro" % price
-	if owned: title = ("Quitar" if active else "Equipar") if slot!="" else "En tu colección"
-	elif gold<price: title = "Te faltan %d de oro" % (price-gold)
+	var title = "Buy for %d gold" % price
+	if owned: title = ("Remove" if active else "Equip") if slot!="" else "In your collection"
+	elif gold<price: title = "You need %d more gold" % (price-gold)
 	var action = button(title,582,529,604,68,apply_item,true)
 	action.disabled = (owned and slot=="") or (not owned and gold<price)
-	caption(status if status!="" else "Probar una pieza no gasta oro.",513,608,738,46,22,"a9dfd4")
+	if selected=="Búho de nieve":
+		action.text = "Visit Pet Nursery"
+		action.disabled = false
+	caption(status if status!="" else "Try items on for free.",513,608,738,46,22,"a9dfd4")
 	var loot = []
 	for item in ["Bastón de aprendiz","Insignia del bosque"]:
-		if p.owns(key,item): loot.append(item)
+		if p.owns(key,item): loot.append(NAMES[item])
 	caption("   ·   ".join(loot),60,676,1160,52,23,"ffda87")
 
 func apply_item():
+	if selected=="Búho de nieve":
+		game.nursery.open()
+		return
 	var p = game.progress
 	if not p.owns(game.profile,selected):
 		if not p.buy(game.profile,selected,game.CATALOG[selected]): return
-		status = "Compra guardada. Pulsa Equipar para usarla." if SLOTS.has(selected) else "Añadido a tu colección."
+		status = "Purchased! Select Equip to wear it." if SLOTS.has(selected) else "Added to your collection."
 	elif p.equip(game.profile,selected):
 		just_removed = p.equipped(game.profile,SLOTS[selected]) != selected
-		status = "Equipo actualizado."
+		status = "Equipment updated."
 	else: return
 	game.persist()
-	if p.load_error!=OK: status = "No se pudo guardar el cambio."
+	if p.load_error!=OK: status = "Could not save changes."
 	render()

@@ -1,38 +1,31 @@
 # Spellbound Academy
 
-Juego local de ortografía inglesa para familias. Godot 4.4.1, GDScript y arte medieval cartoon en 2D.
+A local British English spelling adventure for Godot 4.4.1. On this Linux machine, launch Spellbound Academy - Aprendices or run `./aprendices.sh`. On its first run the launcher copies the earlier Archmage save if available, then keeps its own profiles. Running `./jugar.sh` or the editor uses Godot's default save directory.
 
-## Jugar en Linux
-Ejecuta `./aprendices.sh`. La primera vez copia la partida de Archimago si existe. Desde entonces guarda por separado en spellbound-aprendices. Con `./jugar.sh` o F5 se utiliza la carpeta predeterminada de Godot.
+## Academy
 
-Elige una de las tres partidas y Grade 6 o 7. Pulsa Intro para comprobar y otra vez para avanzar. El aprendiz pronuncia las palabras del vocabulario con la voz Alba y deletrea las demás. El Archimago corrige los errores. El audio funciona sin conexión.
+Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. The first three correct answers unlock character selection and naming. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 80 words per grade. Missed words return later in the session.
 
-Tres aciertos acumulados (45 XP) desbloquean cuatro apariencias y un apodo. Pulsa el retrato para personalizar o el nombre para cambiar de partida. Cada acierto suma 10 monedas y 15 XP. Cada 100 XP subes de nivel. Los fallos regresan en la sesión.
+## Pet Nursery
 
-La mochila abre la tienda. Pulsa un artículo disponible para comprarlo con oro del juego. Selecciona un objeto para probarlo gratis y comparar sus atributos. Comprar y Equipar son acciones distintas. El progreso de los tres aprendices queda en user://apprentices.cfg. No se guarda la posición del mazo.
+Select Pet Nursery under Adventure Map. Your first egg is free. Extra eggs cost 40 gold each. Existing owners of the Snowy Owl collectible can claim its egg for free. Each correct Academy answer gives the active pet one point. Eggs hatch at 5 points, become young companions at 15 and adults at 30. Switch companions in the nursery without losing progress. Eggs have no combat effect.
 
-## Colaborar
-Abre esta carpeta con Claude Code mediante `claude` o con Codex. Consulta AGENTS.md. Ejecuta `./test.sh` en Linux para comprobar los dos cursos, audio, errores, XP, inventario y guardado aislado.
+| Companion | Baby | Young | Adult |
+|---|---|---|---|
+| Emerald Dragon | +2 damage | +4 damage | +6 damage |
+| Snowy Owl | Blocks 1 damage | Blocks 2 damage | Blocks 3 damage |
+| Ember Fox | Restores 2 HP | Restores 4 HP | Restores 6 HP |
 
-![Vista del prototipo](docs/preview.jpg)
+Dragon damage applies to attacks and fireballs. The owl shields against counterattacks. The fox heals after a correct answer if the apprentice survives the turn.
 
-## Bienvenida del Archimago
-Tras los tres aciertos, elige el aspecto y pulsa Elegir personaje. Al desaparecer la capucha, el Archimago pregunta el nombre. Escríbelo y pulsa Intro o Guardar. La bienvenida se genera en el equipo, en inglés británico. El nombre queda en la partida local.
+## Gear and adventures
 
-El generador usa el intérprete ~/.local/opt/spellbound/voice/v/bin/python con piper_tts, numpy y praat-parselmouth, y el modelo alba.onnx con su alba.onnx.json en ~/.local/opt/spellbound/voice/. Si falta el motor, se reproduce una bienvenida genérica y el nombre sigue apareciendo en pantalla. El sonido de campanas se regenera con tools/chimes.py.
+Open the backpack to preview, buy and equip items. Each profile saves one weapon, one suit of armour and one cloak. After naming your apprentice, open Adventure Map. Clear each encounter to reveal the next region. Leaving for the map ends the current battle.
 
-## Dificultad y comentarios del Archimago
+Battles start at 60 HP and 2 mana, or 3 with the Star Cloak. A fireball deals 25 base damage and healing restores up to 20 HP. Both cost one mana only on a correct answer. A successful healing spell prevents a counterattack. Battle rewards increase from 20 gold and 30 XP to 40 gold and 50 XP.
 
-Cada curso tiene 80 palabras. En una partida nueva, las primeras 16 son cortas y las 16 siguientes amplían la dificultad. Después se incorporan las 48 anteriores, primero las más cortas. Cada mazo comienza con cuatro palabras de calentamiento. Al volver a entrar, se mezclan las etapas alcanzadas según la experiencia acumulada. Los errores reaparecen después de otras tres palabras si quedan suficientes en el mazo.
+## Local development
 
-Con un nombre guardado, el Archimago comenta la segunda respuesta y luego una cada tres a cinco respuestas. Hay ocho felicitaciones y ocho mensajes de ánimo. Cada grupo se baraja por separado. Tras un fallo se oye primero la pronunciación correcta. Avanzar, repetir o abrir el menú cancela los comentarios pendientes. Estas voces usan el mismo motor local que la bienvenida.
+Run `./test.sh` to validate the audio bank, game flow, progression, pets, equipment and battles with disposable saves. Keep existing Spanish save identifiers for backwards compatibility. All player-facing text is in English.
 
-## Equipo y mapa de aventuras
-
-Después de tres aciertos y de elegir nombre y personaje, pulsa Mapa de aventuras bajo el retrato. Selecciona una región descubierta. La primera victoria en cada región abre la siguiente y retira la niebla. Si ya tenías la insignia del bosque, puedes acceder a la torre. Salir al mapa abandona el combate actual sin perder oro ni equipo.
-
-La mochila permite probar, comprar, equipar o quitar piezas. El bastón de aprendiz hace 15 de daño, el lunar 20 y la espada de ámbar 23. La armadura de bronce resta 2 a cada golpe recibido y la de plata resta 3. La capa de estrellas aumenta el maná inicial de 2 a 3. Se guarda un arma, una armadura y una capa por perfil. La insignia, el búho y el hechizo de hielo son coleccionables.
-
-Cada combate empieza con 60 de vida. Repetir y Oír frase no consumen turno. La bola de fuego hace 25 de daño y la curación recupera hasta 20 de vida sin contraataque. Ambas cuestan 1 de maná solo al acertar. Fallar permite escuchar la pronunciación correcta y la palabra vuelve al mazo de esa dificultad.
-
-Los cinco enemigos tienen entre 45 y 105 de vida. Cada zona aumenta en un punto el daño recibido. El ataque y la bola de fuego piden palabras progresivamente más difíciles. Cada victoria otorga entre 20 y 40 monedas y entre 30 y 50 XP.
+The Archmage uses Piper's northern_english_male model without pitch shifting. The apprentice uses Alba. The word bank works offline. Personalised messages require the Python environment at ~/.local/opt/spellbound/voice/v/bin/python with piper_tts and the northern_english_male.onnx and .onnx.json files in ~/.local/opt/spellbound/voice/. To regenerate the wizard bank, run tools/welcome.py --bank with this interpreter, then python3 tools/refresh_speech.py . and ./jugar.sh --headless --import. The archived voice experiments are not part of this pipeline.

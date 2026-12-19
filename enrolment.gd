@@ -95,15 +95,15 @@ func picture(parent,index,x,y,w):
 
 func start():
 	clear_panel()
-	label_at("¿Quién entra en la academia?",34,42,GOLD)
+	label_at("Who is joining the Academy?",34,42,GOLD)
 	if game.progress.load_error != OK:
-		label_at("Partida dañada. Puedes practicar, pero no se guardarán los cambios.",93,22)
+		label_at("Save damaged. You can practise, but changes will not be saved.",93,22)
 	else:
-		label_at("Consigue tres aciertos para elegir tu nombre y tu personaje.",93,24)
+		label_at("Get three words right to choose your character and name.",93,24)
 	for i in 3:
 		var key = "Aprendiz "+str(i+1)
 		var xp = game.progress.xp(key)
-		var name_text = game.progress.get_stat(key,"alias",key)
+		var name_text = game.progress.get_stat(key,"alias","Apprentice "+str(i+1))
 		var model = appearance(key)
 		var b = button_at("",45+i*316,173,298,288)
 		picture(b,model,71,16,156)
@@ -111,7 +111,7 @@ func start():
 			var l = game.place(Label.new(),6,172+j*47,286,45,b)
 			l.mouse_filter = MOUSE_FILTER_IGNORE
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			l.text = name_text if j==0 else ("Nivel %d" % game.progress.level(key) if xp>=45 else "Prueba · %d/3" % int(xp/15))
+			l.text = name_text if j==0 else ("Level %d" % game.progress.level(key) if xp>=45 else "Trial · %d/3" % int(xp/15))
 			l.add_theme_font_size_override("font_size",24 if j==0 else 21)
 			l.modulate = IVORY if j==0 else Color("8fe5da")
 		b.pressed.connect(enter.bind(i))
@@ -127,8 +127,8 @@ func enter(index):
 func customise():
 	if game.stat("xp")<45: return
 	clear_panel()
-	heading = label_at("Elige tu personaje",22,40,GOLD)
-	label_at("Prueba superada · Puedes cambiar de aspecto desde tu retrato.",78,23)
+	heading = label_at("Choose your character",22,40,GOLD)
+	label_at("Trial complete! Select your portrait to change your look later.",78,23)
 	for i in 4:
 		var b = button_at("",60+i*230,149,210,187)
 		picture(b,i,26,10,158)
@@ -136,8 +136,8 @@ func customise():
 		choices.append(b)
 	select_model(game.stat("model"))
 	if appearance(game.profile) == HOODED:
-		button_at("Elegir personaje",244,378,330,76).pressed.connect(reveal)
-		button_at("Después",600,378,190,76).pressed.connect(resume)
+		button_at("Choose character",244,378,330,76).pressed.connect(reveal)
+		button_at("Later",600,378,190,76).pressed.connect(resume)
 		choices[chosen].grab_focus()
 	else:
 		name_field(378)
@@ -145,15 +145,15 @@ func customise():
 func name_field(y):
 	nickname = game.place(LineEdit.new(),62,y,525,76,panel)
 	nickname.max_length = 14
-	nickname.placeholder_text = "Tu nombre" if naming else "Tu apodo"
+	nickname.placeholder_text = "Your name" if naming else "Nickname"
 	nickname.text = game.stat("alias","")
 	nickname.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nickname.text_submitted.connect(func(_s): confirm())
-	button_at("Guardar",606,y,183,76).pressed.connect(confirm)
+	button_at("Save",606,y,183,76).pressed.connect(confirm)
 	if naming:
-		button_at("Volver",802,y,156,76).pressed.connect(back)
+		button_at("Back",802,y,156,76).pressed.connect(back)
 	else:
-		button_at("Después",802,y,156,76).pressed.connect(resume)
+		button_at("Later",802,y,156,76).pressed.connect(resume)
 	nickname.grab_focus()
 
 func select_model(index):
@@ -175,7 +175,7 @@ func reveal():
 	game.disk.visible = game.avatar.visible
 	game.actors.unveil()
 	chimes.play()
-	game.info.text = "¡La magia ha despertado!"
+	game.info.text = "The magic awakens!"
 	await get_tree().create_timer(2.05).timeout
 	clear_panel()
 	naming = true
@@ -183,8 +183,8 @@ func reveal():
 	shade.color = Color("10112732")
 	panel.position = Vector2(326,568)
 	panel.size = Vector2(1020,302)
-	heading = label_at("¿Cómo te llamas, aprendiz?",38,37,GOLD)
-	label_at("Escribe el nombre que usará el Archimago.",97,24)
+	heading = label_at("What is your name, apprentice?",38,37,GOLD)
+	label_at("Type the name the Archmage will call you.",97,24)
 	name_field(176)
 	say(preload("res://ceremony/ask.wav"))
 
@@ -220,12 +220,12 @@ func confirm():
 	if busy: return
 	var value = nickname.text.strip_edges()
 	if value.is_empty():
-		heading.text = "Escribe un nombre para continuar"
+		heading.text = "Enter your name to continue"
 		return
 	if naming:
 		var valid := RegEx.create_from_string("^[\\p{L}][\\p{L}\\p{M} ’'-]*$")
 		if not valid.search(value):
-			heading.text = "Escribe tu nombre con letras"
+			heading.text = "Use letters to write your name"
 			return
 	game.put("model",chosen)
 	game.put("alias",value)
@@ -248,7 +248,7 @@ func confirm():
 		await game.voice.finished
 		busy = false
 		naming = false
-		if game.answered: game.info.text = "¡Ya eres aprendiz, %s! · Intro para seguir" % value
+		if game.answered: game.info.text = "Welcome, %s! · Enter to continue" % value
 	resume()
 
 func resume():
