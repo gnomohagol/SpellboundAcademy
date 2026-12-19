@@ -1,9 +1,10 @@
 extends Control
 
+const Progress = preload("res://progress.gd")
 const SAVE = "user://apprentices.cfg"
 const CATALOG = {"Bastón lunar":30, "Hechizo de hielo":40, "Armadura de plata":60, "Capa de estrellas":50, "Insignia solar":20, "Búho de nieve":80}
 var db = JSON.parse_string(FileAccess.get_file_as_string("res://data/words.json"))
-var profiles = ConfigFile.new()
+var progress = Progress.new(SAVE)
 var profile = "Aprendiz 1"
 var grade = 6
 var deck = []
@@ -50,8 +51,6 @@ func _ready():
 	art.texture = preload("res://art/academy.png")
 	place(art,0,0,1672,941)
 	add_child(voice)
-	if FileAccess.file_exists(SAVE):
-		profiles.load(SAVE)
 	badge(level,163,32,151,47)
 	badge(coin,1405,41,108,49)
 	place(xp,174,86,286,29)
@@ -87,19 +86,19 @@ func _ready():
 	reset_round()
 
 func stat(key, default_value=0):
-	return profiles.get_value(profile,key,default_value)
+	return progress.get_stat(profile,key,default_value)
 
 func put(key,value):
-	profiles.set_value(profile,key,value)
+	progress.set_stat(profile,key,value)
 
 func refresh():
-	level.text = "Nivel %d" % (1+int(stat("xp")/100.0))
+	level.text = "Nivel %d" % progress.level(profile)
 	coin.text = str(stat("gold"))
-	xp.value = stat("xp") % 100
+	xp.value = progress.xp_in_level(profile)
 
 func persist():
 	refresh()
-	if profiles.save(SAVE) != OK:
+	if progress.save() != OK:
 		info.text = "Error al guardar el progreso"
 
 func reset_round():
@@ -138,8 +137,7 @@ func submit():
 		return
 	answered = true
 	if guess == current.word.to_lower():
-		put("gold",stat("gold")+10)
-		put("xp",stat("xp")+15)
+		progress.reward(profile,10,15)
 		info.text = "¡Correcto!   +10 oro   +15 XP   ·   Intro para seguir"
 		persist()
 	else:
@@ -166,17 +164,13 @@ func render_shop():
 	var y = 78
 	for item in CATALOG:
 		var b = place(Button.new(),24,y,646,55,shop)
-		var owned = item in stat("items",[])
+		var owned = progress.owns(profile,item)
 		b.text = item + ("   ·   En la mochila" if owned else "   ·   %d oro" % CATALOG[item])
 		b.disabled = owned or stat("gold") < CATALOG[item]
 		b.pressed.connect(buy.bind(item))
 		y += 65
 
 func buy(item):
-	var bag = stat("items",[]).duplicate()
-	if item in bag or stat("gold") < CATALOG[item]: return
-	bag.append(item)
-	put("items",bag)
-	put("gold",stat("gold")-CATALOG[item])
-	persist()
-	render_shop()
+	if progress.buy(profile,item,CATALOG[item]):
+		persist()
+		render_shop()
