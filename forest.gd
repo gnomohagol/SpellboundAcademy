@@ -21,6 +21,7 @@ var enemy = ProgressBar.new()
 var turn = 1
 var clock = 0.0
 var elapsed = 3.0
+var foe_fx = preload("res://enemy_fx.gd").new()
 var companion = preload("res://companion_fx.gd").new()
 var hp_before = 0
 var enemy_before = 0
@@ -89,6 +90,7 @@ func _ready():
 	pet_badge = label("",34,160,480,53,22,self)
 	pet_badge.add_theme_stylebox_override("normal",game.box("10282be6",17))
 	add_child(hero_view)
+	add_child(foe_fx)
 	add_child(companion)
 	world_panel.size = size
 	add_child(world_panel)
@@ -119,6 +121,7 @@ func world():
 	line.hide()
 	hero_view.hide()
 	companion.reset()
+	foe_fx.reset()
 	world_panel.show()
 	for child in world_panel.get_children():
 		world_panel.remove_child(child)
@@ -170,6 +173,7 @@ func open():
 	fight = Battle.new()
 	fight.configure(game.progress,game.profile)
 	fight.encounter(zone)
+	foe_fx.reset()
 	companion.setup(game.nursery,fight)
 	dragon_bonus = 2*maxi(0,fight.pet_stage) if fight.pet_id=="dragon" else 0
 	owl_guard = maxi(0,fight.pet_stage) if fight.pet_id=="owl" else 0
@@ -204,9 +208,9 @@ func open():
 func refresh():
 	var hp = fight.hp
 	var foe = fight.slime_hp
-	if phase=="resolve" and fight.pet_effect>0:
+	if phase=="resolve" and (fight.pet_effect>0 or fight.enemy_strikes):
 		if elapsed<.8: foe = enemy_before
-		if elapsed<1.53 and move!="heal":
+		if elapsed<foe_fx.CONTACT and fight.enemy_strikes:
 			hp = hp_before
 		elif fight.pet_id=="fox" and elapsed<1.88:
 			hp = fight.hp-fight.pet_effect
@@ -225,6 +229,7 @@ func clear():
 
 func leave():
 	companion.reset()
+	foe_fx.reset()
 	sound.stop()
 	effects.stop()
 	hide()
@@ -289,7 +294,8 @@ func check(value):
 	hp_before = old_hp
 	enemy_before = old_foe
 	companion.begin(fight.pet_effect)
-	move_duration = 1.86 if fight.pet_effect>0 else 1.1
+	foe_fx.begin(fight)
+	move_duration = 1.86 if fight.pet_effect>0 or fight.enemy_strikes else 1.1
 	elapsed = 0
 	turn += 1
 	if not success: bags[stage].insert(maxi(0,bags[stage].size()-2),word)
@@ -306,7 +312,13 @@ func check(value):
 	var caption = "Ready for another spell?" if fight.status()=="playing" else "Battle over"
 	if fight.pet_effect>0:
 		caption = game.nursery.display_name(fight.pet_id)+"  ·  "+companion.NAMES[fight.pet_id]
-	label(caption,160,773,1352,66,32,controls)
+	if fight.enemy_strikes:
+		var attack = FOES[zone]+"  ·  "+fight.enemy_power()
+		if fight.pet_effect>0:
+			label(caption,154,773,650,66,28,controls,Color("9bf3df"))
+			label(attack,826,773,709,66,28,controls,Color("ffd19a"))
+		else: label(attack,160,773,1352,66,32,controls)
+	else: label(caption,160,773,1352,66,32,controls)
 
 func outcome():
 	phase = fight.status()
@@ -329,10 +341,11 @@ func _process(dt):
 	if not visible or phase=="map": return
 	clock += dt
 	elapsed += dt
+	foe_fx.tick(elapsed)
 	companion.tick(clock,elapsed)
 	if phase=="resolve":
-		var duration = companion.DURATION if fight.pet_effect>0 else 1.12
-		if fight.pet_effect>0: refresh()
+		var duration = companion.DURATION if fight.pet_effect>0 else (foe_fx.END if fight.enemy_strikes else 1.12)
+		if fight.pet_effect>0 or fight.enemy_strikes: refresh()
 		if elapsed>=duration and not sound.playing: outcome()
 	queue_redraw()
 
@@ -344,38 +357,21 @@ func _draw():
 		var pt = Vector2(60+fmod(i*276.4+clock*13,1550),260+145*sin(i*8.6+clock*.7))
 		draw_circle(pt,3+2*sin(clock*2+i),Color("fff1a7aa"))
 	var t = clampf(elapsed/move_duration,0,1)
-	var counter = fight.slime_hp>0 and (not success or move!="heal")
-	var leap = sin(PI*clampf((t-.47)/.53,0,1)) if counter else 0.0
-	if fight.pet_id=="dragon" and fight.pet_effect>0: leap *= .48
 	var cast = sin(PI*clampf(t*2,0,1)) if success else 0.0
-	var bounce = maxf(0,sin(clock*3.8))
 	var hit = sin(PI*clampf((t-.38)*4,0,1)) if success and move!="heal" else 0.0
 	var hero = Vector2(408+cast*42,617)
-	var slime = Vector2(1268-360*leap+hit*35,608-110*leap-20*bounce)
-	for pos in [hero,slime]:
-		if pos==slime and fight.slime_hp==0 and t>=1: continue
-		draw_set_transform(Vector2(pos.x,588),0,Vector2(1,.17))
-		draw_circle(Vector2.ZERO,178,Color("102c2280"),true,-1,true)
-	var impact = sin(PI*clampf((t-.76)*4,0,1)) if counter else 0.0
-	if fight.pet_id=="owl" and fight.pet_effect>0 and hp_before==fight.hp: impact=0
+	draw_set_transform(Vector2(hero.x,588),0,Vector2(1,.17))
+	draw_circle(Vector2.ZERO,178,Color("102c2280"),true,-1,true)
+	var impact = sin(PI*clampf((elapsed-foe_fx.CONTACT)/.29,0,1)) if fight.enemy_damage>0 else 0.0
 	hero.x -= impact*23
 	hero_view.position = hero
 	hero_view.rotation = -.03*cast
 	hero_view.scale = Vector2(.88,.88+.007*sin(clock*3))
 	hero_view.modulate = Color(1,1-.4*impact,1-.45*impact)
 	var shrink = 1.0-smoothstep(.55,1,t) if fight.slime_hp==0 else 1.0
-	draw_set_transform(slime,0,Vector2(1-.055*bounce+.12*hit,1+.065*bounce-.16*hit)*shrink)
-	if zone>0 and shrink>0.01:
-		var w = [0,402,420,430,456][zone]
-		draw_texture_rect_region(MONSTERS,Rect2(-w*.5,-w,w,w),region(MONSTERS),Color(1,1-hit*.55,1-hit*.6))
-	elif shrink>0.01: draw_texture_rect_region(DUEL,Rect2(-182,-364,364,364),Rect2(887,0,887,887),Color(1,1-hit*.55,1-hit*.6))
-	draw_set_transform(Vector2.ZERO)
-	var ward = fight.pet_id=="owl" and fight.pet_effect>0
-	if counter and t>.58 and t<.97:
-		for i in 12:
-			var u = clampf((t-.58-i*.009)/.28,0,1)
-			var pos = Vector2(940,410).lerp(Vector2(708,390) if ward else Vector2(442,430),u)-Vector2(0,80*sin(PI*u))
-			draw_circle(pos,(22-i)*sin(PI*u),Color("b8f354"))
+	var normal = MONSTERS if zone>0 else DUEL
+	var rect = region(MONSTERS) if zone>0 else Rect2(887,0,887,887)
+	foe_fx.draw_foe(self,zone,normal,rect,[364,402,420,430,456][zone],hit,shrink,clock)
 	if success and t<.69:
 		var tint = Color("ff942b") if move=="fire" else Color("50ffe2")
 		if move=="attack" and hero_view.kit.weapon!="":

@@ -35,3 +35,9 @@ The wizard reads one-syllable prompts more slowly than full sentences. Run tools
 ### Companion powers in battle
 
 Hatched companions act automatically. Wild Vines strikes alongside a successful attack or fireball, Frost Ward intercepts counterattacks, and Healing Flame restores health after a correct answer if the apprentice survives. The animation shows the actual extra damage, protection or healing, accounting for remaining health and armour. When there is no benefit, the pet stays idle. Baby, young and adult pets have distinct casting poses. The elemental sound cues can be regenerated with tools/power_audio.py using NumPy.
+
+### Enemy powers
+
+Each region has its own counterattack, casting pose, motion and sound. The Forest Slime spits venom bubbles, the Tower Goblin launches a boulder, the Ice Golem raises glacier spikes, the Fire Salamander breathes fire and the Amethyst Dragon summons violet lightning. These elemental attacks keep the established damage rules. The damage number shows health lost after armour and Frost Ward, before the fox heals. A successful healing spell or defeating the enemy prevents a counterattack. Return to the map to stop a battle and its audio.
+
+Run tools/enemy_audio.py with NumPy to rebuild the five original sound cues. tests/enemy_attack_test.gd checks the battle logic and tests/enemy_fx_test.gd verifies the animation timeline.

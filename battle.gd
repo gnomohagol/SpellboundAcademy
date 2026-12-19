@@ -26,6 +26,18 @@ var pet_id = ""
 var pet_stage = -1
 # Magnitud efectiva atribuible a la mascota en el último resolve() (0 si no aplica).
 var pet_effect = 0
+# Evento de contraataque del último resolve(): se reinicia en cada llamada.
+# enemy_strikes: hubo contraataque, aunque la armadura/búho lo absorban del todo.
+# enemy_damage: HP realmente perdidos (tras armadura y búho, limitado por HP,
+# antes de la curación del zorro).
+var enemy_strikes: bool = false
+var enemy_damage: int = 0
+
+const ENEMY_POWERS = ["Venom Splash", "Boulder Bash", "Glacier Spikes", "Flame Breath", "Violet Storm"]
+
+# Poder del enemigo de la zona actual (0..4).
+func enemy_power() -> String:
+	return ENEMY_POWERS[clampi(zone, 0, ENEMY_POWERS.size() - 1)]
 
 # Aplica el equipo del perfil. Llamar antes de combatir: reinicia el maná inicial.
 func configure(progress, profile) -> void:
@@ -53,6 +65,8 @@ func status():
 # Devuelve true si la acción se aplicó; false si es inválida o el combate acabó.
 func resolve(action: String, correct: bool) -> bool:
 	pet_effect = 0
+	enemy_strikes = false
+	enemy_damage = 0
 	if status() != "playing" or not action in ACTIONS: return false
 	if action != "attack" and mana < 1: return false
 	var stage = maxi(pet_stage, 0)
@@ -78,7 +92,10 @@ func resolve(action: String, correct: bool) -> bool:
 	elif action != "heal" and slime_hp > 0:
 		strike = 5 + zone
 	if strike > 0:
-		hp -= maxi(strike - protection - owl_guard, 0)
+		enemy_strikes = true
+		var dealt = maxi(strike - protection - owl_guard, 0)
+		enemy_damage = mini(dealt, maxi(hp, 0))
+		hp -= dealt
 		if owl_guard > 0:
 			pet_effect = maxi(strike - protection, 0) - maxi(strike - protection - owl_guard, 0)
 	if correct and pet_id == "fox" and hp > 0:
