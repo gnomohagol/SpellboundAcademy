@@ -21,6 +21,8 @@ func run():
 	game.menu.enter(1)
 	game.edit_profile()
 	assert(not game.menu.visible)
+	assert(game.actors.model==game.menu.HOODED and game.avatar.visible)
+	await capture("hood")
 	game.field.text = "zz"
 	game.submit()
 	assert(game.student.playing and not game.voice.playing and game.spelling.size()==1)
@@ -43,7 +45,7 @@ func run():
 		await capture("face"+str(i))
 	game.menu.start()
 	game.menu.enter(2)
-	assert(game.stat("xp")==0 and game.actors.model==0)
+	assert(game.stat("xp")==0 and game.actors.model==game.menu.HOODED)
 	game.menu.start()
 	game.menu.enter(1)
 	assert(game.actors.model==1 and game.stat("gold")==30)

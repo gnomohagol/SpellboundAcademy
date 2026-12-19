@@ -10,7 +10,16 @@ var chosen := 0
 var choices := []
 var heading: Label
 
+const HOODED = -1
+
+func appearance(key):
+	if game.progress.get_stat(key,"alias","").is_empty():
+		return HOODED
+	return game.progress.get_stat(key,"model",0)
+
 static func portrait(index):
+	if index == HOODED:
+		return preload("res://art/hood.svg")
 	var tex = AtlasTexture.new()
 	tex.atlas = ART if index == 0 else FACES
 	tex.region = Rect2(31,25,120,121) if index == 0 else Rect2((index-1)*724,0,724,724)
@@ -81,7 +90,7 @@ func start():
 		var key = "Aprendiz "+str(i+1)
 		var xp = game.progress.xp(key)
 		var name_text = game.progress.get_stat(key,"alias",key)
-		var model = game.progress.get_stat(key,"model",0)
+		var model = appearance(key)
 		var b = button_at("",45+i*316,173,298,288)
 		picture(b,model,71,16,156)
 		for j in 2:

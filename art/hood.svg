@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="724" height="724" viewBox="0 0 254 254">
+<defs>
+<linearGradient id="cloth" x2=".85" y2=".6"><stop stop-color="#ffad58"/><stop offset=".26" stop-color="#ce4724"/><stop offset=".64" stop-color="#932233"/><stop offset="1" stop-color="#451527"/></linearGradient>
+<linearGradient id="inside" x2=".3" y2="1"><stop stop-color="#100e1d"/><stop offset=".7" stop-color="#211323"/><stop offset="1" stop-color="#512032"/></linearGradient>
+</defs>
+<path d="M37 180 Q19 150 23 106 Q15 95 10 92 Q44 34 107 24 C165 11 204 35 218 79 Q235 124 209 171 L217 204 Q166 232 107 218 L59 201Z" fill="url(#cloth)" stroke="#421729" stroke-width="4"/>
+<path d="M25 105 Q57 62 105 76 Q136 89 139 142 Q138 181 110 206 Q32 192 25 105Z" fill="url(#inside)" stroke="#58152a" stroke-width="4"/>
+<path d="M14 92 Q76 44 112 74 Q155 103 141 159 Q170 89 119 61 Q75 34 14 92" fill="#ef7541"/>
+<path d="M15 88 Q60 24 126 25 Q62 37 15 88" fill="#ffcc78"/>
+<path d="M132 194 Q176 168 200 112 Q196 157 163 184 Q190 172 208 151 Q192 188 132 194" fill="#5c182b"/>
+<path d="M45 172 Q95 208 176 186 L210 175 Q195 204 149 217 Q87 223 45 172" fill="url(#cloth)" stroke="#60192a" stroke-width="3"/>
+<path d="M54 181 Q102 208 161 194 Q106 218 54 181" fill="#ee6431"/>
+</svg>

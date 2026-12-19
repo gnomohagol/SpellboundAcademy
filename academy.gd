@@ -120,10 +120,11 @@ func put(key,value):
 
 func refresh():
 	profile_button.text = stat("alias",profile) + "  ▾"
-	avatar.texture = menu.portrait(stat("model"))
-	avatar.visible = stat("model") != 0
+	var appearance = menu.appearance(profile)
+	avatar.texture = menu.portrait(appearance)
+	avatar.visible = appearance != 0
 	disk.visible = avatar.visible
-	actors.set_model(stat("model"))
+	actors.set_model(appearance)
 	level.text = "Nivel %d" % progress.level(profile)
 	coin.text = str(stat("gold"))
 	xp.value = progress.xp_in_level(profile)
