@@ -1,0 +1,13 @@
+config_version=5
+[application]
+config/name="Spellbound Academy"
+run/main_scene="res://academy.tscn"
+[display]
+window/size/viewport_width=1672
+window/size/viewport_height=941
+window/size/window_width_override=1254
+window/size/window_height_override=706
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+[rendering]
+renderer/rendering_method="gl_compatibility"

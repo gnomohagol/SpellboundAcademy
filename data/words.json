@@ -1,0 +1,578 @@
+[
+  {
+    "word": "accident",
+    "meaning": "accidente",
+    "sentence": "The accident happened on a quiet road.",
+    "grade": 6
+  },
+  {
+    "word": "achieve",
+    "meaning": "lograr",
+    "sentence": "You can achieve your goal with practice.",
+    "grade": 6
+  },
+  {
+    "word": "ancient",
+    "meaning": "antiguo",
+    "sentence": "We found an ancient coin near the river.",
+    "grade": 6
+  },
+  {
+    "word": "answer",
+    "meaning": "respuesta",
+    "sentence": "Write your answer in pencil.",
+    "grade": 6
+  },
+  {
+    "word": "anxious",
+    "meaning": "nervioso",
+    "sentence": "I felt anxious before my first race.",
+    "grade": 6
+  },
+  {
+    "word": "balance",
+    "meaning": "equilibrio",
+    "sentence": "Keep your balance on the narrow beam.",
+    "grade": 6
+  },
+  {
+    "word": "believe",
+    "meaning": "creer",
+    "sentence": "I believe you can solve this puzzle.",
+    "grade": 6
+  },
+  {
+    "word": "breathe",
+    "meaning": "respirar",
+    "sentence": "It is easier to breathe outside.",
+    "grade": 6
+  },
+  {
+    "word": "calendar",
+    "meaning": "calendario",
+    "sentence": "Circle your birthday on the calendar.",
+    "grade": 6
+  },
+  {
+    "word": "ceiling",
+    "meaning": "techo interior",
+    "sentence": "A spider was hanging from the ceiling.",
+    "grade": 6
+  },
+  {
+    "word": "certain",
+    "meaning": "seguro",
+    "sentence": "Are you certain that this is the right bus?",
+    "grade": 6
+  },
+  {
+    "word": "challenge",
+    "meaning": "reto",
+    "sentence": "Our next challenge is to build a bridge.",
+    "grade": 6
+  },
+  {
+    "word": "choose",
+    "meaning": "elegir",
+    "sentence": "You may choose a book to take home.",
+    "grade": 6
+  },
+  {
+    "word": "climb",
+    "meaning": "escalar",
+    "sentence": "We plan to climb the hill before lunch.",
+    "grade": 6
+  },
+  {
+    "word": "column",
+    "meaning": "columna",
+    "sentence": "Add the numbers in the last column.",
+    "grade": 6
+  },
+  {
+    "word": "comfortable",
+    "meaning": "cómodo",
+    "sentence": "This chair is surprisingly comfortable.",
+    "grade": 6
+  },
+  {
+    "word": "compass",
+    "meaning": "brújula",
+    "sentence": "Use a compass to find north.",
+    "grade": 6
+  },
+  {
+    "word": "courage",
+    "meaning": "valor",
+    "sentence": "It took courage to speak in public.",
+    "grade": 6
+  },
+  {
+    "word": "daughter",
+    "meaning": "hija",
+    "sentence": "Their daughter plays the violin.",
+    "grade": 6
+  },
+  {
+    "word": "decide",
+    "meaning": "decidir",
+    "sentence": "We must decide where to camp.",
+    "grade": 6
+  },
+  {
+    "word": "describe",
+    "meaning": "describir",
+    "sentence": "Can you describe the missing bicycle?",
+    "grade": 6
+  },
+  {
+    "word": "different",
+    "meaning": "diferente",
+    "sentence": "Each team wore a different colour.",
+    "grade": 6
+  },
+  {
+    "word": "disappear",
+    "meaning": "desaparecer",
+    "sentence": "We watched the boat disappear into the fog.",
+    "grade": 6
+  },
+  {
+    "word": "earthquake",
+    "meaning": "terremoto",
+    "sentence": "The earthquake shook the windows.",
+    "grade": 6
+  },
+  {
+    "word": "enough",
+    "meaning": "suficiente",
+    "sentence": "We have enough water for the hike.",
+    "grade": 6
+  },
+  {
+    "word": "especially",
+    "meaning": "especialmente",
+    "sentence": "She loves animals, especially horses.",
+    "grade": 6
+  },
+  {
+    "word": "excellent",
+    "meaning": "excelente",
+    "sentence": "You gave an excellent performance.",
+    "grade": 6
+  },
+  {
+    "word": "exercise",
+    "meaning": "ejercicio",
+    "sentence": "Swimming is my favourite form of exercise.",
+    "grade": 6
+  },
+  {
+    "word": "experience",
+    "meaning": "experiencia",
+    "sentence": "Camping was a new experience for me.",
+    "grade": 6
+  },
+  {
+    "word": "familiar",
+    "meaning": "conocido",
+    "sentence": "That voice sounds familiar to me.",
+    "grade": 6
+  },
+  {
+    "word": "February",
+    "meaning": "febrero",
+    "sentence": "The shortest month is February.",
+    "grade": 6
+  },
+  {
+    "word": "foreign",
+    "meaning": "extranjero",
+    "sentence": "He collects foreign coins.",
+    "grade": 6
+  },
+  {
+    "word": "friendship",
+    "meaning": "amistad",
+    "sentence": "Our friendship began at summer camp.",
+    "grade": 6
+  },
+  {
+    "word": "government",
+    "meaning": "gobierno",
+    "sentence": "The government plans to build a hospital.",
+    "grade": 6
+  },
+  {
+    "word": "height",
+    "meaning": "altura",
+    "sentence": "Measure the height of the sunflower.",
+    "grade": 6
+  },
+  {
+    "word": "imagine",
+    "meaning": "imaginar",
+    "sentence": "Imagine a world without gravity.",
+    "grade": 6
+  },
+  {
+    "word": "island",
+    "meaning": "isla",
+    "sentence": "A small island lies beyond the bay.",
+    "grade": 6
+  },
+  {
+    "word": "knowledge",
+    "meaning": "conocimiento",
+    "sentence": "The quiz tested our knowledge of space.",
+    "grade": 6
+  },
+  {
+    "word": "library",
+    "meaning": "biblioteca",
+    "sentence": "I borrowed a novel from the library.",
+    "grade": 6
+  },
+  {
+    "word": "lightning",
+    "meaning": "relámpago",
+    "sentence": "A flash of lightning lit up the valley.",
+    "grade": 6
+  },
+  {
+    "word": "medicine",
+    "meaning": "medicamento",
+    "sentence": "The bottle of medicine was on the shelf.",
+    "grade": 6
+  },
+  {
+    "word": "neighbour",
+    "meaning": "vecino",
+    "sentence": "Our neighbour grows tomatoes.",
+    "grade": 6
+  },
+  {
+    "word": "opposite",
+    "meaning": "opuesto",
+    "sentence": "The twins ran in opposite directions.",
+    "grade": 6
+  },
+  {
+    "word": "ordinary",
+    "meaning": "corriente",
+    "sentence": "It seemed like an ordinary school day.",
+    "grade": 6
+  },
+  {
+    "word": "probably",
+    "meaning": "probablemente",
+    "sentence": "It will probably rain tonight.",
+    "grade": 6
+  },
+  {
+    "word": "receive",
+    "meaning": "recibir",
+    "sentence": "Did you receive my invitation?",
+    "grade": 6
+  },
+  {
+    "word": "straight",
+    "meaning": "recto",
+    "sentence": "Walk straight ahead until you reach the park.",
+    "grade": 6
+  },
+  {
+    "word": "weight",
+    "meaning": "peso",
+    "sentence": "The bridge can support the weight of a truck.",
+    "grade": 6
+  },
+  {
+    "word": "accommodate",
+    "meaning": "alojar",
+    "sentence": "The cabin can accommodate six people.",
+    "grade": 7
+  },
+  {
+    "word": "accompany",
+    "meaning": "acompañar",
+    "sentence": "A pianist will accompany the choir.",
+    "grade": 7
+  },
+  {
+    "word": "accurate",
+    "meaning": "preciso",
+    "sentence": "The map was accurate enough for our hike.",
+    "grade": 7
+  },
+  {
+    "word": "acquaintance",
+    "meaning": "conocido, persona",
+    "sentence": "I met an old acquaintance at the station.",
+    "grade": 7
+  },
+  {
+    "word": "amateur",
+    "meaning": "aficionado",
+    "sentence": "An amateur astronomer discovered the comet.",
+    "grade": 7
+  },
+  {
+    "word": "apparent",
+    "meaning": "evidente",
+    "sentence": "The reason soon became apparent.",
+    "grade": 7
+  },
+  {
+    "word": "argument",
+    "meaning": "discusión",
+    "sentence": "They had an argument about the rules.",
+    "grade": 7
+  },
+  {
+    "word": "atmosphere",
+    "meaning": "atmósfera",
+    "sentence": "The atmosphere protects life on Earth.",
+    "grade": 7
+  },
+  {
+    "word": "awkward",
+    "meaning": "incómodo",
+    "sentence": "There was an awkward silence after the joke.",
+    "grade": 7
+  },
+  {
+    "word": "bargain",
+    "meaning": "ganga",
+    "sentence": "This second-hand guitar was a bargain.",
+    "grade": 7
+  },
+  {
+    "word": "boundary",
+    "meaning": "límite",
+    "sentence": "The fence marks the boundary of the field.",
+    "grade": 7
+  },
+  {
+    "word": "brilliant",
+    "meaning": "brillante",
+    "sentence": "She had a brilliant idea for the play.",
+    "grade": 7
+  },
+  {
+    "word": "category",
+    "meaning": "categoría",
+    "sentence": "Put each animal in the correct category.",
+    "grade": 7
+  },
+  {
+    "word": "cemetery",
+    "meaning": "cementerio",
+    "sentence": "The old cemetery is beside the church.",
+    "grade": 7
+  },
+  {
+    "word": "committee",
+    "meaning": "comité",
+    "sentence": "The committee chose a date for the fair.",
+    "grade": 7
+  },
+  {
+    "word": "communicate",
+    "meaning": "comunicarse",
+    "sentence": "Dolphins communicate using sounds.",
+    "grade": 7
+  },
+  {
+    "word": "competition",
+    "meaning": "competición",
+    "sentence": "Our team won the science competition.",
+    "grade": 7
+  },
+  {
+    "word": "conscience",
+    "meaning": "conciencia moral",
+    "sentence": "My conscience told me to return the money.",
+    "grade": 7
+  },
+  {
+    "word": "conscious",
+    "meaning": "consciente",
+    "sentence": "He was conscious of the time limit.",
+    "grade": 7
+  },
+  {
+    "word": "consequence",
+    "meaning": "consecuencia",
+    "sentence": "Every decision has a consequence.",
+    "grade": 7
+  },
+  {
+    "word": "convenient",
+    "meaning": "práctico",
+    "sentence": "Is this a convenient time to call?",
+    "grade": 7
+  },
+  {
+    "word": "curiosity",
+    "meaning": "curiosidad",
+    "sentence": "The strange noise sparked my curiosity.",
+    "grade": 7
+  },
+  {
+    "word": "definitely",
+    "meaning": "sin duda",
+    "sentence": "I will definitely be there on Friday.",
+    "grade": 7
+  },
+  {
+    "word": "desperate",
+    "meaning": "desesperado",
+    "sentence": "The team was desperate to score.",
+    "grade": 7
+  },
+  {
+    "word": "determined",
+    "meaning": "decidido",
+    "sentence": "She was determined to finish the race.",
+    "grade": 7
+  },
+  {
+    "word": "dictionary",
+    "meaning": "diccionario",
+    "sentence": "Look up the word in a dictionary.",
+    "grade": 7
+  },
+  {
+    "word": "embarrass",
+    "meaning": "avergonzar",
+    "sentence": "I did not mean to embarrass my friend.",
+    "grade": 7
+  },
+  {
+    "word": "environment",
+    "meaning": "medio ambiente",
+    "sentence": "Recycling helps protect the environment.",
+    "grade": 7
+  },
+  {
+    "word": "equipment",
+    "meaning": "equipo, material",
+    "sentence": "Store the sports equipment in the cupboard.",
+    "grade": 7
+  },
+  {
+    "word": "exaggerate",
+    "meaning": "exagerar",
+    "sentence": "Try not to exaggerate the size of the fish.",
+    "grade": 7
+  },
+  {
+    "word": "existence",
+    "meaning": "existencia",
+    "sentence": "The discovery proved the existence of water.",
+    "grade": 7
+  },
+  {
+    "word": "explanation",
+    "meaning": "explicación",
+    "sentence": "The scientist offered a simple explanation.",
+    "grade": 7
+  },
+  {
+    "word": "frequently",
+    "meaning": "con frecuencia",
+    "sentence": "Buses stop here frequently.",
+    "grade": 7
+  },
+  {
+    "word": "guarantee",
+    "meaning": "garantizar",
+    "sentence": "We cannot guarantee good weather.",
+    "grade": 7
+  },
+  {
+    "word": "immediately",
+    "meaning": "inmediatamente",
+    "sentence": "Please return to the classroom immediately.",
+    "grade": 7
+  },
+  {
+    "word": "independent",
+    "meaning": "independiente",
+    "sentence": "The young fox became independent.",
+    "grade": 7
+  },
+  {
+    "word": "interrupt",
+    "meaning": "interrumpir",
+    "sentence": "Please do not interrupt the speaker.",
+    "grade": 7
+  },
+  {
+    "word": "necessary",
+    "meaning": "necesario",
+    "sentence": "A helmet is necessary for this activity.",
+    "grade": 7
+  },
+  {
+    "word": "occasionally",
+    "meaning": "de vez en cuando",
+    "sentence": "We occasionally see owls in the garden.",
+    "grade": 7
+  },
+  {
+    "word": "opportunity",
+    "meaning": "oportunidad",
+    "sentence": "This is a great opportunity to learn.",
+    "grade": 7
+  },
+  {
+    "word": "parallel",
+    "meaning": "paralelo",
+    "sentence": "Draw two parallel lines across the page.",
+    "grade": 7
+  },
+  {
+    "word": "parliament",
+    "meaning": "parlamento",
+    "sentence": "The new law was debated in parliament.",
+    "grade": 7
+  },
+  {
+    "word": "privilege",
+    "meaning": "privilegio",
+    "sentence": "It was a privilege to meet the author.",
+    "grade": 7
+  },
+  {
+    "word": "pronunciation",
+    "meaning": "pronunciación",
+    "sentence": "Listen carefully to the pronunciation.",
+    "grade": 7
+  },
+  {
+    "word": "queue",
+    "meaning": "cola de personas",
+    "sentence": "We joined the queue for the museum.",
+    "grade": 7
+  },
+  {
+    "word": "recommend",
+    "meaning": "recomendar",
+    "sentence": "Can you recommend a good mystery novel?",
+    "grade": 7
+  },
+  {
+    "word": "rhythm",
+    "meaning": "ritmo",
+    "sentence": "Clap your hands to the rhythm of the music.",
+    "grade": 7
+  },
+  {
+    "word": "separate",
+    "meaning": "separado",
+    "sentence": "Keep the two samples in separate jars.",
+    "grade": 7
+  }
+]
