@@ -15,11 +15,23 @@ lines = {"ask":"What is your name, young apprentice?",
          "fallback":"Welcome to Spellbound Academy, young apprentice!",
          "forest":"Take this staff, young apprentice. Cast your spells and clear the bridge!"}
 
+# Treat isolated prompts as complete utterances so final stops are released.
+MONOSYLLABLES = set("""
+climb choose breathe height weight straight queue sun map red cat dog hat bag pen bed
+box cup fox bus big run top milk frog fish star hand jump book tree rain moon lamp nest
+tent sand ship wind pond bell gold king rock park desk bird play help fast pink snow
+boat ring shop spell green plant
+""".split())
+
 def render(text, single=False):
+    pace = 1.21
+    if single:
+        pace = 1.48 if text.lower() in MONOSYLLABLES else 1.34
+        text += "."
     buf = io.BytesIO()
     with wave.open(buf, "wb") as stream:
-        voice.synthesize_wav(text, stream, SynthesisConfig(length_scale=1.14 if single else 1.04, noise_scale=.38, noise_w_scale=.25))
-        stream.writeframes(bytes(2*int(stream.getframerate()*.12)))
+        voice.synthesize_wav(text, stream, SynthesisConfig(length_scale=pace, noise_scale=.38, noise_w_scale=.25))
+        stream.writeframes(bytes(2*int(stream.getframerate()*(.18 if single else .12))))
     return buf.getvalue()
 
 if sys.argv[1:] == ["--bank"]:
