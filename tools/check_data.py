@@ -13,12 +13,20 @@ LIMITS = {"word": (0.2, 4), "sentence": (0.5, 12)}
 def check_audio(path, kind):
     with wave.open(str(path), "rb") as wav:
         frames = wav.getnframes()
+        if not 8000 <= wav.getframerate() <= 96000:
+            return "frecuencia fuera del intervalo de 8 a 96 kHz"
+        if wav.getnchannels() not in (1, 2) or wav.getsampwidth() not in (1, 2):
+            return "se espera PCM mono o estéreo de 8 o 16 bits"
         seconds = frames / wav.getframerate()
         low, high = LIMITS[kind]
         if not low <= seconds <= high:
             return f"{seconds:.2f} s fuera de [{low}, {high}]"
-        if len(wav.readframes(frames)) != frames * wav.getsampwidth() * wav.getnchannels():
+        data = wav.readframes(frames)
+        if len(data) != frames * wav.getsampwidth() * wav.getnchannels():
             return "audio truncado"
+        silence = bytes([128 if wav.getsampwidth() == 1 else 0])
+        if not data.strip(silence):
+            return "audio en silencio"
 
 
 def check(root):
@@ -66,7 +74,7 @@ def check(root):
             continue
         try:
             error = check_audio(voice / name, kind)
-        except (OSError, EOFError, wave.Error, ValueError, ZeroDivisionError) as exc:
+        except (OSError, EOFError, wave.Error, RuntimeError, ValueError, ZeroDivisionError) as exc:
             error = f"WAV ilegible ({str(exc) or type(exc).__name__})"
         if error:
             errors.append(f"{name}: {error}")
