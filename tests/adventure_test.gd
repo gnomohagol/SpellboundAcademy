@@ -34,14 +34,14 @@ func run():
 	assert(a.mode=="trail")
 	await capture("trail")
 	a.stops[0].pressed.emit()
-	await create_timer(.15).timeout
+	while a.moving: await process_frame
 	assert(a.mode=="dialog")
 	a.accept()
 	a.stops[1].pressed.emit()
-	await create_timer(.65).timeout
+	while a.moving: await process_frame
 	assert(a.region().pos==1)
 	a.stops[2].pressed.emit()
-	await create_timer(1.0).timeout
+	while a.moving: await process_frame
 	assert(a.region().pos==2)
 	await capture("chest")
 	a.start_quiz("chest")
@@ -111,6 +111,31 @@ func run():
 	game.shop.apply_item()
 	game.toggle_shop()
 	assert(game.stat("gold")==60)
+	game.put("gold",600)
+	game.toggle_shop()
+	for element in ["fire","ice","earth","water","light","lightning"]:
+		var suffix = scene.Battle.ELEMENTS[element][0]
+		if element not in ["fire","ice"]:
+			assert(not b.resolve(element,true))
+			game.shop.select("Hechizo de "+suffix)
+			game.shop.apply_item()
+		game.shop.select("Bastón de "+suffix)
+		game.shop.apply_item()
+		game.shop.apply_item()
+		var duel = scene.Battle.new()
+		duel.configure(game.Progress.new(game.SAVE),"Test")
+		assert(duel.affinity==element)
+		duel.hp = 40
+		assert(duel.resolve(element,true))
+		assert(duel.mana==1 and duel.slime_hp==45-scene.Battle.ELEMENTS[element][2]-6)
+		assert(duel.hp=={"earth":39,"water":45,"light":46,"ice":40}.get(element,35))
+		duel.mana = 0
+		assert(not duel.resolve(element,true))
+	assert(game.stat("gold")==110)
+	await capture("staves")
+	game.shop.select("Hechizo de agua")
+	await capture("spells")
+	game.toggle_shop()
 	game.enter_forest()
 	scene.visit(0)
 	scene.start_turn()

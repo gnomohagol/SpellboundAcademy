@@ -241,7 +241,7 @@ func clear():
 	for c in controls.get_children():
 		controls.remove_child(c)
 		c.queue_free()
-	button("‹  Map",111,659,210,world,"314247")
+	button("‹  Map",111,659,210,world,"314247").size.y = 52
 
 func leave():
 	adventure.close()
@@ -265,25 +265,31 @@ func start_turn():
 	var tier = [0,0,1,1,2][zone]
 	var options = [
 		["attack", "%s   ·   %d damage" % [weapon_name,fight.attack_damage+dragon_bonus], "225650", true, tier],
-		["fire", "Fireball   ·   %d damage" % (25+dragon_bonus), "8c3925", fight.mana>0, tier+1],
+		["fire", "Fireball   ·   %d damage" % (fight.damage("fire")+dragon_bonus), "8c3925", fight.mana>0, tier+1],
 		["heal", "Heal   ·   +20 HP", "385483", fight.mana>0 and fight.hp<60, 0],
 	]
-	if fight.ice_known:
-		options.append(["ice", "Ice Spell   ·   18 damage", "245382", fight.mana>0, tier+1])
+	for element in fight.known:
+		if element=="fire": continue
+		var info = Battle.ELEMENTS[element]
+		var tint = Color(info[3]).darkened(.59).to_html(false)
+		options.append([element, "%s   ·   %d damage" % [info[1],fight.damage(element)], tint, fight.mana>0, tier+1])
+	var compact = options.size()>4
 	for i in options.size():
 		var opt = options[i]
-		var x = 110+i*366 if fight.ice_known else 173+453*i
-		var width = 350 if fight.ice_known else 420
-		var action = button(opt[1],x,753,width,choose.bind(opt[0]),opt[2],opt[3])
-		if fight.ice_known: action.add_theme_font_size_override("font_size",22)
+		var x = 110+(i%4)*366 if options.size()>=4 else 173+453*i
+		var width = 350 if options.size()>=4 else 420
+		var y = 719+int(i/4)*99 if compact else 753
+		var action = button(opt[1],x,y,width,choose.bind(opt[0]),opt[2],opt[3])
+		if compact: action.size.y = 54
+		if options.size()>=4: action.add_theme_font_size_override("font_size",21)
 		if i==0: action.grab_focus()
-		label(levels[opt[4]]+("   ·   Free" if i==0 else "   ·   1 mana"),x,834,width,48,23,controls)
+		label(levels[opt[4]]+("   ·   Free" if i==0 else "   ·   1 mana"),x,y+(54 if compact else 81),width,38,20,controls)
 
 func choose(action):
 	if phase!="choose": return
-	if action=="ice" and (not fight.ice_known or fight.mana<1): return
+	if not fight.can_use(action): return
 	move = action
-	stage = [1,1,2,2,3][zone] + (1 if move in ["fire","ice"] else 0)
+	stage = [1,1,2,2,3][zone] + (1 if move in Battle.ELEMENTS else 0)
 	if move=="heal": stage=1
 	if not bags.has(stage) or bags[stage].is_empty():
 		bags[stage] = game.db.filter(func(row): return row.grade==game.grade and row.get("stage",3 if row.word.length()<=game.grade+1 else 4)==stage)
@@ -291,7 +297,7 @@ func choose(action):
 	word = bags[stage].pop_back()
 	phase = "spell"
 	clear()
-	var title = {"attack":weapon_name,"fire":"Fireball","heal":"Healing","ice":"Ice Spell"}[move]
+	var title = Battle.ELEMENTS[move][1] if move in Battle.ELEMENTS else ("Healing" if move=="heal" else weapon_name)
 	label(title+"   ·   Listen and type the word",330,664,1012,60,34,controls)
 	button("Repeat",141,781,213,listen)
 	button("Hear a sentence",967,781,229,listen.bind("sentence"))
@@ -406,7 +412,7 @@ func _draw():
 	foe_fx.draw_foe(self,zone,normal,rect,[364,402,420,430,456][zone],hit,shrink,clock)
 	if success and t<.69:
 		var tint = Color("ff942b") if move=="fire" else Color("50ffe2")
-		if move=="ice": tint = Color("98dbff")
+		if move in Battle.ELEMENTS: tint = Color(Battle.ELEMENTS[move][3])
 		if move=="attack" and hero_view.kit.weapon!="":
 			tint = Color("ffcd53") if weapon_name=="Sword" else Color("8baaff")
 		for i in 24:

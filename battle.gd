@@ -4,8 +4,23 @@ extends RefCounted
 const MAX_HP = 60
 const MAX_SLIME_HP = 45
 const BADGE = "Insignia del bosque"
-const ACTIONS = ["attack", "fire", "heal", "ice"]
-var ice_known = false
+const ELEMENTS = {
+	"fire": ["fuego", "Fireball", 25, "ff842b"],
+	"ice": ["hielo", "Ice Spell", 18, "98dbff"],
+	"earth": ["tierra", "Earth Spell", 22, "adce59"],
+	"water": ["agua", "Water Spell", 16, "39caff"],
+	"light": ["luz", "Light Spell", 12, "ffe879"],
+	"lightning": ["rayo", "Lightning Spell", 30, "ce95ff"],
+}
+var known = ["fire"]
+var affinity = ""
+
+func damage(element):
+	return ELEMENTS[element][2] + (6 if affinity==element else 0)
+
+func can_use(action):
+	return action=="attack" or (mana>0 and (action=="heal" or action in known))
+
 
 var hp = 60
 var slime_hp = 45
@@ -43,12 +58,19 @@ func enemy_power() -> String:
 # Aplica el equipo del perfil. Llamar antes de combatir: reinicia el maná inicial.
 func configure(progress, profile) -> void:
 	apply_kit(progress.loadout(profile))
-	ice_known = progress.owns(profile,"Hechizo de hielo")
+	known = ["fire"]
+	for element in ELEMENTS:
+		if progress.owns(profile,"Hechizo de "+ELEMENTS[element][0]): known.append(element)
 	pet_id = progress.active_pet(profile)
 	pet_stage = progress.pet_stage(profile, pet_id) if pet_id != "" else -1
 
 func apply_kit(kit):
 	attack_damage = 15
+	affinity = ""
+	for element in ELEMENTS:
+		if kit.weapon=="Bastón de "+ELEMENTS[element][0]:
+			affinity = element
+			attack_damage = 20
 	match kit.weapon:
 		"Bastón lunar": attack_damage = 20
 		"Espada de ámbar": attack_damage = 23
@@ -69,9 +91,7 @@ func resolve(action: String, correct: bool) -> bool:
 	pet_effect = 0
 	enemy_strikes = false
 	enemy_damage = 0
-	if status() != "playing" or not action in ACTIONS: return false
-	if action == "ice" and not ice_known: return false
-	if action != "attack" and mana < 1: return false
+	if status() != "playing" or not can_use(action): return false
 	var stage = maxi(pet_stage, 0)
 	var dragon_bonus = 2 * stage if pet_id == "dragon" else 0
 	if correct:
@@ -82,11 +102,13 @@ func resolve(action: String, correct: bool) -> bool:
 				pet_effect = mini(foe_before, attack_damage + dragon_bonus) - mini(foe_before, attack_damage)
 			"fire":
 				mana -= 1
-				slime_hp -= 25 + dragon_bonus
-				pet_effect = mini(foe_before, 25 + dragon_bonus) - mini(foe_before, 25)
-			"ice":
+				slime_hp -= damage(action) + dragon_bonus
+				pet_effect = mini(foe_before, damage(action) + dragon_bonus) - mini(foe_before, damage(action))
+			"ice", "earth", "water", "light", "lightning":
 				mana -= 1
-				slime_hp -= 18
+				slime_hp -= damage(action)
+				if action=="water": hp = mini(MAX_HP,hp+10)
+				if action=="light": hp = mini(MAX_HP,hp+6)
 			"heal":
 				mana -= 1
 				hp += 20
@@ -95,8 +117,8 @@ func resolve(action: String, correct: bool) -> bool:
 	var strike = 0
 	if not correct:
 		strike = 12 + zone
-	elif action not in ["heal","ice"] and slime_hp > 0:
-		strike = 5 + zone
+	elif action not in ["heal","ice","light"] and slime_hp > 0:
+		strike = 5 + zone - (4 if action=="earth" else 0)
 	if strike > 0:
 		enemy_strikes = true
 		var dealt = maxi(strike - protection - owl_guard, 0)

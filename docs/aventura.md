@@ -83,3 +83,9 @@ La primera entrega propuesta comprende el bosque, la guardabosques, un cofre y l
 - Abrir el cofre y entregar la misión en cualquier orden concede ambos premios una sola vez.
 - Cancelar una decoración conserva la anterior. Al reiniciar, cada aprendiz recupera su propia habitación incluso si cambia de alias.
 - Un fallo de escritura permite reintentar sin perder objetos ni sobrescribir una partida dañada.
+
+## Magia elemental
+
+En Shop & Equipment, Spells vende los hechizos por 40 de oro y Staves vende los bastones por 55. Fireball se conoce desde el principio. Tras comprar un bastón, pulsa Equip. Cada bastón hace 20 de daño básico y añade 6 al hechizo de su elemento. El hechizo se aprende por separado.
+
+Cada acierto mágico consume un punto de maná. Fuego causa 25 de daño, hielo causa 18 y evita la réplica, tierra causa 22 y reduce la réplica en 4, agua causa 16 y recupera 10 de salud antes de la réplica, luz causa 12 y recupera 6 sin réplica, y rayo causa 30.

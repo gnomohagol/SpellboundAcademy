@@ -66,7 +66,20 @@ func _draw():
 	cut([130,189,159,191,217,201,246,199,279,187,288,190,249,223,227,234,137,215])
 	if weapon!="":
 		draw_set_transform(base+Vector2(383,200),.36)
-		if weapon=="Bastón lunar":
+		if weapon.begins_with("Bastón de "):
+			var gem = Color.WHITE
+			for info in preload("res://battle.gd").ELEMENTS.values():
+				if weapon=="Bastón de "+info[0]: gem = Color(info[3])
+			draw_line(Vector2(0,151),Vector2(0,-153),Color("452a27"),17,true)
+			draw_line(Vector2(-3,149),Vector2(-3,-152),Color("d99a51"),5,true)
+			for y in [-133,-120,132,142]:
+				draw_line(Vector2(-10,y),Vector2(10,y),Color("ffd785"),6,true)
+			var c = Vector2(0,-169)
+			draw_circle(c,40,Color(gem,.18))
+			draw_arc(c,29,0,TAU,48,Color("ffcf78"),5,true)
+			draw_colored_polygon(PackedVector2Array([c+Vector2.UP*37,c+Vector2.RIGHT*20,c+Vector2.DOWN*32,c+Vector2.LEFT*20]),gem)
+			draw_line(c+Vector2(-10,0),c+Vector2(0,-22),Color.WHITE,4,true)
+		elif weapon=="Bastón lunar":
 			draw_texture_rect_region(GEAR,Rect2(-162,-204,324,371),Rect2(0,0,640,640))
 		else:
 			draw_texture_rect_region(GEAR,Rect2(-144,-241,288,295),Rect2(640,0,640,640))

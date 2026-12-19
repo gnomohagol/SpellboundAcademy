@@ -2,7 +2,18 @@ extends Panel
 const Battle = preload("res://battle.gd")
 const CLOAKS = preload("res://progress.gd").CLOAKS
 const SLOTS = preload("res://progress.gd").EQUIPMENT_SLOTS
-const NAMES = {"Bastón lunar":"Moon Staff","Espada de ámbar":"Amber Sword","Armadura de bronce":"Bronze Armour","Armadura de plata":"Silver Armour","Capa de estrellas":"Star Cloak","Hechizo de hielo":"Ice Spell","Insignia solar":"Sun Badge","Búho de nieve":"Snowy Owl","Bastón de aprendiz":"Apprentice Staff","Insignia del bosque":"Forest Badge"}
+const NAMES = {"Bastón lunar":"Moon Staff","Espada de ámbar":"Amber Sword","Armadura de bronce":"Bronze Armour","Armadura de plata":"Silver Armour","Capa de estrellas":"Star Cloak","Hechizo de hielo":"Ice Spell","Insignia solar":"Sun Badge","Búho de nieve":"Snowy Owl","Bastón de aprendiz":"Apprentice Staff","Insignia del bosque":"Forest Badge",
+	"Hechizo de tierra":"Earth Spell",
+	"Hechizo de agua":"Water Spell",
+	"Hechizo de luz":"Light Spell",
+	"Hechizo de rayo":"Lightning Spell",
+	"Bastón de fuego":"Fire Staff",
+	"Bastón de hielo":"Ice Staff",
+	"Bastón de tierra":"Earth Staff",
+	"Bastón de agua":"Water Staff",
+	"Bastón de luz":"Light Staff",
+	"Bastón de rayo":"Lightning Staff"}
+var tab = 0
 var game
 var selected = "Bastón lunar"
 var doll
@@ -35,7 +46,13 @@ func button(txt,x,y,w,h,cb,active=false):
 	b.pressed.connect(cb)
 	return b
 
+func category(item):
+	if item.begins_with("Hechizo de "): return 1
+	if item.begins_with("Bastón de ") and item!="Bastón de aprendiz": return 2
+	return 0
+
 func select(item):
+	tab = category(item)
 	selected = item
 	just_removed = false
 	status = ""
@@ -51,8 +68,11 @@ func render():
 	caption("Shop & Equipment",20,15,440,64,39,"ffda87")
 	caption("%d gold" % gold,840,23,238,49,27,"ffda87")
 	button("Back",1102,22,157,52,game.toggle_shop)
-	var y = 104
+	for i in 3:
+		button(["Gear","Spells","Staves"][i],33+i*153,94,146,49,select.bind(["Bastón lunar","Hechizo de hielo","Bastón de fuego"][i]),tab==i)
+	var y = 156
 	for item in game.CATALOG:
+		if category(item)!=tab: continue
 		var b = button("   "+NAMES[item],33,y,454,60,select.bind(item),item==selected)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var text = "%d gold" % game.CATALOG[item]
@@ -86,6 +106,11 @@ func render():
 		caption(["Damage","Defence","Mana"][i],873,239+i*58,152,52,22)
 		caption("%d   →   %d" % row,1034,239+i*58,194,52,26,"80ebbc" if row[1]>row[0] else ("ffa69a" if row[1]<row[0] else "c3c4dd"))
 	var note = {"armor":"Less damage taken per hit","weapon":"Basic attack damage","cape":"Mana at the start of battle"}.get(slot,"Collectible · No battle bonus")
+	if tab==2: note = "+6 damage with the matching spell"
+	if selected=="Hechizo de tierra": note = "22 damage · Blocks 4 counter damage"
+	if selected=="Hechizo de agua": note = "16 damage · Restores 10 HP before hit"
+	if selected=="Hechizo de luz": note = "12 damage · +6 HP · No counterattack"
+	if selected=="Hechizo de rayo": note = "30 damage · 1 mana"
 	if selected=="Hechizo de hielo": note = "18 damage · Stops the counterattack"
 	if selected=="Búho de nieve": note = "Hatch an owl to block damage."
 	caption(note,834,419,424,56,19,"e3c18d")
@@ -94,7 +119,7 @@ func render():
 	var title = "Buy for %d gold" % price
 	if owned: title = ("Remove" if active else "Equip") if slot!="" else "In your collection"
 	elif gold<price: title = "You need %d more gold" % (price-gold)
-	if owned and selected=="Hechizo de hielo": title = "Ready in battle · 1 mana"
+	if owned and tab==1: title = "Ready in battle · 1 mana"
 	var action = button(title,582,529,604,68,apply_item,true)
 	action.disabled = (owned and slot=="") or (not owned and gold<price)
 	if selected in CLOAKS and not owned:
@@ -124,7 +149,7 @@ func apply_item():
 		if selected in CLOAKS: return
 		if not p.buy(game.profile,selected,game.CATALOG[selected]): return
 		status = "Purchased! Select Equip to wear it." if SLOTS.has(selected) else "Added to your collection."
-		if selected=="Hechizo de hielo": status = "Ice Spell is now available in battle."
+		if tab==1: status = NAMES[selected]+" is now available in battle."
 	elif p.equip(game.profile,selected):
 		just_removed = p.equipped(game.profile,SLOTS[selected]) != selected
 		status = "Equipment updated."

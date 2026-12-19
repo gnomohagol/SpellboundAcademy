@@ -25,6 +25,13 @@ const EQUIPMENT_SLOTS = {
 	CLOAKS[4]: "cape",
 
 	"Bastón lunar": "weapon",
+	"Bastón de fuego": "weapon",
+	"Bastón de hielo": "weapon",
+	"Bastón de tierra": "weapon",
+	"Bastón de agua": "weapon",
+	"Bastón de luz": "weapon",
+	"Bastón de rayo": "weapon",
+
 	"Espada de ámbar": "weapon",
 	"Armadura de plata": "armor",
 	"Armadura de bronce": "armor",
