@@ -35,15 +35,23 @@ func run():
 	await create_timer(2.4).timeout
 	assert(game.menu.visible and game.stat("xp")==45)
 	await capture("choose")
-	game.menu.nickname.text = "Luna"
 	game.menu.select_model(1)
-	game.menu.confirm()
-	assert(game.profile=="Aprendiz 2" and game.stat("alias")=="Luna")
-	assert(game.actors.veil != null)
+	game.menu.reveal()
+	assert(game.menu.chimes.playing and game.actors.veil != null)
 	await create_timer(0.46).timeout
 	await capture("magic")
-	await create_timer(1.65).timeout
-	assert(game.actors.veil == null and game.actors.model == 1)
+	await create_timer(1.75).timeout
+	assert(game.menu.naming and game.voice.playing and game.actors.model == 1)
+	await capture("name")
+	game.menu.nickname.text = "Luna"
+	game.menu.confirm()
+	assert(game.profile=="Aprendiz 2" and game.stat("alias")=="Luna")
+	while game.menu.busy and game.voice.stream.resource_path != "":
+		await process_frame
+	assert(game.voice.playing and game.voice.stream.resource_path == "")
+	await capture("welcome")
+	while game.menu.busy: await process_frame
+	assert(not game.menu.visible and game.actors.veil == null)
 	game.edit_profile()
 	game.menu.confirm()
 	assert(game.actors.veil == null)

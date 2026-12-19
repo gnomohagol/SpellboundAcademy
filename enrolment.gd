@@ -9,6 +9,11 @@ var nickname: LineEdit
 var chosen := 0
 var choices := []
 var heading: Label
+var shade := ColorRect.new()
+var chimes := AudioStreamPlayer.new()
+var speaker := Thread.new()
+var naming := false
+var busy := false
 
 const HOODED = -1
 
@@ -28,7 +33,9 @@ static func portrait(index):
 func _ready():
 	game = get_parent()
 	size = Vector2(1672,941)
-	game.place(ColorRect.new(),0,0,1672,941,self).color = Color("1011279a")
+	game.place(shade,0,0,1672,941,self)
+	add_child(chimes)
+	chimes.stream = preload("res://ceremony/chimes.wav")
 	game.place(panel,326,218,1020,518,self)
 	var style = game.box("1b1933",32)
 	style.set_border_width_all(3)
@@ -37,6 +44,11 @@ func _ready():
 
 func clear_panel():
 	game.actors.stop_reveal()
+	panel.show()
+	panel.position = Vector2(326,218)
+	panel.size = Vector2(1020,518)
+	shade.color = Color("1011279a")
+	naming = false
 	show()
 	game.field.release_focus()
 	game.voice.stop()
@@ -122,14 +134,25 @@ func customise():
 		b.pressed.connect(select_model.bind(i))
 		choices.append(b)
 	select_model(game.stat("model"))
-	nickname = game.place(LineEdit.new(),62,378,525,76,panel)
+	if appearance(game.profile) == HOODED:
+		button_at("Elegir personaje",244,378,330,76).pressed.connect(reveal)
+		button_at("Después",600,378,190,76).pressed.connect(resume)
+		choices[chosen].grab_focus()
+	else:
+		name_field(378)
+
+func name_field(y):
+	nickname = game.place(LineEdit.new(),62,y,525,76,panel)
 	nickname.max_length = 14
-	nickname.placeholder_text = "Tu apodo"
+	nickname.placeholder_text = "Tu nombre" if naming else "Tu apodo"
 	nickname.text = game.stat("alias","")
 	nickname.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nickname.text_submitted.connect(func(_s): confirm())
-	button_at("Guardar",606,378,183,76).pressed.connect(confirm)
-	button_at("Después",802,378,156,76).pressed.connect(resume)
+	button_at("Guardar",606,y,183,76).pressed.connect(confirm)
+	if naming:
+		button_at("Volver",802,y,156,76).pressed.connect(back)
+	else:
+		button_at("Después",802,y,156,76).pressed.connect(resume)
 	nickname.grab_focus()
 
 func select_model(index):
@@ -140,19 +163,89 @@ func select_model(index):
 		style.border_color = GOLD if i==index else Color("766091")
 		choices[i].add_theme_stylebox_override("normal",style)
 
+func reveal():
+	if busy: return
+	busy = true
+	panel.hide()
+	shade.color = Color.TRANSPARENT
+	game.actors.set_model(chosen)
+	game.avatar.texture = portrait(chosen)
+	game.avatar.visible = chosen != 0
+	game.disk.visible = game.avatar.visible
+	game.actors.unveil()
+	chimes.play()
+	game.info.text = "¡La magia ha despertado!"
+	await get_tree().create_timer(2.05).timeout
+	clear_panel()
+	naming = true
+	busy = false
+	shade.color = Color("10112732")
+	panel.position = Vector2(326,568)
+	panel.size = Vector2(1020,302)
+	heading = label_at("¿Cómo te llamas, aprendiz?",38,37,GOLD)
+	label_at("Escribe el nombre que usará el Archimago.",97,24)
+	name_field(176)
+	say(preload("res://ceremony/ask.wav"))
+
+func back():
+	game.refresh()
+	customise()
+
+func say(clip: AudioStreamWAV):
+	var samples := clip.data
+	var step := 2 * int(clip.mix_rate / 40.0)
+	var levels := []
+	for i in range(0,samples.size(),step):
+		var peak := 0
+		for j in range(i,mini(i+step,samples.size()),10):
+			peak = maxi(peak,absi(samples.decode_s16(j)))
+		levels.append(clampf(peak/9000.0,0,1))
+	game.actors.energy[clip.resource_path.get_file()] = levels
+	game.voice.stream = clip
+	game.voice.play()
+
+static func synthesise(python, script, value):
+	var output := []
+	if FileAccess.file_exists(python) and OS.execute("timeout",["10",python,script,value],output)==0 and output.size():
+		return Marshalls.base64_to_raw(output[0].strip_edges())
+	return PackedByteArray()
+
+func _exit_tree():
+	if speaker.is_started(): speaker.wait_to_finish()
+
 func confirm():
+	if busy: return
 	var value = nickname.text.strip_edges()
 	if value.is_empty():
-		heading.text = "Escribe un apodo para continuar"
+		heading.text = "Escribe un nombre para continuar"
 		return
-	var first_choice = appearance(game.profile) == HOODED
+	if naming:
+		var valid := RegEx.create_from_string("^[\\p{L}][\\p{L}\\p{M} ’'-]*$")
+		if not valid.search(value):
+			heading.text = "Escribe tu nombre con letras"
+			return
 	game.put("model",chosen)
 	game.put("alias",value)
 	game.persist()
-	if first_choice:
-		game.actors.unveil()
-		if game.answered and game.info.text.begins_with("¡Prueba superada!"):
-			game.info.text = "¡Ya eres aprendiz, %s! · Intro para seguir" % value
+	if naming:
+		busy = true
+		panel.hide()
+		shade.color = Color.TRANSPARENT
+		var python = OS.get_environment("HOME")+"/.local/opt/spellbound/voice/v/bin/python"
+		var script = ProjectSettings.globalize_path("res://tools/welcome.py")
+		var data := PackedByteArray()
+		var started = speaker.start(synthesise.bind(python,script,value)) == OK
+		if game.voice.playing: await game.voice.finished
+		if started:
+			while speaker.is_alive(): await get_tree().process_frame
+			data = speaker.wait_to_finish()
+		var clip = AudioStreamWAV.load_from_buffer(data) if data.size()>44 else null
+		game.info.text = "Welcome to Spellbound Academy, %s!" % value
+		say(clip if clip else preload("res://ceremony/fallback.wav"))
+		await game.voice.finished
+		busy = false
+		naming = false
+		if game.answered: game.info.text = "¡Ya eres aprendiz, %s! · Intro para seguir" % value
 	resume()
 
 func resume():

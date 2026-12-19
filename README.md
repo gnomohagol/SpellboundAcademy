@@ -15,3 +15,8 @@ La mochila abre la tienda. Pulsa un artículo disponible para comprarlo con oro 
 Abre esta carpeta con Claude Code mediante `claude` o con Codex. Consulta AGENTS.md. Ejecuta `./test.sh` en Linux para comprobar los dos cursos, audio, errores, XP, inventario y guardado aislado.
 
 ![Vista del prototipo](docs/preview.jpg)
+
+## Bienvenida del Archimago
+Tras los tres aciertos, elige el aspecto y pulsa Elegir personaje. Al desaparecer la capucha, el Archimago pregunta el nombre. Escríbelo y pulsa Intro o Guardar. La bienvenida se genera en el equipo, en inglés británico. El nombre queda en la partida local.
+
+El generador usa el intérprete ~/.local/opt/spellbound/voice/v/bin/python con piper_tts, numpy y praat-parselmouth, y el modelo alba.onnx con su alba.onnx.json en ~/.local/opt/spellbound/voice/. Si falta el motor, se reproduce una bienvenida genérica y el nombre sigue apareciendo en pantalla. El sonido de campanas se regenera con tools/chimes.py.
