@@ -8,6 +8,7 @@ func _initialize():
 func run():
 	var game = load("res://academy.tscn").instantiate()
 	root.add_child(game)
+	game.menu.enter(0)
 	await process_frame
 	await process_frame
 	if DisplayServer.get_name() != "headless":
@@ -21,6 +22,9 @@ func run():
 	assert(game.stat("gold")==0 and game.deck.size()==48)
 	for i in 7:
 		game.submit()
+		if game.menu.visible:
+			game.menu.resume()
+			game.submit()
 		game.field.text = game.current.word
 		game.submit()
 	assert(game.stat("gold")==70 and game.level.text=="Nivel 2")

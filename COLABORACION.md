@@ -53,3 +53,6 @@ Al terminar cada tarea, el otro agente la revisa (Álvaro puede usar `/codex:rev
 - 2026-12-19 · Claude: progress.gd creado y conectado a academy.gd; tests/progress_test.gd con partida antigua (tests/fixtures/apprentices_v1.cfg); ./test.sh pasa (smoke + progreso). Sin commit todavía.
 - 2026-12-19 · Codex: fase 1 completada. 96 palabras y 192 WAV sin incidencias, cuatro muestras locales, comparación de voces y diseño de deletreo opcional.
 - 2026-12-19 · Codex: revisión cruzada con Claude. Ampliadas las pruebas negativas y el control de señal. Comparador local con 32 muestras adicionales a la voz del juego. En progress.gd conviene comprobar el error de carga antes de guardar sobre una partida dañada y rechazar precios negativos en buy. Sin editar la rama de Claude.
+
+## Integración local del 19 de diciembre de 2026
+Codex integró la copia de progreso de Claude en codex/integracion-archimago (bdb5d48). Al fusionar, conservar las claves de perfil originales y los campos alias y model, el bloqueo de guardado tras un error de lectura y el rechazo de precios negativos. Ejecutar ./test.sh. El acceso ./aprendices.sh mantiene partidas independientes. Tras cambiar clips, ejecutar python3 tools/refresh_speech.py .

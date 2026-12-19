@@ -45,5 +45,12 @@ func run():
 	# Un archivo inexistente o vacío no rompe nada.
 	var empty = Progress.new(tmp + "/no_existe.cfg")
 	assert(empty.gold("Aprendiz 1") == 0 and empty.level("Aprendiz 1") == 1)
+	var bad_path = tmp + "/bad.cfg"
+	var bad = FileAccess.open(bad_path,FileAccess.WRITE)
+	bad.store_string("[Aprendiz 1]\nxp=\"oops\"\n")
+	bad.close()
+	var original = FileAccess.get_file_as_string(bad_path)
+	var invalid = Progress.new(bad_path)
+	assert(invalid.save()!=OK and original==FileAccess.get_file_as_string(bad_path))
 	print("PASS")
 	quit()
