@@ -36,6 +36,7 @@ func _ready():
 	panel.add_theme_stylebox_override("panel",style)
 
 func clear_panel():
+	game.actors.stop_reveal()
 	show()
 	game.field.release_focus()
 	game.voice.stop()
@@ -144,9 +145,14 @@ func confirm():
 	if value.is_empty():
 		heading.text = "Escribe un apodo para continuar"
 		return
+	var first_choice = appearance(game.profile) == HOODED
 	game.put("model",chosen)
 	game.put("alias",value)
 	game.persist()
+	if first_choice:
+		game.actors.unveil()
+		if game.answered and game.info.text.begins_with("¡Prueba superada!"):
+			game.info.text = "¡Ya eres aprendiz, %s! · Intro para seguir" % value
 	resume()
 
 func resume():

@@ -8,6 +8,54 @@ var response := 0.0
 var student_mouth := 0.0
 var model := 0
 var face := Sprite2D.new()
+var veil: Sprite2D
+var reveal_time := 0.0
+
+func unveil():
+	veil = face.duplicate()
+	veil.texture = preload("res://art/hood.svg")
+	veil.position = Vector2(1185,168)
+	veil.visible = true
+	for layer in [veil, face, joints.Apprentice]:
+		layer.material = ShaderMaterial.new()
+		layer.material.shader = preload("res://art/unveil.gdshader")
+		layer.material.set_shader_parameter("reveal", layer != veil)
+		layer.material.set_shader_parameter("offset", layer.position - veil.position if layer != joints.Apprentice else -veil.position)
+		layer.material.set_shader_parameter("scale_factor", 1.0 if layer == joints.Apprentice else layer.scale.x)
+	joints.Apprentice.add_child(veil)
+	reveal_time = 0.0
+
+func stop_reveal():
+	if veil:
+		face.material = null
+		joints.Apprentice.material = null
+		veil.queue_free()
+		veil = null
+
+func draw_magic():
+	var t := reveal_time
+	draw_set_transform_matrix(joints.Apprentice.transform)
+	# Chispas que salen del borde de la tela y ascienden en espiral.
+	for i in 115:
+		var birth := 0.12 + 0.87 * i / 115.0
+		var age := (t-birth)/(0.68+0.27*sin(i*3.1))
+		if age <= 0 or age >= 1: continue
+		var angle := i*2.4 + age*1.7
+		var pos := Vector2(1304 + (85+age*86)*cos(angle), 393-202*birth-110*age+27*sin(angle))
+		var intensity := sin(PI*age)
+		var gold := Color("ffbe37") if i%3 else Color("fff5bf")
+		gold.a = intensity
+		if i%4 == 0:
+			star(pos, (7+i%7)*intensity, gold)
+		else:
+			draw_circle(pos, 3.2*intensity, gold, true, -1, true)
+	for i in 2:
+		var u := clampf((t-0.09*i)/1.22,0,1)
+		var a := u*TAU*1.6+i*PI
+		var pt := Vector2(1304+114*cos(a),390-202*u+25*sin(a))
+		star(pt, 21*sin(PI*u),Color("fff1a3"))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
 
 func _ready():
 	super()
@@ -18,6 +66,7 @@ func _ready():
 	face.hide()
 
 func set_model(index):
+	if index != model: stop_reveal()
 	model = index
 	joints.Apprentice.self_modulate.a = 0 if index else 1
 	face.visible = index != 0
@@ -34,6 +83,11 @@ var ink := Color("451d17")
 func _process(dt):
 	var game = get_parent()
 	clock += dt
+	if veil:
+		reveal_time += dt
+		for layer in [veil, face, joints.Apprentice]:
+			layer.material.set_shader_parameter("progress", smoothstep(0.07,1.14,reveal_time))
+		if reveal_time >= 2.0: stop_reveal()
 	cheer += dt
 	if not game.answered:
 		cheer = 10.0
@@ -124,7 +178,7 @@ func _draw():
 		draw_line(Vector2(387,302),Vector2(406,292),Color("92511c"),2,true)
 		draw_line(Vector2(430,289),Vector2(443,282),Color("92511c"),2,true)
 	draw_set_transform_matrix(joints.Apprentice.transform)
-	if model >= 0:
+	if model >= 0 and (not veil or reveal_time > 0.8):
 		var happy := cheer < 0.75
 		var b := maxf(blink(3.9,0.6),smoothstep(0,0.12,cheer)*(1-smoothstep(0.54,0.74,cheer)))
 		var eye_l = [Vector2(1252,302),Vector2(1258,296),Vector2(1259,294),Vector2(1250,297)][model]
@@ -155,3 +209,4 @@ func _draw():
 			var speed := 160.0+95.0*sin(i*7.0)
 			var pos: Vector2 = joints.Dragon.transform*Vector2(1384,366)+Vector2(-speed*t,(-12+80*cos(i*3.4))*t+115*t*t)
 			star(pos,(5+i%8)*sin(PI*t),Color("ffe38b") if i%3 else Color("8cfff8"))
+	if veil: draw_magic()

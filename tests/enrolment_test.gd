@@ -39,6 +39,14 @@ func run():
 	game.menu.select_model(1)
 	game.menu.confirm()
 	assert(game.profile=="Aprendiz 2" and game.stat("alias")=="Luna")
+	assert(game.actors.veil != null)
+	await create_timer(0.46).timeout
+	await capture("magic")
+	await create_timer(1.65).timeout
+	assert(game.actors.veil == null and game.actors.model == 1)
+	game.edit_profile()
+	game.menu.confirm()
+	assert(game.actors.veil == null)
 	game.submit()
 	for i in 4:
 		game.actors.set_model(i)
