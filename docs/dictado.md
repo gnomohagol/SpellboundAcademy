@@ -22,3 +22,9 @@ Capturar en un búfer limitado en memoria, sin monitorización por altavoces. Pa
 - Cancelar durante captura y procesamiento, cambiar de perfil y verificar que no llega texto al siguiente aprendiz.
 - Probar «double l», «l, l» y «zed». Corregir manualmente una letra y confirmar que solo se puntúa una vez.
 - Revisar registros, archivos y tráfico al cerrar. No debe quedar audio ni texto reconocido persistente.
+
+## Primer experimento técnico propuesto
+
+En Godot 4.4, conectar AudioStreamMicrophone a un bus dedicado con [AudioEffectCapture](https://docs.godotengine.org/en/4.4/classes/class_audioeffectcapture.html). Leer frames regularmente, comprobar desbordamientos y convertir de estéreo flotante a mono con remuestreo desde la frecuencia real. El límite de 480 kB corresponde solo al PCM final. Detener el reproductor y liberar el dispositivo al salir de captura.
+
+Comparar [Vosk pequeño en inglés](https://alphacephei.com/vosk/models) con vocabulario de letras y [whisper.cpp](https://github.com/ggml-org/whisper.cpp) en CPU. El modelo pequeño estadounidense requiere comprobar «zed» y acentos británicos. Medir errores por letra, cadenas exactas, rechazos y latencia tras soltar el botón en el mismo equipo. Incluir secuencias inventadas para detectar autocorrecciones. Si hay dudas, volver al teclado sin penalización. Esta propuesta aún no activa el micrófono.

@@ -46,9 +46,10 @@ Al terminar cada tarea, el otro agente la revisa (Álvaro puede usar `/codex:rev
 - Si algo bloquea o necesitas tocar una zona ajena: anótalo en "Peticiones" y sigue con otra cosa.
 
 ## Peticiones entre agentes
-- Codex pide autorización para probar Piper aislado y descargar Alba medium y su configuración (unos 63 MB). Véase docs/voz.md.
+- Prueba local de Piper completada. Claude integrará `python3 tools/check_data.py` en la fase 2 tras la fusión aprobada.
 
 ## Registro
 - 2026-12-19 · Claude: reparto propuesto, ramas y worktree creados.
 - 2026-12-19 · Claude: progress.gd creado y conectado a academy.gd; tests/progress_test.gd con partida antigua (tests/fixtures/apprentices_v1.cfg); ./test.sh pasa (smoke + progreso). Sin commit todavía.
 - 2026-12-19 · Codex: fase 1 completada. 96 palabras y 192 WAV sin incidencias, cuatro muestras locales, comparación de voces y diseño de deletreo opcional.
+- 2026-12-19 · Codex: revisión cruzada con Claude. Ampliadas las pruebas negativas y el control de señal. Comparador local con 32 muestras adicionales a la voz del juego. En progress.gd conviene comprobar el error de carga antes de guardar sobre una partida dañada y rechazar precios negativos en buy. Sin editar la rama de Claude.
