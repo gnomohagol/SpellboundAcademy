@@ -50,6 +50,8 @@ func run():
 		var clip = scene.effects.stream
 		assert(clip.resource_path.ends_with("spell_"+key+".wav"))
 		assert(clip.get_length()>.8 and clip not in clips)
+		if key in ["ice","light","lightning"]:
+			assert(absf(clip.get_length()-1.86)<.01)
 		clips.append(clip)
 		scene.elapsed = scene.move_duration*.33
 		scene.queue_redraw()

@@ -25,13 +25,19 @@ func run():
 	game.put("xp",45)
 	game.put("gold",100)
 	game.refresh()
-	game.put("items",["Bastón de naturaleza","Hechizo de naturaleza","Espada de ámbar","Capa de estrellas"])
+	var items = ["Bastón de naturaleza","Hechizo de naturaleza","Espada de ámbar","Capa de estrellas"]
+	for key in scene.Magic.KEYS:
+		var suffix = scene.Battle.ELEMENTS[key][0]
+		items.append("Bastón de "+suffix)
+		items.append("Hechizo de "+suffix)
+	game.put("items",items)
 	game.enter_forest()
 	var motion = preload("res://cast_pose.gd").new()
 	for i in 6:
 		game.put("model",i)
-		for key in ["fire","nature"]:
+		for key in ["fire","nature"]+scene.Magic.KEYS:
 			var weapon = "Bastón de naturaleza" if key=="nature" else "Espada de ámbar"
+			if key in scene.Magic.KEYS: weapon = "Bastón de "+scene.Battle.ELEMENTS[key][0]
 			game.put("equipment",{"weapon":weapon,"cape":"Capa de estrellas"})
 			scene.visit(0)
 			scene.set_process(false)
@@ -50,8 +56,15 @@ func run():
 			if key=="nature": assert(abs(motion.tip.y)<20)
 			motion.sample(i,key,1)
 			assert(motion.tip.is_equal_approx(idle))
-			for t in ([.15,.33] if key=="fire" else [.23,.41,.76]):
+			var times = [.15,.33] if key=="fire" else [.23,.41,.76]
+			if key in scene.Magic.KEYS:
+				times = [.32,.53,.67]
+				assert(scene.charged_cast and scene.move_duration==scene.Magic.DURATION)
+				assert(scene.enemy.value==scene.enemy_before)
+			for t in times:
 				scene.elapsed = scene.move_duration*t
+				scene.refresh()
+				if scene.charged_cast and t>.58: assert(scene.enemy.value==scene.fight.slime_hp)
 				scene.queue_redraw()
 				await capture("%d_%s_%02d"%[i,key,roundi(t*100)])
 	scene.sound.stop()

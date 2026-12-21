@@ -78,3 +78,5 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 - 2026-12-21 · Codex en codex/integrar-bosque. Integrados el mapa de Claude (04ed405 y a817a0e) y las herramientas web de 393a2ed. Se mantiene la voz de escritorio de las 260 palabras. La araña tiene una sexta parada. Se comprueban las rutas cortas, la recuperación tras fallos de guardado y la duración de las animaciones de voz.
 
 - 2026-12-21 · Codex y Claude en codex/gestos-naturaleza. Claude preparó las reglas, el equipo, el sonido inicial y las pruebas de Naturaleza. Codex integró los gestos de los seis personajes, el bastón, las raíces, la sincronización de audio y los nueve controles de combate.
+
+- 2026-12-21 · Codex y Claude en codex/hielo-luz-rayo. Codex adaptó los gestos de spellbound2 a las armas de los seis aprendices, los efectos y la barra de vida. Claude sintetizó los tres sonidos y añadió la prueba de duración. El impacto se produce a los 1,08 s.

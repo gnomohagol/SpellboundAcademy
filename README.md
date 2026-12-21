@@ -54,6 +54,8 @@ Run tools/enemy_audio.py with NumPy to rebuild the five original sound cues. tes
 
 Open Shop & Equipment and choose Spells or Staves. Each matching staff adds six damage to its spell. Fireball, ice, earth, water, light, lightning, nature and healing each have a separate animation and sound. Run python3 tools/spell_audio.py with NumPy and SciPy to regenerate the eight cues.
 
+Ice, Light and Lightning charge at the tip of the equipped weapon. Ice shatters into shards, Light projects a golden beam through spinning rings and Lightning arcs around the apprentice before striking. Each sound lasts 1.86 seconds and the health bar updates on impact.
+
 Nature Spell costs 40 gold and uses one mana on a correct answer. Its roots deal 19 damage and prevent the counterattack. The Nature Staff costs 55 gold and raises the damage to 25. Against the Ice Golem these values rise to 29 and 35. All six apprentices can wield the staff.
 
 For a fresh Linux installation, set GODOT to the path of a Godot 4.4.1 executable and run ./jugar.sh. The first launch imports the local assets.

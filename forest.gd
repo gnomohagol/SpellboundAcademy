@@ -23,6 +23,8 @@ var life = ProgressBar.new()
 var enemy = ProgressBar.new()
 var turn = 1
 var clock = 0.0
+const Magic = preload("res://luminous.gd")
+var charged_cast = false
 var elapsed = 3.0
 var foe_fx = preload("res://enemy_fx.gd").new()
 var companion = preload("res://companion_fx.gd").new()
@@ -208,6 +210,7 @@ func open():
 	enemy.max_value = fight.enemy_max
 	bags.clear()
 	turn = 1
+	charged_cast = false
 	elapsed = 3
 	move_duration = 1.1
 	perfect = true
@@ -235,8 +238,8 @@ func open():
 func refresh():
 	var hp = fight.hp
 	var foe = fight.slime_hp
-	if phase=="resolve" and (fight.pet_effect>0 or fight.enemy_strikes):
-		if elapsed<.8: foe = enemy_before
+	if phase=="resolve" and (charged_cast or fight.pet_effect>0 or fight.enemy_strikes):
+		if elapsed<(Magic.HIT*Magic.DURATION if charged_cast else .8): foe = enemy_before
 		if elapsed<foe_fx.CONTACT and fight.enemy_strikes:
 			hp = hp_before
 		elif fight.pet_id=="fox" and elapsed<1.88:
@@ -358,6 +361,8 @@ func check(value):
 	companion.begin(fight.pet_effect)
 	foe_fx.begin(fight)
 	move_duration = 1.86 if fight.pet_effect>0 or fight.enemy_strikes else 1.1
+	charged_cast = success and move in Magic.KEYS
+	if charged_cast: move_duration = Magic.DURATION
 	if success and move in ["nature","earth"]: landing_pose.sample(hero_view.model,move,.41)
 	if success and move=="nature": move_duration = 2.45
 	elapsed = 0
@@ -416,7 +421,7 @@ func _process(dt):
 	companion.tick(clock,elapsed)
 	if phase=="resolve":
 		var duration = companion.DURATION if fight.pet_effect>0 else (foe_fx.END if fight.enemy_strikes else 1.12)
-		if fight.pet_effect>0 or fight.enemy_strikes: refresh()
+		if charged_cast or fight.pet_effect>0 or fight.enemy_strikes: refresh()
 		if elapsed>=maxf(duration,move_duration) and not sound.playing: outcome()
 	queue_redraw()
 
@@ -428,7 +433,7 @@ func _draw():
 		var pt = Vector2(60+fmod(i*276.4+clock*13,1550),260+145*sin(i*8.6+clock*.7))
 		draw_circle(pt,3+2*sin(clock*2+i),Color("fff1a7aa"))
 	var t = clampf(elapsed/move_duration,0,1)
-	var hit = sin(PI*clampf((t-(.55 if move=="nature" else .38))*4,0,1)) if success and move!="heal" else 0.0
+	var hit = sin(PI*clampf((t-(Magic.HIT if charged_cast else (.55 if move=="nature" else .38)))*4,0,1)) if success and move!="heal" else 0.0
 	var hero = Vector2(408,617)
 	hero_view.cast(move if success else "",t if success else 0.0)
 	draw_set_transform(Vector2(hero.x,588),0,Vector2(1,.17))
@@ -446,7 +451,7 @@ func _draw():
 		normal = REALM
 		rect = WILD_RECTS[zone]
 	foe_fx.draw_foe(self,zone,normal,rect,[364,402,420,430,456][zone],hit,shrink,clock,skirmish)
-	if success and t<1:
+	if success and t<1 and not charged_cast:
 		var tip = hero_view.transform*hero_view.pose.tip
 		var ground = Vector2(408+.88*landing_pose.tip.x,604)
 		if move in ["nature","earth"]:

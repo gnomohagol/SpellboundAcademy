@@ -160,6 +160,12 @@ func draw_starter():
 	preload("res://spell_fx.gd").crystal(self,Vector2(0,-161),Vector2.UP*29,15,Color("4eecd9"))
 
 func draw_flourish():
+	var magic = preload("res://luminous.gd")
+	if pose.action in magic.KEYS:
+		draw_set_transform_matrix(transform.affine_inverse())
+		var chest = Vector2(0,-153 if model==5 else -224)
+		magic.draw_cast(self,pose.action,pose.time,transform*pose.tip,transform*pose.torso*chest)
+		return
 	if pose.action not in ["nature","earth","fire"]: return
 	var t = pose.time
 	var end = .38 if pose.action=="fire" else .49
