@@ -157,8 +157,21 @@ func buy(profile, item, price):
 	set_stat(profile, "gold", gold(profile) - price)
 	return true
 
+# Reliquias: índices de las zonas cuyo cofre está abierto (hits == 2).
+# Se derivan de "adventure_v1", sin claves nuevas ni migración.
+func relics(profile) -> Array:
+	var found = []
+	var adventure = get_stat(profile, "adventure_v1", {})
+	if not adventure is Dictionary: return found
+	for zone in 5:
+		var region = adventure.get(str(zone), {})
+		if not region is Dictionary: continue
+		var hits = region.get("hits", 0)
+		if hits is int and hits == 2: found.append(zone)
+	return found
+
 func loadout(profile):
-	return {"weapon":equipped(profile,"weapon"), "armor":equipped(profile,"armor"), "cape":equipped(profile,"cape")}
+	return {"weapon":equipped(profile,"weapon"), "armor":equipped(profile,"armor"), "cape":equipped(profile,"cape"), "relics":relics(profile)}
 
 const PETS = ["dragon", "owl", "fox"]
 const PET_MAX = 30

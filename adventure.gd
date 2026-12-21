@@ -1,5 +1,6 @@
 extends Control
 
+const Relics = preload("res://relics.gd")
 const NPC = ["Ranger Ivy","Librarian Finn","Cartographer Ada","Smith Flint","Astronomer Luna"]
 const QUEST = ["The Lost Feather","Missing Pages","Across the Ice","Light the Braziers","Fallen Stars"]
 const TASK = ["Find the feather by the river, then search the oak.","Find a page in the archives and one on the stairs.","Mark the three trail signs.","Light both braziers with a spelling charm.","Collect the three star fragments."]
@@ -266,7 +267,29 @@ func claim():
 	if not region().get("accepted",false) or region().get("marks",0)!=NEED[z] or region().get("done",false): return
 	if save_change("done",true): reward(z+5)
 
+func show_treasure():
+	page("dialog")
+	panel(196,172,1280,590)
+	var doll = preload("res://hero.gd").new()
+	add_child(doll)
+	doll.setup(g,g.progress.loadout(g.profile))
+	doll.position = Vector2(449,624)
+	doll.scale = Vector2(.76,.76)
+	txt("Secret chest   ·   "+f.PLACES[z],642,212,762,65,28,"ffe3a2")
+	txt(Relics.NAMES[z],642,293,762,75,44)
+	txt(Relics.BONUS[z]+"   ·   Equipped",642,376,762,60,30,"9df5c8")
+	txt("Your bonuses stack with your other gear.",642,456,762,49,22,"e3ecff")
+	txt(GIFTS[z]+" added to My Room",642,521,762,48,24)
+	btn("‹  Trail",673,613,280,trail)
+	btn("Visit my room",992,613,360,room,true)
+	selected_slot = SLOT[z]
+
 func reward(id):
+	if id<5:
+		show_treasure()
+		f.effects.stream = preload("res://ceremony/chimes.wav")
+		f.effects.play()
+		return
 	dialog("You found the "+GIFTS[id]+"!","Your new decoration is ready in My Room.")
 	selected_slot = SLOT[id]
 	btn("Visit my room",902,573,480,room,true)
@@ -275,10 +298,12 @@ func reward(id):
 
 func chest():
 	var hits = region().get("hits",0)
-	dialog("Secret chest   ·   "+SPOTS[z][1],"Spell two words to unlock the chest.   %d/2" % hits if hits<2 else "Already opened   ·   "+GIFTS[z])
-	if hits<2: btn("Unlock",902,573,480,start_quiz.bind("chest"),true)
-	else: btn("Visit my room",902,573,480,room)
-	draw_chest(hits==2)
+	if hits==2:
+		show_treasure()
+		return
+	dialog("Secret chest   ·   "+SPOTS[z][1],"Spell two words to unlock the chest.   %d/2" % hits)
+	btn("Unlock",902,573,480,start_quiz.bind("chest"),true)
+	draw_chest(false)
 
 func start_quiz(kind):
 	quiz = kind
@@ -338,7 +363,10 @@ func journal():
 		panel(158,y,1356,128)
 		txt(QUEST[i]+"   ·   "+f.PLACES[i],180,y+8,994,52,26)
 		txt(objective(i) if accessible else ("Earn 45 XP and choose your name." if i==0 else "Defeat the "+f.FOES[i-1]+" to enter."),180,y+61,994,50,21,"d4f1e4")
-		if accessible: btn("Explore   ·   "+("1/1" if r.get("hits",0)==2 else "0/1")+" chest",1170,y+28,308,explore.bind(i))
+		if accessible:
+			var opened = r.get("hits",0)==2
+			btn("Explore   ·   "+("1/1" if opened else "0/1")+" chest",1170,y+12,308,explore.bind(i))
+			txt(Relics.BONUS[i] if opened else "Secret chest",1160,y+84,328,34,19,"9df5c8" if opened else "e3c18d")
 		else: txt("Locked",1170,y+28,308,72)
 
 func back():

@@ -80,3 +80,5 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 - 2026-12-21 · Codex y Claude en codex/gestos-naturaleza. Claude preparó las reglas, el equipo, el sonido inicial y las pruebas de Naturaleza. Codex integró los gestos de los seis personajes, el bastón, las raíces, la sincronización de audio y los nueve controles de combate.
 
 - 2026-12-21 · Codex y Claude en codex/hielo-luz-rayo. Codex adaptó los gestos de spellbound2 a las armas de los seis aprendices, los efectos y la barra de vida. Claude sintetizó los tres sonidos y añadió la prueba de duración. El impacto se produce a los 1,08 s.
+
+- 2026-12-22 · Codex y Claude en codex/mapas-cenitales. El valle conecta las cinco regiones. Claude implementó pasos cardinales, rutas y bonificaciones por cofre. Codex creó los escenarios, los seis viajeros, las reliquias visibles y el panel de recompensa. El teclado requiere confirmar para entrar en una región. Se mantienen los perfiles y las decoraciones.

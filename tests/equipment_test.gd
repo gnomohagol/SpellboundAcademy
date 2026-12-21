@@ -91,6 +91,43 @@ func _init():
 	b.configure(Progress.new(TMP), "Eva")
 	check("nature" in b.known and b.affinity == "nature" and b.attack_damage == 20 and b.damage("nature") == 19 + 6, "naturaleza equipada")
 
+	# Reliquias: derivadas de los cofres abiertos, sin claves nuevas.
+	q = Progress.new(TMP)
+	check(q.relics("Ana") == [] and q.loadout("Ana").relics == [], "partida sin aventura no tiene reliquias")
+	var chests = {"0":{"hits":2}, "1":{"hits":1}, "2":{}, "3":"dañado", "4":{"hits":"2"}, "room":{"2":5}}
+	q.set_stat("Ana", "adventure_v1", chests.duplicate(true))
+	check(q.relics("Ana") == [0], "solo cuentan los cofres abiertos")
+	check(q.relics("Luis") == [], "las reliquias son de cada perfil")
+	check(q.get_stat("Ana", "adventure_v1") == chests, "la aventura y sus decoraciones no cambian")
+	for zone in 5:
+		chests[str(zone)] = {"hits":2}
+	q.set_stat("Ana", "adventure_v1", chests)
+	check(q.save() == OK, "guardar cofres")
+	q = Progress.new(TMP)
+	check(q.load_error == OK and q.relics("Ana") == [0,1,2,3,4], "las reliquias persisten")
+
+	# Cada reliquia por separado, sobre los valores base: [ataque, defensa, maná].
+	var bonus = [[17,0,2], [15,1,2], [15,0,3], [18,0,2], [15,1,3]]
+	for zone in 5:
+		b = Battle.new()
+		b.apply_kit({"weapon":"", "armor":"", "cape":"", "relics":[zone, zone]})
+		check([b.attack_damage, b.protection, b.max_mana] == bonus[zone] and b.mana == b.max_mana, "reliquia %d sin duplicar" % zone)
+
+	# Sin la clave "relics" sigue funcionando.
+	b = Battle.new()
+	b.apply_kit({"weapon":"", "armor":"", "cape":""})
+	check(b.attack_damage == 15 and b.protection == 0 and b.max_mana == 2 and b.mana == 2, "kit sin reliquias")
+
+	# Todas acumuladas sobre el equipo de Ana; reconfigurar no las duplica.
+	b = Battle.new()
+	b.configure(q, "Ana")
+	b.configure(q, "Ana")
+	check(b.attack_damage == 25 and b.protection == 4 and b.max_mana == 4 and b.mana == 4, "reliquias sobre equipo")
+	b.resolve("attack", true)
+	check(b.slime_hp == 45 - 25 and b.hp == 60 - 1, "daño con reliquias")
+	b.resolve("attack", false)
+	check(b.hp == 60 - 1 - 8, "fallo con reliquias")
+
 	cleanup()
 	if failures == 0:
 		print("PASS")

@@ -42,14 +42,9 @@ func run():
 		a.explore(z)
 		await capture("trail"+str(z))
 		assert(a.stops.back().tooltip_text==scene.WILD[z] if a.walking else a.stops.back().text==scene.WILD[z])
-		if z%2==0:
-			a.stops.back().pressed.emit()
-			while a.moving: await process_frame
-		else:
-			for node in a.get_children():
-				if node is TextureButton:
-					node.pressed.emit()
-					break
+		assert(a.walking)
+		a.stops.back().pressed.emit()
+		while a.moving: await process_frame
 		assert(scene.skirmish and scene.fight.skirmish and scene.phase=="intro")
 		assert(scene.foe_text.text.contains(scene.WILD[z]))
 		scene.start_turn()

@@ -160,6 +160,7 @@ func draw_starter():
 	preload("res://spell_fx.gd").crystal(self,Vector2(0,-161),Vector2.UP*29,15,Color("4eecd9"))
 
 func draw_flourish():
+	preload("res://relics.gd").wear(self)
 	var magic = preload("res://luminous.gd")
 	if pose.action in magic.KEYS:
 		draw_set_transform_matrix(transform.affine_inverse())

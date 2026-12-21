@@ -114,7 +114,6 @@ func opponent():
 	return WILD[zone] if skirmish else FOES[zone]
 
 const FOES = ["Forest Slime","Tower Goblin","Ice Golem","Fire Salamander","Amethyst Dragon"]
-const PINS = [Vector2(210,587),Vector2(508,291),Vector2(845,539),Vector2(1160,254),Vector2(1491,473)]
 const SCENES = preload("res://art/scenes.png")
 const MONSTERS = preload("res://art/foes.png")
 var dragon_bonus = 0
@@ -125,6 +124,8 @@ var heading
 var hero_view = preload("res://hero.gd").new()
 var landing_pose = preload("res://cast_pose.gd").new()
 var world_panel = Control.new()
+var last_gate = 5
+var valley
 var stage = 1
 var weapon_name = ""
 
@@ -144,12 +145,10 @@ func world():
 		world_panel.remove_child(child)
 		child.queue_free()
 	var done = game.progress.cleared(game.profile)
-	var map = game.place(TextureRect.new(),0,0,1672,941,world_panel)
-	map.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	map.texture = preload("res://art/land.png")
-	map.material = ShaderMaterial.new()
-	map.material.shader = preload("res://art/fog.gdshader")
-	map.material.set_shader_parameter("edge",[.213,.397,.607,.799,1.3,1.3][done])
+	valley = preload("res://overworld.gd").new()
+	world_panel.add_child(valley)
+	if last_gate>done: last_gate = 5
+	valley.setup(adventure,valley.HUB,last_gate)
 	frame(462,28,748,92,world_panel)
 	label("Adventure Map   ·   %d/5" % done,462,28,748,92,37,world_panel)
 	frame(186,806,1300,95,world_panel)
@@ -162,12 +161,6 @@ func world():
 	diary.reparent(world_panel,false)
 	var back = button("‹  Academy",215,818,221,leave)
 	back.reparent(world_panel,false)
-	for i in range(mini(5,done+1)):
-		var pos = PINS[i]
-		var marker = button(("✓  " if i<done else str(i+1)+"   ")+PLACES[i],pos.x-155,pos.y-35,310,adventure.explore.bind(i),"1c564e" if i<done else "814622")
-		marker.reparent(world_panel,false)
-		marker.add_theme_font_size_override("font_size",23)
-		if i==mini(4,done): marker.grab_focus()
 	controls.hide()
 
 func visit(index,optional=false):

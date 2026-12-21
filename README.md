@@ -60,8 +60,10 @@ Nature Spell costs 40 gold and uses one mana on a correct answer. Its roots deal
 
 For a fresh Linux installation, set GODOT to the path of a Godot 4.4.1 executable and run ./jugar.sh. The first launch imports the local assets.
 
-## Walking in the Enchanted Forest
+## Exploring the valley and its five regions
 
-Use the arrow keys or WASD, or select a place or a patch of ground. Press Space, Enter or E to interact again at your feet. The Forest Spider is an optional fight. Battle now takes you directly to the slime. Other regions retain their original routes.
+Tap a direction to take one step or hold an arrow key or WASD to keep walking. At a regional gate, press Space, Enter or E to enter. You can also tap the destination to walk there and enter automatically. Paths avoid obstacles and skip intermediate encounters. Defeat the main enemy to open the next gate.
+
+Each chest awards a decoration and a permanent relic after two correct words. Relics appear on your apprentice and stack with worn gear. The Briar Bracer and Ember Belt add 2 and 3 to basic attacks. The Tower Pauldron adds 1 defence, the Glacier Pendant adds 1 mana and the Midnight Crown adds 1 defence and 1 mana. Earlier opened chests count automatically.
 
 Run `web/export_web.sh HEAD /path/to/output` with Godot 4.7.2 and its Web templates. The export recalculates speech animation for the selected revision and verifies the main files before copying them to the destination.

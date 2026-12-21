@@ -96,6 +96,15 @@ func apply_kit(kit):
 		"Armadura de plata": protection = 3
 		"Armadura de bronce": protection = 2
 	max_mana = 3 if kit.cape == "Capa de estrellas" or kit.cape in preload("res://progress.gd").CLOAKS else 2
+	# Reliquias de cofres: se suman al equipo, una sola vez cada una.
+	var relics = kit.get("relics", [])
+	if 0 in relics: attack_damage += 2 # Brazal
+	if 1 in relics: protection += 1 # Hombrera
+	if 2 in relics: max_mana += 1 # Amuleto
+	if 3 in relics: attack_damage += 3 # Cinturón
+	if 4 in relics: # Corona
+		protection += 1
+		max_mana += 1
 	mana = max_mana
 
 func status():

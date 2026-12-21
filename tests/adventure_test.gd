@@ -28,9 +28,9 @@ func run():
 	var a = scene.adventure
 	await capture("academy")
 	game.enter_forest()
-	for button in scene.world_panel.get_children():
-		if button is Button and button.text.contains("Enchanted Forest"):
-			button.pressed.emit()
+	await capture("valley")
+	scene.valley.stops[0].pressed.emit()
+	while a.moving: await process_frame
 	assert(a.mode=="trail")
 	await capture("trail")
 	a.stops[0].pressed.emit()
@@ -62,11 +62,13 @@ func run():
 	assert(a.region().pos==2)
 	a.arrive(2)
 	assert(a.region().hits==1)
+	assert(game.progress.relics("Test").is_empty())
 	a.start_quiz("chest")
 	assert(a.target.word!=first_word)
 	a.answer(a.target.word)
 	assert(not a.region().has("chest_first"))
 	assert(a.owns(0))
+	assert(game.progress.relics("Test")==[0])
 	a.claim()
 	assert(a.owns(5))
 	a.room()
@@ -103,6 +105,7 @@ func run():
 	var saved = game.Progress.new(game.SAVE)
 	assert(saved.get_stat("Test","adventure_v1").room["2"]==9)
 	assert(saved.get_stat("Other","adventure_v1",{}).is_empty())
+	assert(saved.relics("Test")==[0,1,2,3,4] and saved.relics("Other").is_empty())
 	var b = scene.Battle.new()
 	b.configure(saved,"Test")
 	assert(not b.resolve("ice",true))
@@ -127,8 +130,9 @@ func run():
 		assert(duel.affinity==element)
 		duel.hp = 40
 		assert(duel.resolve(element,true))
-		assert(duel.mana==1 and duel.slime_hp==45-scene.Battle.ELEMENTS[element][2]-6-(11 if element=="earth" else 0))
-		assert(duel.hp=={"earth":39,"water":45,"light":46,"ice":40,"nature":40}.get(element,35))
+		# Con los cinco cofres abiertos: maná 4 y defensa +2.
+		assert(duel.mana==3 and duel.slime_hp==45-scene.Battle.ELEMENTS[element][2]-6-(11 if element=="earth" else 0))
+		assert(duel.hp=={"earth":40,"water":47,"light":46,"ice":40,"nature":40}.get(element,37))
 		duel.mana = 0
 		assert(not duel.resolve(element,true))
 	assert(game.stat("gold")==15)
@@ -152,7 +156,7 @@ func run():
 		if option is Button and option.text.begins_with("Ice Spell"): option.pressed.emit()
 	assert(scene.move=="ice" and scene.phase=="spell")
 	scene.check(scene.word.word)
-	assert(scene.fight.hp==60 and scene.fight.mana==1 and scene.fight.slime_hp==27)
+	assert(scene.fight.hp==60 and scene.fight.mana==3 and scene.fight.slime_hp==27)
 	assert(not scene.fight.enemy_strikes)
 	scene.sound.stop()
 	scene.effects.stop()
