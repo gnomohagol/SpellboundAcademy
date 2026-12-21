@@ -41,9 +41,10 @@ func run():
 		var a = scene.adventure
 		a.explore(z)
 		await capture("trail"+str(z))
-		assert(a.stops.back().text==scene.WILD[z])
+		assert(a.stops.back().tooltip_text==scene.WILD[z] if a.walking else a.stops.back().text==scene.WILD[z])
 		if z%2==0:
 			a.stops.back().pressed.emit()
+			while a.moving: await process_frame
 		else:
 			for node in a.get_children():
 				if node is TextureButton:

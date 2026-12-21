@@ -74,3 +74,5 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 - 2026-12-19 · Codex en codex/cuerpos-y-partidas. Seis ranuras con creación, continuación, cambio de personaje, reinicio y eliminación. El lanzador ya no importa partidas antiguas. Cuerpos independientes para elfo y gnomo en Academia, aventura y probador. Pruebas con perfiles temporales en tests/save_slots_test.gd.
 
 - 2026-12-19 · Codex en codex/capucha-y-gnomo. Nueva partida comienza con capucha y el selector se desbloquea con tres aciertos. El gnomo gira la cabeza desde el cuello y la barba se superpone al cuello en la Academia, probador y aventura.
+
+- 2026-12-21 · Codex en codex/integrar-bosque. Integrados el mapa de Claude (04ed405 y a817a0e) y las herramientas web de 393a2ed. Se mantiene la voz de escritorio de las 260 palabras. La araña tiene una sexta parada. Se comprueban las rutas cortas, la recuperación tras fallos de guardado y la duración de las animaciones de voz.

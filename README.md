@@ -55,3 +55,9 @@ Run tools/enemy_audio.py with NumPy to rebuild the five original sound cues. tes
 Open Shop & Equipment and choose Spells or Staves. Each matching staff adds six damage to its spell. Fireball, ice, earth, water, light, lightning and healing each have a separate animation and sound. Run python3 tools/spell_audio.py with NumPy and SciPy to regenerate the seven cues.
 
 For a fresh Linux installation, set GODOT to the path of a Godot 4.4.1 executable and run ./jugar.sh. The first launch imports the local assets.
+
+## Walking in the Enchanted Forest
+
+Use the arrow keys or WASD, or select a place or a patch of ground. Press Space, Enter or E to interact again at your feet. The Forest Spider is an optional fight. Battle now takes you directly to the slime. Other regions retain their original routes.
+
+Run `web/export_web.sh HEAD /path/to/output` with Godot 4.7.2 and its Web templates. The export recalculates speech animation for the selected revision and verifies the main files before copying them to the destination.

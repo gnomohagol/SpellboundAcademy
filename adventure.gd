@@ -25,6 +25,9 @@ var preview = -1
 var return_to = ""
 var moving = false
 var stops = []
+const Overworld = preload("res://overworld.gd")
+var walking = false
+var world
 
 func setup(parent):
 	f = parent
@@ -36,6 +39,8 @@ func close():
 	if tween: tween.kill()
 	moving = false
 	stops.clear()
+	world = null
+	walking = false
 	hide()
 	mode = ""
 	return_to = ""
@@ -76,6 +81,9 @@ func commit():
 	if g.progress.save()==OK: return true
 	g.put("adventure_v1",old)
 	state = old.duplicate(true)
+	if walking:
+		world.save_error()
+		return false
 	panel(410,383,852,130)
 	txt("Could not save. Please try again.",410,383,852,130,30)
 	return false
@@ -114,7 +122,7 @@ func _draw():
 		if z==0: draw_texture_rect(f.BACK,Rect2(Vector2.ZERO,size),false)
 		else: draw_texture_rect_region(f.SCENES,Rect2(Vector2.ZERO,size),f.region(f.SCENES))
 	draw_rect(Rect2(Vector2.ZERO,size),Color("08182850"))
-	if mode!="trail": return
+	if mode!="trail" or walking: return
 	for link in LINKS:
 		var a = PTS[link[0]]
 		var b = PTS[link[1]]
@@ -133,10 +141,25 @@ func explore(index):
 
 func trail():
 	page("trail")
+	walking = Overworld.has_map(z)
+	if walking:
+		world = Overworld.new()
+		add_child(world)
+		world.setup(self,z,region().get("pos",0))
+		stops = world.stops.duplicate()
+	else:
+		trail_graph()
 	panel(414,26,844,91)
 	txt(f.PLACES[z],414,26,844,91,36)
 	btn("‹  World map",42,36,236,f.world)
 	btn("Quest Journal",1350,36,272,journal)
+	panel(46,737,1580,164)
+	txt(objective(z),72,747,1110,64,25)
+	txt(CLUE[z] if not region().get("found",false) else ("Chest opened" if region().get("hits",0)==2 else "Secret chest found! Return to "+SPOTS[z][1]+"."),72,809,1110,66,23,"b8ede1")
+	btn("Battle now",1210,783,365,battle,true)
+	if not walking: side_battle_button()
+
+func trail_graph():
 	var here = region().get("pos",0)
 	var names = [NPC[z]]+SPOTS[z]+[f.FOES[z]]
 	var hero = preload("res://hero.gd").new()
@@ -153,10 +176,8 @@ func trail():
 		if i==here: b.grab_focus()
 		if i in [1,2,3] and region().get("marks",0)&(1<<(i-1)):
 			txt("✓",p.x+95,p.y-33,50,66,26,"97ffd5")
-	panel(46,737,1580,164)
-	txt(objective(z),72,747,1110,64,25)
-	txt(CLUE[z] if not region().get("found",false) else ("Chest opened" if region().get("hits",0)==2 else "Secret chest found! Return to "+SPOTS[z][1]+"."),72,809,1110,66,23,"b8ede1")
-	btn("Battle now",1210,783,365,battle,true)
+
+func side_battle_button():
 	var wild = AtlasTexture.new()
 	wild.atlas = f.REALM
 	wild.region = f.WILD_RECTS[z]
@@ -190,7 +211,9 @@ func travel(i,hero):
 	tween.tween_callback(arrive.bind(i))
 
 func battle(optional=false):
-	if moving: return
+	if moving and not walking: return
+	if walking and not optional and region().get("pos",0)!=4:
+		if not save_change("pos",4): return
 	close()
 	f.visit(z,optional)
 
@@ -330,7 +353,7 @@ func back():
 		_: f.leave()
 
 func _input(event):
-	if visible and mode=="trail" and event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT,KEY_UP,KEY_RIGHT,KEY_DOWN]:
+	if visible and mode=="trail" and not walking and event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT,KEY_UP,KEY_RIGHT,KEY_DOWN]:
 		var index = stops.find(get_viewport().gui_get_focus_owner())
 		var step = 1 if event.keycode in [KEY_DOWN,KEY_RIGHT] else -1
 		stops[posmod(index+step,stops.size())].grab_focus()
