@@ -7,12 +7,14 @@ const NAMES = {"Bastón lunar":"Moon Staff","Espada de ámbar":"Amber Sword","Ar
 	"Hechizo de agua":"Water Spell",
 	"Hechizo de luz":"Light Spell",
 	"Hechizo de rayo":"Lightning Spell",
+	"Hechizo de naturaleza":"Nature Spell",
 	"Bastón de fuego":"Fire Staff",
 	"Bastón de hielo":"Ice Staff",
 	"Bastón de tierra":"Earth Staff",
 	"Bastón de agua":"Water Staff",
 	"Bastón de luz":"Light Staff",
-	"Bastón de rayo":"Lightning Staff"}
+	"Bastón de rayo":"Lightning Staff",
+	"Bastón de naturaleza":"Nature Staff"}
 var tab = 0
 var game
 var selected = "Bastón lunar"
@@ -109,6 +111,7 @@ func render():
 	if selected=="Hechizo de luz": note = "12 damage · +6 HP · No counterattack"
 	if selected=="Hechizo de rayo": note = "30 damage · 1 mana"
 	if selected=="Hechizo de hielo": note = "18 damage · Stops the counterattack"
+	if selected=="Hechizo de naturaleza": note = "19 damage · Roots stop the counterattack"
 	if selected=="Búho de nieve": note = "Hatch an owl to block damage."
 	caption(note,834,419,424,56,19,"e3c18d")
 	var owned = p.owns(key,selected)

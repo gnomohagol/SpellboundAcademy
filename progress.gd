@@ -31,6 +31,7 @@ const EQUIPMENT_SLOTS = {
 	"Bastón de agua": "weapon",
 	"Bastón de luz": "weapon",
 	"Bastón de rayo": "weapon",
+	"Bastón de naturaleza": "weapon",
 
 	"Espada de ámbar": "weapon",
 	"Armadura de plata": "armor",

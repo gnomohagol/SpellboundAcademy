@@ -11,12 +11,13 @@ const ELEMENTS = {
 	"water": ["agua", "Water Spell", 16, "39caff"],
 	"light": ["luz", "Light Spell", 12, "ffe879"],
 	"lightning": ["rayo", "Lightning Spell", 30, "ce95ff"],
+	"nature": ["naturaleza", "Nature Spell", 19, "72d66b"],
 }
 var known = ["fire"]
 var affinity = ""
 
 # Elementos a los que es vulnerable el enemigo de cada zona (índice = zona).
-const WEAKNESSES = [["earth"], ["lightning"], ["fire"], ["water", "ice"], ["light"]]
+const WEAKNESSES = [["earth"], ["lightning"], ["fire", "nature"], ["water", "ice"], ["light"]]
 
 # Bonus por debilidad: la mitad del daño base si el enemigo de la zona es vulnerable.
 func weakness_bonus(element):
@@ -120,7 +121,7 @@ func resolve(action: String, correct: bool) -> bool:
 				mana -= 1
 				slime_hp -= damage(action) + dragon_bonus
 				pet_effect = mini(foe_before, damage(action) + dragon_bonus) - mini(foe_before, damage(action))
-			"ice", "earth", "water", "light", "lightning":
+			"ice", "earth", "water", "light", "lightning", "nature":
 				mana -= 1
 				slime_hp -= damage(action)
 				if action=="water": hp = mini(MAX_HP,hp+10)
@@ -133,7 +134,7 @@ func resolve(action: String, correct: bool) -> bool:
 	var strike = 0
 	if not correct:
 		strike = 12 + zone
-	elif action not in ["heal","ice","light"] and slime_hp > 0:
+	elif action not in ["heal","ice","light","nature"] and slime_hp > 0:
 		strike = 5 + zone - (4 if action=="earth" else 0)
 	if strike > 0:
 		enemy_strikes = true

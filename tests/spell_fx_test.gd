@@ -57,7 +57,7 @@ func run():
 		scene.elapsed = scene.move_duration*.52
 		scene.queue_redraw()
 		await capture("hit_"+key)
-	assert(clips.size()==7)
+	assert(clips.size()==8)
 	scene.effects.stop()
 	scene.sound.stop()
 	await create_timer(1.2).timeout

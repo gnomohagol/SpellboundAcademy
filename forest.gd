@@ -121,6 +121,7 @@ var pet_badge
 var zone = 0
 var heading
 var hero_view = preload("res://hero.gd").new()
+var landing_pose = preload("res://cast_pose.gd").new()
 var world_panel = Control.new()
 var stage = 1
 var weapon_name = ""
@@ -288,19 +289,24 @@ func start_turn():
 		var tint = Color(info[3]).darkened(.59).to_html(false)
 		options.append([element, "%s   ·   %d damage" % [info[1],fight.damage(element)], tint, fight.mana>0, tier+1])
 	var compact = options.size()>4
+	var crowded = options.size()>8
 	for i in options.size():
 		var opt = options[i]
 		var x = 110+(i%4)*366 if options.size()>=4 else 173+453*i
 		var width = 350 if options.size()>=4 else 420
 		var y = 719+int(i/4)*99 if compact else 753
+		if crowded:
+			width = 282
+			x = 105+(i%5)*294+(147 if i>=5 else 0)
+			y = 719+int(i/5)*99
 		var action = button(opt[1],x,y,width,choose.bind(opt[0]),opt[2],opt[3])
-		if compact: action.size.y = 54
-		if options.size()>=4: action.add_theme_font_size_override("font_size",21)
+		if options.size()>=4: action.add_theme_font_size_override("font_size",18 if crowded else 21)
+		if compact: action.size = Vector2(width,54)
 		if i==0: action.grab_focus()
 		var advantage = opt[0] in fight.weaknesses()
 		var detail = levels[opt[4]]+("   ·   Free" if i==0 else "   ·   1 mana")
 		if advantage: detail += "   ·   +%d vs foe" % fight.weakness_bonus(opt[0])
-		label(detail,x,y+(54 if compact else 81),width,38,20,controls,Color("a2ffbb") if advantage else GOLD)
+		label(detail,x,y+(54 if compact else 81),width,38,17 if crowded else 20,controls,Color("a2ffbb") if advantage else GOLD)
 
 func choose(action):
 	if phase!="choose": return
@@ -352,12 +358,15 @@ func check(value):
 	companion.begin(fight.pet_effect)
 	foe_fx.begin(fight)
 	move_duration = 1.86 if fight.pet_effect>0 or fight.enemy_strikes else 1.1
+	if success and move in ["nature","earth"]: landing_pose.sample(hero_view.model,move,.41)
+	if success and move=="nature": move_duration = 2.45
 	elapsed = 0
 	turn += 1
 	if not success: bags[stage].insert(maxi(0,bags[stage].size()-2),word)
 	sound.stream = load("res://student/%s.wav" % word.word) if success else load("res://voice/%s_word.wav" % word.word)
 	sound.play()
 	message = "Correct!   ·   Enemy −%d   ·   Health %+d" % [old_foe-fight.slime_hp,fight.hp-old_hp]
+	if success and move=="nature": message = "Rooted!   ·   Enemy −%d   ·   No counterattack" % (old_foe-fight.slime_hp)
 	if success and move=="ice": message = "Frozen!   ·   Enemy −%d   ·   No counterattack" % (old_foe-fight.slime_hp)
 	if success and move=="heal": message = "Healed!   ·   +%d HP" % (fight.hp-old_hp)
 	if success and move in fight.weaknesses(): message = "Weakness!   ·   "+message
@@ -408,7 +417,7 @@ func _process(dt):
 	if phase=="resolve":
 		var duration = companion.DURATION if fight.pet_effect>0 else (foe_fx.END if fight.enemy_strikes else 1.12)
 		if fight.pet_effect>0 or fight.enemy_strikes: refresh()
-		if elapsed>=duration and not sound.playing: outcome()
+		if elapsed>=maxf(duration,move_duration) and not sound.playing: outcome()
 	queue_redraw()
 
 func _draw():
@@ -419,15 +428,15 @@ func _draw():
 		var pt = Vector2(60+fmod(i*276.4+clock*13,1550),260+145*sin(i*8.6+clock*.7))
 		draw_circle(pt,3+2*sin(clock*2+i),Color("fff1a7aa"))
 	var t = clampf(elapsed/move_duration,0,1)
-	var cast = sin(PI*clampf(t*2,0,1)) if success else 0.0
-	var hit = sin(PI*clampf((t-.38)*4,0,1)) if success and move!="heal" else 0.0
-	var hero = Vector2(408+cast*42,617)
+	var hit = sin(PI*clampf((t-(.55 if move=="nature" else .38))*4,0,1)) if success and move!="heal" else 0.0
+	var hero = Vector2(408,617)
+	hero_view.cast(move if success else "",t if success else 0.0)
 	draw_set_transform(Vector2(hero.x,588),0,Vector2(1,.17))
 	draw_circle(Vector2.ZERO,178,Color("102c2280"),true,-1,true)
 	var impact = sin(PI*clampf((elapsed-foe_fx.CONTACT)/.29,0,1)) if fight.enemy_damage>0 else 0.0
 	hero.x -= impact*23
 	hero_view.position = hero
-	hero_view.rotation = -.03*cast
+	hero_view.rotation = -.045*impact
 	hero_view.scale = Vector2(.88,.88+.007*sin(clock*3))
 	hero_view.modulate = Color(1,1-.4*impact,1-.45*impact)
 	var shrink = 1.0-smoothstep(.55,1,t) if fight.slime_hp==0 else 1.0
@@ -437,16 +446,24 @@ func _draw():
 		normal = REALM
 		rect = WILD_RECTS[zone]
 	foe_fx.draw_foe(self,zone,normal,rect,[364,402,420,430,456][zone],hit,shrink,clock,skirmish)
-	if success and t<.69:
+	if success and t<1:
+		var tip = hero_view.transform*hero_view.pose.tip
+		var ground = Vector2(408+.88*landing_pose.tip.x,604)
+		if move in ["nature","earth"]:
+			preload("res://grove.gd").impact(self,ground,t,Color(SpellFX.TINT[move]))
+		if move=="nature":
+			preload("res://grove.gd").roots(self,ground,t)
+			return
+		if t>=.69: return
 		if move in SpellFX.TINT:
-			SpellFX.cast(self,move,t,hero)
+			SpellFX.cast(self,move,t,hero,tip)
 			return
 		var tint = Color("50ffe2")
 		if move=="attack" and hero_view.kit.weapon!="":
 			tint = Color("ffcd53") if weapon_name=="Sword" else Color("8baaff")
 		for i in 24:
 			var u = clampf((t-i*.005)/.43,0,1)
-			var pos = Vector2(586,241).lerp(Vector2(1192,481),u)-Vector2(0,105*sin(PI*u))
+			var pos = tip.lerp(Vector2(1192,481),u)-Vector2(0,105*sin(PI*u))
 			draw_circle(pos,(25-i)*sin(PI*u),tint)
 		for i in 24:
 			var centre = Vector2(1230,465)

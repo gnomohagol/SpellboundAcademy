@@ -113,7 +113,7 @@ func run():
 	assert(game.stat("gold")==60)
 	game.put("gold",600)
 	game.toggle_shop()
-	for element in ["fire","ice","earth","water","light","lightning"]:
+	for element in ["fire","ice","earth","water","light","lightning","nature"]:
 		var suffix = scene.Battle.ELEMENTS[element][0]
 		if element not in ["fire","ice"]:
 			assert(not b.resolve(element,true))
@@ -128,10 +128,10 @@ func run():
 		duel.hp = 40
 		assert(duel.resolve(element,true))
 		assert(duel.mana==1 and duel.slime_hp==45-scene.Battle.ELEMENTS[element][2]-6-(11 if element=="earth" else 0))
-		assert(duel.hp=={"earth":39,"water":45,"light":46,"ice":40}.get(element,35))
+		assert(duel.hp=={"earth":39,"water":45,"light":46,"ice":40,"nature":40}.get(element,35))
 		duel.mana = 0
 		assert(not duel.resolve(element,true))
-	assert(game.stat("gold")==110)
+	assert(game.stat("gold")==15)
 	await capture("staves")
 	game.shop.select("Hechizo de agua")
 	await capture("spells")
@@ -140,6 +140,14 @@ func run():
 	scene.visit(0)
 	scene.start_turn()
 	await capture("ice")
+	var buttons = []
+	for option in scene.controls.get_children():
+		if option is Button and option.position.y>=719:
+			var rect = option.get_rect()
+			assert(rect.end.x<=1672 and rect.end.y<=941)
+			for other in buttons: assert(not rect.intersects(other))
+			buttons.append(rect)
+	assert(buttons.size()==9)
 	for option in scene.controls.get_children():
 		if option is Button and option.text.begins_with("Ice Spell"): option.pressed.emit()
 	assert(scene.move=="ice" and scene.phase=="spell")

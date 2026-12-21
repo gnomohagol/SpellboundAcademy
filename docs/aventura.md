@@ -88,7 +88,7 @@ La primera entrega propuesta comprende el bosque, la guardabosques, un cofre y l
 
 En Shop & Equipment, Spells vende los hechizos por 40 de oro y Staves vende los bastones por 55. Fireball se conoce desde el principio. Tras comprar un bastón, pulsa Equip. Cada bastón hace 20 de daño básico y añade 6 al hechizo de su elemento. El hechizo se aprende por separado.
 
-Cada acierto mágico consume un punto de maná. Fuego causa 25 de daño, hielo causa 18 y evita la réplica, tierra causa 22 y reduce la réplica en 4, agua causa 16 y recupera 10 de salud antes de la réplica, luz causa 12 y recupera 6 sin réplica, y rayo causa 30.
+Cada acierto mágico consume un punto de maná. Fuego causa 25 de daño, hielo causa 18 y evita la réplica, tierra causa 22 y reduce la réplica en 4, agua causa 16 y recupera 10 de salud antes de la réplica, luz causa 12 y recupera 6 sin réplica, y rayo causa 30. Naturaleza inflige 19 de daño e inmoviliza al enemigo durante ese turno. Con el bastón de Naturaleza inflige 25, o 35 contra el gólem de hielo.
 
 ## Debilidades elementales
 
@@ -98,7 +98,7 @@ La ficha del enemigo indica qué magia le hace un 50 % más de daño base. El ju
 |---|---|---|
 | Forest Slime | Tierra | 33 |
 | Tower Goblin | Rayo | 45 |
-| Ice Golem | Fuego | 38 |
+| Ice Golem | Fuego o naturaleza | 38 o 29 |
 | Fire Salamander | Agua o hielo | 24 o 27 |
 | Amethyst Dragon | Luz | 18 |
 

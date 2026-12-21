@@ -82,6 +82,15 @@ func _init():
 	b.configure(q, "Luis")
 	check(b.attack_damage == 15 and b.protection == 0 and b.mana == 2, "perfil sin equipo")
 
+	# Hechizo y bastón de naturaleza.
+	q.set_stat("Eva", "gold", 95)
+	check(q.buy("Eva", "Hechizo de naturaleza", 40) and q.buy("Eva", "Bastón de naturaleza", 55), "comprar naturaleza")
+	check(q.equip("Eva", "Bastón de naturaleza"), "equipar bastón de naturaleza")
+	check(q.save() == OK, "guardar naturaleza")
+	b = Battle.new()
+	b.configure(Progress.new(TMP), "Eva")
+	check("nature" in b.known and b.affinity == "nature" and b.attack_damage == 20 and b.damage("nature") == 19 + 6, "naturaleza equipada")
+
 	cleanup()
 	if failures == 0:
 		print("PASS")

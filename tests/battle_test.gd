@@ -41,8 +41,8 @@ func run():
 	for i in 5: l.resolve("attack", false)
 	check(l.hp == 0 and l.status() == "lost" and not l.resolve("attack", true), "derrota")
 	check(not l.claim(p, "Perdedor") and p.gold("Perdedor") == 0, "sin claim al perder")
-	# Debilidades: 5 zonas x 6 elementos, con y sin bastón, al resolver y con fallo.
-	check(Battle.WEAKNESSES == [["earth"], ["lightning"], ["fire"], ["water", "ice"], ["light"]], "tabla de debilidades")
+	# Debilidades: 5 zonas x 7 elementos, con y sin bastón, al resolver y con fallo.
+	check(Battle.WEAKNESSES == [["earth"], ["lightning"], ["fire", "nature"], ["water", "ice"], ["light"]], "tabla de debilidades")
 	for z in 5:
 		for element in Battle.ELEMENTS:
 			var base = Battle.ELEMENTS[element][2]
@@ -72,5 +72,13 @@ func run():
 	d.pet_stage = 3
 	d.resolve("fire", true)
 	check(d.slime_hp == 75 - (25 + 13 + 6), "dragón + debilidad")
+	# Naturaleza: las raíces anulan la réplica solo si se acierta.
+	var n = Battle.new()
+	check(not n.can_use("nature"), "naturaleza sin aprender")
+	n.known.append("nature")
+	check(n.resolve("nature", true) and n.slime_hp == 45 - 19 and n.hp == 60 and n.mana == 1, "naturaleza acierto")
+	check(not n.enemy_strikes and n.enemy_damage == 0, "raíces sin réplica")
+	check(n.resolve("nature", false) and n.slime_hp == 45 - 19 and n.hp == 48 and n.mana == 1, "naturaleza fallo")
+	check(n.enemy_strikes, "réplica al fallar")
 	print("PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)

@@ -7,12 +7,14 @@ const CATALOG = {"Bastón lunar":30, "Espada de ámbar":75, "Armadura de bronce"
 	"Hechizo de agua":40,
 	"Hechizo de luz":40,
 	"Hechizo de rayo":40,
+	"Hechizo de naturaleza":40,
 	"Bastón de fuego":55,
 	"Bastón de hielo":55,
 	"Bastón de tierra":55,
 	"Bastón de agua":55,
 	"Bastón de luz":55,
-	"Bastón de rayo":55}
+	"Bastón de rayo":55,
+	"Bastón de naturaleza":55}
 var db = JSON.parse_string(FileAccess.get_file_as_string("res://data/words.json"))
 var progress = Progress.new(SAVE)
 var profile = "Aprendiz 1"

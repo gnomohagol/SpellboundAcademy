@@ -1,6 +1,6 @@
 extends RefCounted
 
-const TINT = {"fire":"ff792b","ice":"94edff","water":"36bbff","earth":"a4e358","light":"ffdf69","lightning":"c492ff","heal":"60ffc1"}
+const TINT = {"nature":"72d66b","fire":"ff792b","ice":"94edff","water":"36bbff","earth":"a4e358","light":"ffdf69","lightning":"c492ff","heal":"60ffc1"}
 
 static func crystal(d,p,axis,w,col):
 	if axis.length_squared()<.001: return
@@ -16,12 +16,12 @@ static func bolt(d,a,b,seed,col):
 	for w in [28,10,4]:
 		d.draw_polyline(path,Color.WHITE if w==4 else Color(col,.22 if w==28 else .94),w,true)
 
-static func cast(d,key,t,hero):
+static func cast(d,key,t,hero,tip):
 	if t<=0 or t>=.69: return
 	var c = Color(TINT[key])
-	var a = hero+Vector2(165,-336)
+	var a = tip
 	var b = Vector2(1220,448)
-	var u = clampf(t/.43,0,1)
+	var u = clampf((t-.23)/.25,0,1)
 	var burst = clampf((t-.38)/.31,0,1)
 	var k = sin(PI*burst)
 	var p = a.lerp(b,u)-Vector2(0,115*sin(PI*u))
@@ -50,7 +50,7 @@ static func cast(d,key,t,hero):
 					d.draw_circle(q+Vector2(-43,-122*h),11*h,Color("cb955f"))
 		"water":
 			for i in 42:
-				var v = clampf((t-i*.005)/.43,0,1)
+				var v = clampf((t-.23-i*.003)/.25,0,1)
 				var q = a.lerp(b,v)+Vector2(0,sin(v*TAU*1.6)*78)
 				d.draw_circle(q,(38-i*.63)*energy,Color(c,.6))
 				d.draw_arc(q,23*energy,-2.8,-.4,12,Color("ceffff"),3,true)
@@ -63,7 +63,7 @@ static func cast(d,key,t,hero):
 			d.draw_circle(p,44*energy,Color("fffbe4"))
 			d.draw_arc(b,170*burst,0,TAU,64,Color(c,1-burst),6,true)
 		"lightning":
-			bolt(d,a,a.lerp(b,u),floor(t*30),c)
+			if u>.001: bolt(d,a,a.lerp(b,u),floor(t*30),c)
 			if k>.01:
 				for i in [-1,1]:
 					bolt(d,b+Vector2(i*110,-310)*k,b,i*floor(t*35),c)
@@ -77,7 +77,7 @@ static func cast(d,key,t,hero):
 static func staff(d,element,clock):
 	var c = Color(TINT[element])
 	var p = Vector2(0,-164)
-	var shaft = {"fire":"752928","ice":"46769c","earth":"70442a","water":"166483","light":"a16c24","lightning":"49346d"}[element]
+	var shaft = {"nature":"79482a","fire":"752928","ice":"46769c","earth":"70442a","water":"166483","light":"a16c24","lightning":"49346d"}[element]
 	d.draw_line(Vector2(0,151),p,Color("291d2c"),19,true)
 	d.draw_line(Vector2(0,151),p,Color(shaft),14,true)
 	d.draw_line(Vector2(-4,147),p,Color(c,.7),3,true)
@@ -85,6 +85,7 @@ static func staff(d,element,clock):
 		d.draw_line(Vector2(-11,y),Vector2(11,y),Color("ffcf78"),6,true)
 	d.draw_circle(p,50+4*sin(clock*3),Color(c,.14))
 	match element:
+		"nature": preload("res://grove.gd").staff(d,p,clock)
 		"fire":
 			for i in [-1,1,0]:
 				var q = p+Vector2(i*17,13)
