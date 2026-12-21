@@ -3,83 +3,6 @@ const Overworld = preload("res://overworld.gd")
 var game
 var scene
 
-# Aventura de pega: anota qué paradas se activan sin cambiar de pantalla.
-class Probe extends RefCounted:
-	const Adventure = preload("res://adventure.gd")
-	var NPC = Adventure.NPC
-	var SPOTS = Adventure.SPOTS
-	var g
-	var f
-	var moving = false
-	var calls = []
-	func region(): return {}
-	func arrive(i): calls.append(i)
-	func explore(i): calls.append(i)
-	func battle(_optional = false): calls.append(5)
-
-# Avanza hasta quedar quieto, comprobando que nunca se mueve en diagonal.
-func settle(w):
-	for frame in 1800:
-		var before = w.pos
-		w.step(Vector2.ZERO,1.0/60)
-		var centre = w.tile_center(w.world_to_tile(w.pos))
-		assert(absf(w.pos.x-centre.x)<.5 or absf(w.pos.y-centre.y)<.5)
-		assert(w.free_at(w.pos))
-		if w.pos==before and w.path.is_empty() and w.target_step==Vector2.INF: return
-	assert(false,"El aprendiz se ha atascado")
-
-func tap(w,key):
-	var event = InputEventKey.new()
-	event.physical_keycode = key
-	event.pressed = true
-	w._unhandled_key_input(event)
-	w._process(1.0/60)
-	settle(w)
-
-func check_navigation():
-	game.put("cleared",4)
-	var probe = Probe.new()
-	probe.g = game
-	probe.f = scene
-	for zone in [0,1,2,3,4,Overworld.HUB]:
-		var w = Overworld.new()
-		root.add_child(w)
-		w.setup(probe,zone,5 if zone==Overworld.HUB else 0)
-		w.set_process(false)
-		# Un toque da exactamente un paso completo.
-		var origin = w.world_to_tile(w.pos)
-		for move in w.MOVES:
-			if w.is_solid(origin+Vector2i(move[0])): continue
-			tap(w,move[1])
-			assert(w.pos==w.tile_center(origin+Vector2i(move[0])))
-			break
-		# Ida a cada parada: solo se activa la elegida.
-		var order = [0,1,2,3,4] if zone==Overworld.HUB else [1,2,3,4,5,0]
-		for i in order:
-			probe.calls.clear()
-			w.go_to_stop(i)
-			settle(w)
-			assert(probe.calls==[i])
-			assert(w.pos==w.tile_center(w.stop_tiles[i]))
-		if zone==Overworld.HUB:
-			probe.calls.clear()
-			w.pos = w.tile_center(w.stop_tiles[0]+Vector2i.UP)
-			tap(w,KEY_DOWN)
-			assert(probe.calls.is_empty() and w.hint.text.contains("Space"))
-			var enter = InputEventKey.new()
-			enter.keycode = KEY_SPACE
-			enter.pressed = true
-			w._input(enter)
-			assert(probe.calls==[0])
-			# El punto de aparición no tiene interacción.
-			probe.calls.clear()
-			assert(w.walk_to(w.stop_tiles[5]))
-			settle(w)
-			w.trigger(5)
-			assert(probe.calls.is_empty())
-		root.remove_child(w)
-		w.free()
-
 func _initialize():
 	if OS.get_environment("SPELL_TEST")!="1" or not OS.get_environment("XDG_DATA_HOME").begins_with("/tmp/"):
 		quit(1)
@@ -95,8 +18,7 @@ func capture(title):
 
 func run():
 	# Datos del mapa: tamaño, paradas y alcanzabilidad desde la parada 0.
-	assert(Overworld.MAPS.size()==6)
-	for zone in [0,1,2,3,4,Overworld.HUB]:
+	for zone in Overworld.MAPS:
 		var map = Overworld.new()
 		map.load_map(zone)
 		assert(map.grid.size()==Overworld.ROWS)
@@ -180,7 +102,6 @@ func run():
 	scene.world()
 	a.explore(0)
 	assert(a.world.pos.distance_to(a.world.tile_center(a.world.stop_tiles[4]))<2)
-	check_navigation()
 	scene.sound.stop()
 	await create_timer(.35).timeout
 	print("PASS")

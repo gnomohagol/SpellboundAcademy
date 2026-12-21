@@ -10,9 +10,7 @@ const ORIGIN = Vector2(4, 22)
 const COLS = 26
 const ROWS = 14
 const SPEED = 270.0
-const HUB = 5
-const HELP = "Move: arrows / WASD or tap the ground  ·  Space: interact"
-const Terrain = preload("res://terrain.gd")
+const HERO_SCALE = .17
 const REACH = 14.0
 # Leyenda: # árbol · . hierba · , camino · ~ agua · = puente/muelle · f flores · r roca
 # H cabaña · O roble hueco · c cueva · 0-4 paradas (sobre camino).
@@ -36,86 +34,6 @@ const MAPS = {
 			"##########################",
 		],
 	},
-	1: {"rows": [
-		"##########################",
-		"##########################",
-		"###f#..###.~~.##.f.#f...##",
-		"###.##.#...~~#.#f.f.#f####",
-		"##fff.ff1.f~~.3.f..#ff..##",
-		"##.f....,ff~~.,ff.f..f4.##",
-		"##.,,,,,,,,==,,,,,,,,,,f##",
-		"##f.,...ff,~~ff#.,f..f..##",
-		"##..0.f...,~~..f.2ff...f##",
-		"###ff.#ff#5~~.###.ff#f#f##",
-		"##f#.##.##.~~f###.#f#..###",
-		"##########################",
-		"##########################",
-		"##########################",
-	]},
-	2: {"rows": [
-		"##########################",
-		"##########################",
-		"##ff.#f##.##~~..#f#.#.####",
-		"###.#f#.#..#~~#.#ffff##f##",
-		"##f..f...5.f~~f2.ff...f.##",
-		"##f.0.ff.,f.~~.,f#fff...##",
-		"##f.,f..f,.f~~.,.f.f.f4.##",
-		"##f,,,,,,,,,==,,,,,,,,,f##",
-		"##..f#..,...~~f.f.,.....##",
-		"##.f.#ff1#..~~f#..3.##f###",
-		"##.....##f##~~##...###f.##",
-		"##########################",
-		"##########################",
-		"##########################",
-	]},
-	3: {"rows": [
-		"##########################",
-		"##########################",
-		"####.#f#.f~~f.f.#.##.f#.##",
-		"##f##.f.##~~.f#ff..#f.####",
-		"##.....1ff~~f.fff.3.f...##",
-		"##ff.#.,.f~~f.f.ff,f....##",
-		"##.,,,,,,,==,,,,,,,,,,,.##",
-		"##f0....,f~~f,f.ff.#ff,.##",
-		"##......,.~~.,..f...f.4.##",
-		"###.f..#5#~~#2##..#f######",
-		"##f.####f.~~####f.#ff.#.##",
-		"##########################",
-		"##########################",
-		"##########################",
-	]},
-	4: {"rows": [
-		"##########################",
-		"##########################",
-		"##..##..#ff#~~.#.##ff##f##",
-		"##fff.f..###~~..#.##.#..##",
-		"##..f..1....~~2.f..f....##",
-		"##..ff.,...f~~,f.#ff.f4f##",
-		"##.,,,,,,,,,==,,,,,,,,,.##",
-		"##..,f..f#f,~~...,f.....##",
-		"##.f0.f.f.f,~~...,ff.fff##",
-		"##f##f.ff##5~~f#f3..#.f###",
-		"##..f#f.ff#.~~#.###.#.#.##",
-		"##########################",
-		"##########################",
-		"##########################",
-	]},
-	5: {"rows": [
-		"##########################",
-		"##########################",
-		"##ff#ff#.#~~######.#.f#.##",
-		"#######.##~~.#.#.f.#f.####",
-		"##...f.1..~~..#.f.3f.#..##",
-		"##.5.f.,ff~~.f.fff,f..ff##",
-		"##.,,,,,,,==,,,,,,,,,,,f##",
-		"##.,f.ffff~~.,..fff..f,.##",
-		"##.0.fff..~~f2.fffff.f,.##",
-		"##ff.#f.#.~~##ff#ff##f4###",
-		"###f#..f#.~~f##.f#f#ff#.##",
-		"##########################",
-		"##########################",
-		"##########################",
-	]},
 }
 
 class Layer extends Node2D:
@@ -138,9 +56,6 @@ var destination = -1
 var hint: Label
 var clock = 0.0
 var facing = 1.0
-var heading = Vector2.DOWN
-var stride = 0.0
-var target_step = Vector2.INF
 var speed = SPEED
 var moving_now = false
 var stops = []
@@ -209,11 +124,10 @@ func setup(adventure, zone, start_stop):
 	var shadow = Layer.new()
 	shadow.painter = draw_shadow
 	hero_holder.add_child(shadow)
-	hero = preload("res://walker.gd").new()
+	hero = preload("res://hero.gd").new()
 	hero_holder.add_child(hero)
-	hero.model = g.menu.appearance(g.profile)
-	hero.relics = g.progress.relics(g.profile)
-	hero.scale = Vector2.ONE*4
+	hero.setup(g, g.progress.loadout(g.profile))
+	hero.scale = Vector2(HERO_SCALE, HERO_SCALE)
 	var pet = g.progress.active_pet(g.profile)
 	pet_pos = pos + Vector2(-34, 6)
 	if pet != "":
@@ -227,9 +141,9 @@ func setup(adventure, zone, start_stop):
 		sprite.position = Vector2(0, -26)
 		pet_holder.add_child(sprite)
 	hint = Label.new()
-	hint.text = HELP
+	hint.text = "Move: arrows / WASD or tap the ground  ·  Space: interact"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.position = Vector2(336, 750 if z==HUB else 700)
+	hint.position = Vector2(336, 700)
 	hint.size = Vector2(1000, 30)
 	hint.mouse_filter = MOUSE_FILTER_IGNORE
 	hint.add_theme_font_size_override("font_size", 20)
@@ -262,10 +176,6 @@ func build_props():
 			var t = Vector2i(c, r)
 			var ch = grid[r][c]
 			var seed_value = hash_tile(c, r, 1)
-			if z!=0:
-				if ch=="#": add_prop(t,Terrain.border.bind(z,seed_value))
-				elif ch=="f" and seed_value%3==0: add_prop(t,Terrain.details.bind(z,seed_value),false,13)
-				continue
 			match ch:
 				"#": add_prop(t, draw_tree.bind(seed_value))
 				"O": add_prop(t, draw_oak)
@@ -274,53 +184,10 @@ func build_props():
 				"c": add_prop(t, draw_cave)
 				"1": add_prop(t, draw_reeds, true)
 				"3": add_prop(t, draw_lantern, true)
-	if z==HUB:
-		for i in 5: add_prop(stop_tiles[i],Terrain.landmark.bind(i),false,61)
-		return
-	if z!=0:
-		for i in [1,2,3]: add_prop(stop_tiles[i],Terrain.site.bind(z,i),false,56)
-		var boss = Sprite2D.new()
-		boss.texture = a.f.MONSTERS
-		boss.region_enabled = true
-		boss.region_rect = a.f.region(a.f.MONSTERS)
-		boss.position = tile_center(stop_tiles[4])-Vector2(0,59)
-		boss.scale = Vector2.ONE*112/maxf(boss.region_rect.size.x,boss.region_rect.size.y)
-		props.add_child(boss)
 	add_prop(stop_tiles[0] + Vector2i(-1, 0), draw_ranger, true, 14)
-	if z==0: add_prop(stop_tiles[4] + Vector2i(0, -1), draw_slime, true, 10)
+	add_prop(stop_tiles[4] + Vector2i(0, -1), draw_slime, true, 10)
 
 func build_stops():
-	if z==HUB:
-		names = a.f.PLACES.duplicate()
-	else:
-		build_encounters()
-	for i in names.size():
-		var centre = tile_center(stop_tiles[i])
-		var locked = z==HUB and i>g.progress.cleared(g.profile)
-		var b = Button.new()
-		b.flat = true
-		b.focus_mode = Control.FOCUS_NONE
-		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		b.tooltip_text = names[i]
-		b.position = centre - Vector2(62, 115)
-		b.size = Vector2(124, 137)
-		b.pressed.connect(go_to_stop.bind(i))
-		add_child(b)
-		stops.append(b)
-		var title = Button.new()
-		title.text = names[i] + ("  ·  Locked" if locked else "")
-		title.focus_mode = Control.FOCUS_NONE
-		title.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		title.add_theme_font_size_override("font_size",19 if locked else 21)
-		title.size = Vector2(240 if z==HUB else 204,38)
-		title.position = centre - Vector2(title.size.x/2,161 if z==HUB else 141)
-		for state in ["normal","hover","pressed"]:
-			title.add_theme_stylebox_override(state,g.box("333044" if locked else ("164c46" if state=="normal" else "85522b"),8))
-		title.add_theme_color_override("font_color",Color("d4cddd" if locked else "fff0b8"))
-		title.pressed.connect(go_to_stop.bind(i))
-		add_child(title)
-
-func build_encounters():
 	names = [a.NPC[z]] + a.SPOTS[z] + [a.f.FOES[z], a.f.WILD[z]]
 	var spider = Sprite2D.new()
 	spider.texture = a.f.REALM
@@ -329,17 +196,46 @@ func build_encounters():
 	spider.scale = Vector2.ONE*.22
 	spider.position = tile_center(stop_tiles[5])-Vector2(0,40)
 	props.add_child(spider)
+	for i in names.size():
+		var centre = tile_center(stop_tiles[i])
+		var b = Button.new()
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.tooltip_text = names[i]
+		b.position = centre - Vector2(48, 106)
+		b.size = Vector2(96, 126)
+		b.pressed.connect(go_to_stop.bind(i))
+		add_child(b)
+		stops.append(b)
+		var l = Label.new()
+		l.text = names[i]
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.position = centre - Vector2(130, 132)
+		l.size = Vector2(260, 30)
+		l.mouse_filter = MOUSE_FILTER_IGNORE
+		var title = Button.new()
+		title.flat = true
+		title.focus_mode = Control.FOCUS_NONE
+		title.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		title.position = l.position+Vector2(38,0)
+		title.size = Vector2(184,30)
+		title.pressed.connect(go_to_stop.bind(i))
+		add_child(title)
+		l.add_theme_font_size_override("font_size", 22)
+		l.add_theme_color_override("font_color", Color("fff0b8"))
+		l.add_theme_color_override("font_outline_color", Color("1d1426"))
+		l.add_theme_constant_override("outline_size", 8)
+		add_child(l)
+
 func hash_tile(x, y, k):
 	return ((x * 73856093) ^ (y * 19349663) ^ (k * 83492791)) & 0xffff
 
 # --- Movimiento -------------------------------------------------------------
 
 func go_to_stop(i):
-	if z==HUB and i>g.progress.cleared(g.profile):
-		hint.text = "Defeat the "+a.f.FOES[i-1]+" to enter "+names[i]+"."
-		return
 	var here = stop_tiles[i]
-	if world_to_tile(pos) == here and (target_step == Vector2.INF or target_step == tile_center(here)):
+	if world_to_tile(pos) == here:
 		trigger(i)
 		return
 	if not walk_to(here): return
@@ -348,114 +244,41 @@ func go_to_stop(i):
 
 func walk_to(tile):
 	if is_solid(tile): return false
-	# A mitad de un paso, la ruta sale de la casilla a la que ya se dirige.
-	var idle = target_step == Vector2.INF
-	var from = world_to_tile(pos if idle else target_step)
-	var route = astar.get_id_path(from, tile)
+	var route = astar.get_id_path(world_to_tile(pos), tile)
 	if route.is_empty(): return false
 	stop_walking()
-	queued = Vector2.ZERO
-	path = Array(route).map(func(t): return tile_center(t))
-	if idle and path.size() > 1 and pos.distance_to(path[0]) < .5: path.pop_front()
+	path = route.slice(1).map(func(t): return tile_center(t))
+	if path.is_empty(): path.append(tile_center(tile))
 	return true
 
 func stop_walking():
-	# No borra target_step: el paso empezado siempre termina en el centro de su casilla.
 	destination = -1
 	path.clear()
 	a.moving = false
 
-# Toque de teclado pendiente y última dirección pulsada.
-var queued = Vector2.ZERO
-var latest = Vector2.ZERO
-const MOVES = [
-	[Vector2.LEFT, KEY_LEFT, KEY_A], [Vector2.RIGHT, KEY_RIGHT, KEY_D],
-	[Vector2.UP, KEY_UP, KEY_W], [Vector2.DOWN, KEY_DOWN, KEY_S]]
-
-func _unhandled_key_input(event):
-	# Recuerda los toques cortos, aunque se suelten antes del siguiente fotograma.
-	if not is_visible_in_tree() or not event.pressed or event.echo: return
-	for move in MOVES:
-		if event.physical_keycode in [move[1], move[2]]:
-			queued = move[0]
-			latest = move[0]
-
-func wanted_direction():
-	var wanted = []
-	if queued != Vector2.ZERO: wanted.append(queued)
-	for move in MOVES:
-		if key_down(move[1], move[2]):
-			if move[0] == latest: wanted.insert(1 if queued != Vector2.ZERO else 0, move[0])
-			else: wanted.append(move[0])
-	if wanted.is_empty(): return Vector2.ZERO
-	# Si la preferida está bloqueada, prueba otra tecla mantenida.
-	var from = world_to_tile(pos if target_step == Vector2.INF else target_step)
-	for dir in wanted:
-		if not is_solid(from + Vector2i(dir)): return dir
-	return wanted[0]
-
-func start_step(dir):
-	for i in stop_tiles:
-		if pos.distance_to(tile_center(stop_tiles[i])) > 44: armed[i] = true
-	var tile = world_to_tile(pos)
-	var centre = tile_center(tile)
-	var off = centre - pos
-	# Fuera del centro en el otro eje: primero se alinea, sin diagonales.
-	if absf(off.dot(dir.orthogonal())) > .5:
-		target_step = centre
-		return
-	if dir.x != 0: facing = signf(dir.x)
-	queued = Vector2.ZERO
-	if not is_solid(tile + Vector2i(dir)): target_step = tile_center(tile + Vector2i(dir))
-	elif off.dot(dir) > .5: target_step = centre
-
 func step(dir, dt):
-	# Avanza por casillas: sigue la ruta o, si no hay, la dirección cardinal dir.
-	# El sobrante de un paso pasa al siguiente para que no haya tirones.
-	var budget = speed * dt
-	while budget > 0:
-		if target_step == Vector2.INF:
-			if not path.is_empty(): target_step = path[0]
-			elif dir != Vector2.ZERO: start_step(dir)
-			if target_step == Vector2.INF: return
-		var to = target_step - pos
-		if absf(to.x) > 1: facing = signf(to.x)
-		if to.length() > budget:
-			pos += to.normalized() * budget
-			return
-		budget -= to.length()
-		pos = target_step
-		target_step = Vector2.INF
-		if not path.is_empty() and path[0] == pos: path.pop_front()
-		if check_stops(): return
+	# Avanza dir (vector unitario) durante dt segundos, deslizando contra los obstáculos.
+	var delta = dir * speed * dt
+	var tried = pos + Vector2(delta.x, 0)
+	if free_at(tried): pos = tried
+	tried = pos + Vector2(0, delta.y)
+	if free_at(tried): pos = tried
+	if dir.x != 0: facing = signf(dir.x)
+	check_stops()
 
 func check_stops():
-	if z==HUB: hint.text = HELP
-	# Solo al llegar al centro de una casilla; en ruta, solo cuenta el final.
 	for i in stop_tiles:
 		var d = pos.distance_to(tile_center(stop_tiles[i]))
 		if d > 44: armed[i] = true
-		elif d < REACH and path.is_empty() and not (z==HUB and i==5) and (destination==i or (destination==-1 and armed[i])):
+		elif d < REACH and (destination==i or (destination==-1 and armed[i])):
 			armed[i] = false
-			if z==HUB and destination==-1 and i<=g.progress.cleared(g.profile):
-				hint.text = "Press Space to enter "+names[i]
-				return true
 			trigger(i)
-			return true
-	return false
+			return
 
 func trigger(i):
 	stop_walking()
 	armed[i] = false
-	if z==HUB and i==5: return
-	queued = Vector2.ZERO
-	if z==HUB:
-		if i>g.progress.cleared(g.profile):
-			go_to_stop(i)
-			return
-		a.f.last_gate = i
-		a.explore(i)
-	elif i==5: a.battle(true)
+	if i==5: a.battle(true)
 	else: a.arrive(i)
 
 func save_error():
@@ -464,19 +287,30 @@ func save_error():
 	hint.add_theme_color_override("font_color",Color("ffb39e"))
 
 func _process(dt):
-	if not is_visible_in_tree(): return
-	var old_pos = pos
 	clock += dt
-	var dir = wanted_direction()
-	# El teclado cancela la ruta elegida con clic.
-	if dir != Vector2.ZERO and (not path.is_empty() or a.moving): stop_walking()
-	step(dir, dt)
+	var dir = Vector2(
+		(1 if key_down(KEY_RIGHT, KEY_D) else 0) - (1 if key_down(KEY_LEFT, KEY_A) else 0),
+		(1 if key_down(KEY_DOWN, KEY_S) else 0) - (1 if key_down(KEY_UP, KEY_W) else 0))
+	moving_now = false
+	if dir != Vector2.ZERO:
+		if not path.is_empty() or a.moving: stop_walking()
+		moving_now = true
+		step(dir.normalized(), dt)
+	elif not path.is_empty():
+		var target = path[0]
+		var to = target - pos
+		var dist = speed * dt
+		moving_now = true
+		if to.length() <= dist:
+			pos = target
+			path.pop_front()
+			if to.x != 0: facing = signf(to.x)
+			check_stops()
+		else:
+			facing = signf(to.x) if absf(to.x) > 1 else facing
+			pos += to.normalized() * dist
+			check_stops()
 	if not is_inside_tree(): return
-	var delta = pos-old_pos
-	moving_now = delta.length_squared()>.001
-	if moving_now:
-		heading = Vector2(signf(delta.x),0) if absf(delta.x)>absf(delta.y) else Vector2(0,signf(delta.y))
-		stride += delta.length()/TILE*PI
 	animate(dt)
 	queue_redraw()
 	markers.queue_redraw()
@@ -488,7 +322,10 @@ func key_down(arrow, letter):
 
 func animate(dt):
 	hero_holder.position = pos
-	hero.walk(heading,sin(stride) if moving_now else 0.0)
+	var bob = absf(sin(clock * 13.0)) * 5.0 if moving_now else 0.0
+	hero.position = Vector2(0, -bob)
+	hero.scale = Vector2(HERO_SCALE * facing, HERO_SCALE)
+	hero.rotation = sin(clock * 13.0) * .06 if moving_now else 0.0
 	if pet_holder:
 		var want = pos + Vector2(-34 * facing, 6)
 		pet_pos = pet_pos.lerp(want, clampf(dt * 4.0, 0, 1))
@@ -497,7 +334,6 @@ func animate(dt):
 		pet_holder.get_child(0).position.y = -26 - (absf(sin(clock * 11.0)) * 4.0 if pet_pos.distance_to(want) > 5 else 0.0)
 
 func _input(event):
-	if not is_visible_in_tree(): return
 	# Espacio, Intro o E activan la parada bajo los pies (útil al volver de un combate).
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
 		for i in stop_tiles:
@@ -516,7 +352,6 @@ func _gui_input(event):
 # --- Dibujo del suelo -------------------------------------------------------
 
 func _draw():
-	draw_rect(Rect2(Vector2.ZERO,size),Color(Terrain.LAND[z]).darkened(.48))
 	for r in ROWS:
 		for c in COLS:
 			draw_ground(c, r)
@@ -529,15 +364,18 @@ func draw_ground(c, r):
 	var ch = grid[r][c]
 	var rect = Rect2(ORIGIN + Vector2(c, r) * TILE, Vector2(TILE, TILE))
 	var h = hash_tile(c, r, 7)
-	if z!=0 or ch in ",01245":
-		Terrain.ground(self,z,ch,rect,h,clock)
-		return
 	var greens = [Color("5fa83f"), Color("68b246"), Color("579c3a")]
 	var ground = greens[h % 3]
 	if ch == "#" or ch == "O" or ch == "H" or ch == "c" or ch == "r":
 		ground = Color("4a8a33")
 	draw_rect(rect, ground)
 	match ch:
+		",", "0", "1", "2", "4":
+			draw_rect(rect.grow(-2), Color("c9a468"))
+			draw_rect(Rect2(rect.position + Vector2(0, TILE - 8), Vector2(TILE, 8)), Color("b58f55"))
+			for k in 3:
+				var q = rect.position + Vector2((h >> (k * 3)) % 52 + 6, (h >> (k * 2 + 1)) % 50 + 6)
+				draw_circle(q, 2.5, Color("a68247"))
 		"~":
 			draw_water(c, r, rect)
 		"=", "3":
@@ -587,7 +425,16 @@ func draw_water(c, r, rect):
 # --- Dibujo de objetos (origen = base de la casilla, centro) ---------------
 
 func draw_tree(n, s):
-	Terrain.pine(n,0,0,Color("226141").lightened(s%7*.026))
+	var big = 1.0 + (s % 5) * .06
+	var tone = [Color("2f7a35"), Color("38853a"), Color("2a6e32")][s % 3]
+	n.draw_set_transform(Vector2.ZERO, 0, Vector2(1, .3))
+	n.draw_circle(Vector2(0, 0), 28 * big, Color("00000040"))
+	n.draw_set_transform(Vector2.ZERO)
+	n.draw_rect(Rect2(-6, -34, 12, 34), Color("6b4526"))
+	n.draw_circle(Vector2(0, -62 * big), 32 * big, tone.darkened(.15))
+	n.draw_circle(Vector2(-19 * big, -44 * big), 25 * big, tone)
+	n.draw_circle(Vector2(19 * big, -44 * big), 25 * big, tone)
+	n.draw_circle(Vector2(-6, -70 * big), 18 * big, tone.lightened(.18))
 
 func draw_oak(n):
 	n.draw_set_transform(Vector2.ZERO, 0, Vector2(1, .3))
@@ -648,9 +495,9 @@ func draw_ranger(n):
 	n.draw_set_transform(Vector2.ZERO, 0, Vector2(1, .38))
 	n.draw_circle(Vector2(0, 14), 20, Color("00000040"))
 	n.draw_set_transform(Vector2.ZERO)
-	n.draw_colored_polygon(PackedVector2Array([Vector2(-18, 8), Vector2(-12, -42 + bob), Vector2(12, -42 + bob), Vector2(18, 8)]), Color(Terrain.LAND[z]).darkened(.23))
+	n.draw_colored_polygon(PackedVector2Array([Vector2(-18, 8), Vector2(-12, -42 + bob), Vector2(12, -42 + bob), Vector2(18, 8)]), Color("2f7d4f"))
 	n.draw_circle(Vector2(0, -52 + bob), 15, Color("f1c9a0"))
-	n.draw_colored_polygon(PackedVector2Array([Vector2(-18, -50 + bob), Vector2(0, -80 + bob), Vector2(18, -50 + bob), Vector2(10, -56 + bob), Vector2(-10, -56 + bob)]), Color(Terrain.LAND[z]).darkened(.43))
+	n.draw_colored_polygon(PackedVector2Array([Vector2(-18, -50 + bob), Vector2(0, -80 + bob), Vector2(18, -50 + bob), Vector2(10, -56 + bob), Vector2(-10, -56 + bob)]), Color("1f5c38"))
 	n.draw_circle(Vector2(-5, -52 + bob), 2, Color("2a1a14"))
 	n.draw_circle(Vector2(5, -52 + bob), 2, Color("2a1a14"))
 	n.draw_arc(Vector2(22, -30 + bob), 24, -1.2, 1.2, 14, Color("6b4526"), 4)
@@ -667,22 +514,12 @@ func draw_slime(n):
 	n.draw_circle(Vector2(-14, -44), 6, Color("8be58f"))
 
 func draw_markers(n):
-	if not path.is_empty():
-		for point in path:
-			n.draw_circle(point,5,Color("ffe492ac"))
-		n.draw_arc(path.back(),19,0,TAU,24,Color("ffe492"),3)
 	var done = a.region().get("marks", 0)
 	for i in stop_tiles:
-		if z==HUB and i==5: continue
-		if pos.distance_to(tile_center(stop_tiles[i]))<28: continue
-		var base = tile_center(stop_tiles[i]) + Vector2(0, -6 + sin(clock * 3.0 + i) * 4)
+		var base = tile_center(stop_tiles[i]) + Vector2(0, -78 + sin(clock * 3.0 + i) * 4)
 		var col = Color("ffd35a")
 		var tick = false
-		if z==HUB:
-			tick = i<g.progress.cleared(g.profile)
-			if i>g.progress.cleared(g.profile): col = Color("90889b")
-			elif tick: col = Color("7be8b7")
-		elif i in [1, 2, 3] and done & (1 << (i - 1)):
+		if i in [1, 2, 3] and done & (1 << (i - 1)):
 			col = Color("7be8b7")
 			tick = true
 		if i == 0 and not a.region().get("accepted", false): col = Color("ff9f4a")

@@ -28,9 +28,10 @@ func run():
 	var a = scene.adventure
 	await capture("academy")
 	game.enter_forest()
-	await capture("valley")
-	scene.valley.stops[0].pressed.emit()
-	while a.moving: await process_frame
+	await capture("world_map")
+	for button in scene.world_panel.get_children():
+		if button is Button and button.text.contains("Enchanted Forest"):
+			button.pressed.emit()
 	assert(a.mode=="trail")
 	await capture("trail")
 	a.stops[0].pressed.emit()
