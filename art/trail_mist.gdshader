@@ -1,5 +1,5 @@
 shader_type canvas_item;
-uniform vec2 lights[6];
+uniform vec2 lights[8];
 uniform int known;
 uniform vec2 traveller;
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -12,7 +12,7 @@ void fragment(){
  vec2 p=pos/145.+vec2(TIME*.053,-TIME*.024);
  float n=.5*cloud(p)+.31*cloud(p*2.7)+.19*cloud(p*6.);
  float d=distance(pos,traveller)+65.;
- for(int i=0;i<6;i++){
+ for(int i=0;i<8;i++){
   if(i>=known) break;
   vec2 a=lights[i];
   d=min(d,distance(pos,a));

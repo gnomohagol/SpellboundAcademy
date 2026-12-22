@@ -44,6 +44,8 @@ func run():
 	a.answer("wronganswer")
 	assert(not a.can_visit(2))
 	a.answer(a.target.word)
+	a.arrive(6)
+	a.respond(a.solution)
 	a.stops[2].pressed.emit()
 	while a.moving: await process_frame
 	assert(a.region().pos==2)
@@ -87,8 +89,9 @@ func run():
 	for i in range(1,5):
 		a.explore(i)
 		a.accept()
-		for j in [1,2,3]:
+		for j in [1,6,2,3]:
 			a.arrive(j)
+			if a.mode=="encounter": a.respond(a.solution)
 			if a.mode=="quiz": a.answer(a.target.word)
 			if j==2:
 				a.start_quiz("chest")

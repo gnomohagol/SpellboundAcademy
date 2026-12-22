@@ -44,18 +44,25 @@ func run():
 		a.explore(z)
 		await capture("trail"+str(z))
 		assert(a.stops[0].visible and not a.stops[4].visible and not a.stops[5].visible)
-		assert(a.stops.back().tooltip_text==scene.WILD[z] if a.walking else a.stops.back().text==scene.WILD[z])
+		assert(a.stops[5].text==scene.WILD[z])
 		assert(not a.can_visit(4) and not a.can_visit(5))
 		a.stops[4].pressed.emit()
 		a.stops[5].pressed.emit()
 		assert(not a.moving and a.mode=="trail")
 		a.arrive(0)
 		a.accept()
-		for i in [1,2,3]:
+		for i in [1,6,2,3,7]:
 			assert(a.next_stop()==i and not a.can_visit(5))
 			a.advance()
 			while a.moving: await process_frame
 			assert(a.current_stop()==i)
+			if i in [6,7]:
+				assert(a.mode=="encounter")
+				a.respond("wrong")
+				assert(not a.passed(i))
+				a.respond(a.solution)
+				assert(a.passed(i))
+				continue
 			if i==2:
 				a.start_quiz("chest")
 				a.answer(a.target.word)
@@ -70,7 +77,7 @@ func run():
 		assert(a.next_stop()==5 and not a.can_visit(4))
 		assert(a.stops[5].visible and not a.stops[4].visible)
 		if z%2==0:
-			a.stops.back().pressed.emit()
+			a.stops[5].pressed.emit()
 			while a.moving: await process_frame
 		else:
 			for node in a.get_children():

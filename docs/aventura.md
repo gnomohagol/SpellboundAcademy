@@ -12,7 +12,7 @@ El aprendiz encuentra una pluma junto al sendero, sigue las pistas de una guarda
 
 ## 1. Mapa explorable
 
-Se conservan las siete regiones, la niebla y el acceso actual a la aventura con 45 XP y un alias. Al elegir una región disponible se abre un mapa local. Hay que aceptar la misión, superar un dictado, abrir el cofre con dos palabras, superar otro dictado y vencer al guardián antes de llegar al jefe. Vencer al enemigo sigue abriendo la región siguiente. Las capas siguen dependiendo de la ortografía perfecta durante el combate.
+Se conservan las siete regiones, la niebla y el acceso actual a la aventura con 45 XP y un alias. Al elegir una región disponible se abre un mapa local. Hay que aceptar la misión, superar un dictado, reconocer la palabra del Guardián del Eco, abrir el cofre con dos palabras, superar otro dictado, completar la letra de la Tejedora de Runas y vencer al guardián antes de llegar al jefe. Vencer al enemigo sigue abriendo la región siguiente. Las capas siguen dependiendo de la ortografía perfecta durante el combate.
 
 Para la primera versión se propone viajar por caminos entre puntos conectados. Con ratón o toque se elige un destino adyacente. Con flechas se selecciona el camino y con Intro se confirma. El avatar recorre el tramo con su capa y su mascota. Un contorno señala el destino y un rótulo indica su nombre. Escape vuelve al mapa regional.
 
