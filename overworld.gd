@@ -1,4 +1,5 @@
 extends Control
+const Heraldry = preload("res://heraldry.gd")
 # Mapa cenital caminable de una región de la aventura (estilo juegos antiguos).
 # El aprendiz recorre un mapa de casillas con flechas/WASD o tocando el suelo.
 # Las 5 paradas de cada región (0 = personaje, 1-3 = lugares, 4 = enemigo) llaman
@@ -218,7 +219,7 @@ func build_stops():
 		l.mouse_filter = MOUSE_FILTER_IGNORE
 		var title = Button.new()
 		title.disabled = b.disabled
-		if b.disabled: l.modulate.a = .5
+		if b.disabled: l.modulate = Color(.82,.8,.76,.9)
 		title.flat = true
 		title.focus_mode = Control.FOCUS_NONE
 		title.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -227,9 +228,11 @@ func build_stops():
 		title.pressed.connect(go_to_stop.bind(i))
 		add_child(title)
 		l.add_theme_font_size_override("font_size", 22)
-		l.add_theme_color_override("font_color", Color("fff0b8"))
-		l.add_theme_color_override("font_outline_color", Color("1d1426"))
-		l.add_theme_constant_override("outline_size", 8)
+		Heraldry.tag(l)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var wide = Heraldry.SERIF.get_string_size(names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 52
+		l.size = Vector2(wide, 36)
+		l.position = centre - Vector2(wide / 2.0, 135)
 		add_child(l)
 
 func hash_tile(x, y, k):

@@ -1,9 +1,9 @@
 extends Control
 const Battle = preload("res://battle.gd")
+const Heraldry = preload("res://heraldry.gd")
 const BACK = preload("res://art/forest.png")
 const DUEL = preload("res://art/duel.png")
 const GOLD = Color("ffda85")
-const INK = "10282bf5"
 var game
 var adventure = preload("res://adventure.gd").new()
 var fight
@@ -40,19 +40,16 @@ var hidden_controls := []
 
 func frame(x,y,w,h,parent=self):
 	var p = game.place(Panel.new(),x,y,w,h,parent)
-	var style = game.box(INK,24)
-	style.set_border_width_all(3)
-	style.border_color = Color("d3a453")
-	p.add_theme_stylebox_override("panel",style)
+	Heraldry.banner(p,Vector2(w,h))
 	return p
 
 func label(text,x,y,w,h,sz,parent,color=GOLD):
 	var l = game.place(Label.new(),x,y,w,h,parent)
-	preload("res://heraldry.gd").lettering(l)
+	Heraldry.ink(l)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size",sz)
-	l.modulate = color
+	l.add_theme_color_override("font_color",Heraldry.inked(color))
 	l.text = text
 	return l
 
@@ -90,10 +87,11 @@ func _ready():
 	line.placeholder_text = "Type the word"
 	line.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.max_length = 32
+	Heraldry.field(line)
 	line.text_submitted.connect(check)
 	line.hide()
 	pet_badge = label("",34,160,480,53,22,self)
-	pet_badge.add_theme_stylebox_override("normal",game.box("10282be6",17))
+	pet_badge.add_theme_stylebox_override("normal",Heraldry.paper(Heraldry.SCROLL,34))
 	add_child(hero_view)
 	add_child(foe_fx)
 	add_child(companion)
@@ -164,9 +162,11 @@ func world():
 	back.reparent(world_panel,false)
 	for i in range(mini(5,done+1)):
 		var pos = PINS[i]
-		var marker = button(("✓  " if i<done else str(i+1)+"   ")+PLACES[i],pos.x-155,pos.y-35,310,adventure.explore.bind(i),"1c564e" if i<done else "814622")
+		var marker = button(("" if i<done else str(i+1)+"   ")+PLACES[i],pos.x-155,pos.y-35,310,adventure.explore.bind(i))
 		marker.reparent(world_panel,false)
 		marker.add_theme_font_size_override("font_size",23)
+		Heraldry.scroll(marker)
+		Heraldry.seal(marker,Heraldry.SEAL_GREEN if i<done else Heraldry.SEAL_RED,Vector2(268,42))
 		if i==mini(4,done): marker.grab_focus()
 	controls.hide()
 
@@ -303,7 +303,7 @@ func start_turn():
 			x = 105+(i%5)*294+(147 if i>=5 else 0)
 			y = 719+int(i/5)*99
 		var action = button(opt[1],x,y,width,choose.bind(opt[0]),opt[2],opt[3])
-		if options.size()>=4: action.add_theme_font_size_override("font_size",18 if crowded else 21)
+		if options.size()>=4: action.add_theme_font_size_override("font_size",16 if crowded else 21)
 		if compact: action.size = Vector2(width,54)
 		if i==0: action.grab_focus()
 		var advantage = opt[0] in fight.weaknesses()

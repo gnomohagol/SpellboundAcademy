@@ -2,6 +2,7 @@ extends Control
 
 const Progress = preload("res://progress.gd")
 const SAVE = "user://apprentices.cfg"
+const Heraldry = preload("res://heraldry.gd")
 const CATALOG = {"Bastón lunar":30, "Espada de ámbar":75, "Armadura de bronce":35, "Armadura de plata":60, "Capa de estrellas":50, "Hechizo de hielo":40, "Insignia solar":20, "Búho de nieve":80,
 	"Hechizo de tierra":40,
 	"Hechizo de agua":40,
@@ -117,11 +118,14 @@ func _ready():
 	hot(1540,12,126,126,toggle_shop,"Shop and equipment")
 	place(profile_button,28,155,250,51)
 	profile_button.add_theme_font_size_override("font_size",22)
-	profile_button.add_theme_stylebox_override("normal",box("301d1a"))
+	Heraldry.plaque(profile_button,"225650")
 	profile_button.pressed.connect(func(): shop.hide(); menu.start())
 	var group = place(OptionButton.new(),1420,160,215,54)
 	group.add_item("Grade 6")
 	group.add_item("Grade 7")
+	Heraldry.plaque(group,"225650")
+	group.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	group.add_theme_constant_override("arrow_margin",36)
 	group.item_selected.connect(func(i): grade=6+i; reset_round())
 	place(field,351,744,834,81)
 	field.add_theme_stylebox_override("normal",box("fff0d6"))
@@ -138,18 +142,14 @@ func _ready():
 	place(quest,30,225,290,64)
 	quest.text = "Adventure Map"
 	quest.add_theme_font_size_override("font_size",24)
-	var style = box("123b36",18)
-	style.set_border_width_all(2)
-	style.border_color = Color("e2bc6d")
-	quest.add_theme_stylebox_override("normal",style)
-	quest.add_theme_color_override("font_color",Color("ffdf91"))
+	Heraldry.plaque(quest,"225650")
 	quest.pressed.connect(enter_forest)
 	place(pet_button,30,301,290,92)
-	pet_button.add_theme_stylebox_override("normal",style)
+	Heraldry.plaque(pet_button,"225650")
+	Heraldry.indent(pet_button,100)
 	pet_button.add_theme_font_size_override("font_size",19)
-	pet_button.add_theme_color_override("font_color",Color("fff0b8"))
 	pet_button.pressed.connect(nursery.open)
-	place(pet_icon,8,7,78,78,pet_button)
+	place(pet_icon,26,9,74,74,pet_button)
 	pet_icon.mouse_filter = MOUSE_FILTER_IGNORE
 	pet_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pet_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -157,7 +157,7 @@ func _ready():
 		var access = place(Button.new(),30,405+70*i,290,60)
 		access.text = ["My Room","Quest Journal"][i]
 		access.add_theme_font_size_override("font_size",23)
-		access.add_theme_stylebox_override("normal",style)
+		Heraldry.plaque(access,"225650")
 		access.pressed.connect(forest.adventure.room if i==0 else forest.adventure.journal)
 	place(shop,190,92,1292,757)
 	shop.add_theme_stylebox_override("panel",box("211933"))
@@ -194,12 +194,6 @@ func refresh():
 	actors.show_pet(id,progress.pet_stage(profile,id))
 	pet_icon.texture = nursery.icon(id if id!="" else "dragon",progress.pet_stage(profile,id))
 	pet_button.text = "Pet Nursery\nFree first egg" if id=="" else nursery.display_name(id)+"\n"+nursery.progress_text(id)
-	pet_button.add_theme_stylebox_override("normal",quest.get_theme_stylebox("normal"))
-	for state in ["normal","hover","pressed","focus"]:
-		var bg = quest.get_theme_stylebox("normal").duplicate()
-		bg.content_margin_left = 83
-		if state=="hover": bg.bg_color = Color("205c52")
-		pet_button.add_theme_stylebox_override(state,bg)
 	quest.text = "Adventure Map" if stat("xp")>=45 else "Map · %d/3 correct" % int(stat("xp")/15)
 	profile_button.text = stat("alias",profile.replace("Aprendiz","Apprentice")) + "  ▾"
 	var appearance = menu.appearance(profile)

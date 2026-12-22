@@ -72,11 +72,7 @@ func button(txt,x,y,w,callable):
 	b.text = txt
 	b.add_theme_font_size_override("font_size",23)
 	b.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	for state in ["normal","hover","pressed","disabled","focus"]:
-		var s = game.box("265951" if state=="normal" else ("292a42" if state=="disabled" else "317b70"),16)
-		s.set_border_width_all(2)
-		s.border_color = Color("dcb86c" if state!="disabled" else "545473")
-		b.add_theme_stylebox_override(state,s)
+	preload("res://heraldry.gd").plaque(b,"225650")
 	b.pressed.connect(callable)
 	return b
 

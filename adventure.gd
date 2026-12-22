@@ -1,6 +1,7 @@
 extends Control
 
 const Relics = preload("res://relics.gd")
+const Heraldry = preload("res://heraldry.gd")
 const NPC = ["Ranger Ivy","Librarian Finn","Cartographer Ada","Smith Flint","Astronomer Luna"]
 const QUEST = ["The Lost Feather","Missing Pages","Across the Ice","Light the Braziers","Fallen Stars"]
 const TASK = ["Find the feather by the river, then search the oak.","Find a page in the archives and one on the stairs.","Mark the three trail signs.","Light both braziers with a spelling charm.","Collect the three star fragments."]
@@ -213,11 +214,11 @@ func trail_graph():
 		var p = PTS[i]
 		var b = btn(names[i],p.x-154,p.y-36,308,travel.bind(i,hero),i==here)
 		b.disabled = not can_visit(i)
-		b.modulate.a = .58 if b.disabled else 1.0
+		Heraldry.scroll(b)
 		stops.append(b)
 		if i==here: b.grab_focus()
-		if passed(i):
-			txt("✓",p.x+95,p.y-33,50,66,26,"97ffd5")
+		if passed(i): Heraldry.seal(b,Heraldry.SEAL_GREEN,Vector2(268,42))
+		elif i==here: Heraldry.seal(b,Heraldry.SEAL_RED,Vector2(268,42))
 
 func side_battle_button():
 	var wild = AtlasTexture.new()
@@ -235,7 +236,8 @@ func side_battle_button():
 	stops.append(btn(f.WILD[z],1235,552,345,travel.bind(5,trail_hero)))
 	stops[5].disabled = not can_visit(5)
 	if current_stop()==5: stops[5].grab_focus()
-	stops[5].modulate.a = .58 if stops[5].disabled else 1.0
+	Heraldry.scroll(stops[5])
+	if passed(5): Heraldry.seal(stops[5],Heraldry.SEAL_GREEN,Vector2(306,42))
 
 func travel(i,hero):
 	if moving or mode!="trail" or not can_visit(i): return
@@ -353,6 +355,7 @@ func start_quiz(kind):
 	entry = g.place(LineEdit.new(),430,390,812,80,self)
 	entry.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	entry.max_length = 32
+	Heraldry.field(entry)
 	entry.text_submitted.connect(answer)
 	btn("‹  Trail",260,607,231,trail)
 	btn("Repeat",510,607,230,listen)

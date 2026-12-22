@@ -38,6 +38,8 @@ func run():
 		game.put("cleared",z)
 		game.put("model",4+z%2)
 		game.enter_forest()
+		scene.world()
+		await capture("world"+str(z))
 		var a = scene.adventure
 		a.explore(z)
 		await capture("trail"+str(z))

@@ -74,11 +74,12 @@ func render():
 		if category(item)!=tab: continue
 		var b = button("   "+NAMES[item],33,y,454,60,select.bind(item),item==selected)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		preload("res://heraldry.gd").indent(b,30)
 		var text = "%d gold" % game.CATALOG[item]
 		if item=="Búho de nieve": text="Nursery"
 		elif p.owns(key,item):
 			text = "Worn" if p.equipped(key,SLOTS.get(item,""))==item else "Owned"
-		var cost = caption(text,355,y,122,60,20,"ffda87")
+		var cost = caption(text,330,y,122,60,20,"ffda87")
 		cost.mouse_filter = MOUSE_FILTER_IGNORE
 		y+=70
 	var slot = SLOTS.get(selected,"")
