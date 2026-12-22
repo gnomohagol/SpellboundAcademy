@@ -58,6 +58,9 @@ func _process(_dt):
 	if not game.answered or game.menu.visible or game.shop.visible:
 		cancel()
 		return
+	if not cache.has(pending) and not game.menu.can_synthesise():
+		cancel()
+		return
 	if not cache.has(pending):
 		job = pending
 		var python = OS.get_environment("HOME")+"/.local/opt/spellbound/voice/v/bin/python"

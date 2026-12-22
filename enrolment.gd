@@ -312,6 +312,17 @@ func say(clip: AudioStreamWAV):
 	game.voice.stream = clip
 	game.voice.play()
 
+static func can_synthesise():
+	return not OS.has_feature("web")
+
+# No depende de la señal finished: el navegador puede no emitirla si el audio está suspendido.
+func voice_done():
+	if not game.voice.playing: return
+	var left: float = game.voice.stream.get_length()+1.0
+	while game.voice.playing and left>0:
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+
 static func synthesise(python, script, value, feedback=false):
 	var output := []
 	var args = ["10",python,script,value]
@@ -344,15 +355,16 @@ func confirm():
 		var python = OS.get_environment("HOME")+"/.local/opt/spellbound/voice/v/bin/python"
 		var script = ProjectSettings.globalize_path("res://tools/welcome.py")
 		var data := PackedByteArray()
-		var started = speaker.start(synthesise.bind(python,script,value)) == OK
-		if game.voice.playing: await game.voice.finished
+		# La web se exporta sin hilos: un Thread nunca terminaría y el menú quedaría bloqueado.
+		var started = can_synthesise() and speaker.start(synthesise.bind(python,script,value)) == OK
+		await voice_done()
 		if started:
 			while speaker.is_alive(): await get_tree().process_frame
 			data = speaker.wait_to_finish()
 		var clip = AudioStreamWAV.load_from_buffer(data) if data.size()>44 else null
 		game.info.text = "Welcome to Spellbound Academy, %s!" % value
 		say(clip if clip else preload("res://ceremony/fallback.wav"))
-		await game.voice.finished
+		await voice_done()
 		busy = false
 		naming = false
 		if game.answered: game.info.text = "Welcome, %s! · Enter to continue" % value
