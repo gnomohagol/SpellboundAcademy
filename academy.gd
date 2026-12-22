@@ -195,7 +195,7 @@ func refresh():
 	pet_icon.texture = nursery.icon(id if id!="" else "dragon",progress.pet_stage(profile,id))
 	pet_button.text = "Pet Nursery\nFree first egg" if id=="" else nursery.display_name(id)+"\n"+nursery.progress_text(id)
 	quest.text = "Adventure Map" if stat("xp")>=45 else "Map · %d/3 correct" % int(stat("xp")/15)
-	profile_button.text = stat("alias",profile.replace("Aprendiz","Apprentice")) + "  ▾"
+	profile_button.text = stat("alias",profile.replace("Aprendiz","Apprentice")) + "  ▼"
 	var appearance = menu.appearance(profile)
 	avatar.texture = menu.portrait(appearance)
 	avatar.visible = appearance != 0

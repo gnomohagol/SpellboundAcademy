@@ -502,7 +502,7 @@ func draw_chest(opened):
 		var strap = g.place(ColorRect.new(),x,532,12,100,self)
 		strap.color = Color("eaa449")
 	panel(725,553,50,53)
-	txt("✓" if opened else "◆",725,553,50,53,24)
+	txt("√" if opened else "♦",725,553,50,53,24)
 
 func star(c,r,colour):
 	for i in 4:
