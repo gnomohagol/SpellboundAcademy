@@ -62,6 +62,7 @@ func run():
 	assert(a.passed(6) and a.can_visit(8) and not a.can_visit(2))
 	await capture("rat")
 	win_ambush(8)
+	await capture("rat_replay")
 	assert(a.can_visit(2))
 	# Existing saves that reached the chest retain access to it.
 	var old = {"accepted":true,"trials":10,"hits":2,"pos":3}
@@ -75,6 +76,7 @@ func run():
 	assert(a.can_visit(9) and not a.can_visit(5))
 	await capture("wolf")
 	win_ambush(9)
+	await capture("wolf_replay")
 	assert(a.can_visit(5) and not a.can_visit(4))
 	await capture("guardian")
 	old.pos = 5

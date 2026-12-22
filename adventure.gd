@@ -218,10 +218,11 @@ func trail():
 	var names = stop_names()
 	var tasks = ["Accept the quest","Spell one word","Unlock the chest  ·  %d/2" % region().get("hits",0),"Spell one word","Defeat the boss","Defeat the guardian","Choose the word you hear","Find the missing letter","Win the ambush","Win the ambush"]
 	txt("Step %d/10   ·   %s" % [ROUTE.find(goal)+1,names[goal]],72,747,1080,64,28)
-	txt(tasks[goal],72,809,700,66,23,"b8ede1")
+	var replay = current_stop() in [8,9] and passed(current_stop())
+	txt(tasks[goal],72,809,400 if replay else 700,66,23,"b8ede1")
 	if region().get("marks",0)==NEED[z] and not region().get("done",false) and region().get("accepted",false):
 		btn("Collect reward",812,783,340,claim)
-	if current_stop() in [8,9] and passed(current_stop()):
+	if replay:
 		btn("Challenge again",490,804,290,ambush)
 	btn("Continue" if goal!=current_stop() else "Interact",1210,783,365,advance,true)
 
