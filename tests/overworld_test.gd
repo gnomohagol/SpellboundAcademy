@@ -64,10 +64,18 @@ func run():
 	game.put("adventure_v1",{"0":old})
 	a.explore(0)
 	assert(a.passed(7) and a.current_stop()==5)
+	a.arrive(7)
+	assert(a.mode=="trail" and a.passed(7) and a.can_visit(5))
+	assert(game.stat("adventure_v1")["0"].rune)
 	old.guardian = true
 	game.put("adventure_v1",{"0":old})
 	a.explore(0)
 	assert(a.can_visit(4))
+	var up = InputEventKey.new()
+	up.keycode = KEY_UP
+	up.pressed = true
+	a._input(up)
+	assert(a.stops[4].has_focus())
 	await capture("complete")
 	scene.world()
 	game.voice.stop()

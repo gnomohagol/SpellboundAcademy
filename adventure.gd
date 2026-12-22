@@ -77,6 +77,8 @@ func region():
 
 func save_change(key,value):
 	var data = region().duplicate()
+	# Preserve legacy guardian access when the traveller leaves the stop.
+	if key=="pos" and data.get("pos",0) in [5,4]: data["rune"] = true
 	data[key] = value
 	state[str(z)] = data
 	return commit()
@@ -510,10 +512,15 @@ func back():
 func _input(event):
 	if visible and mode=="trail" and event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT,KEY_UP,KEY_RIGHT,KEY_DOWN]:
 		var index = stops.find(get_viewport().gui_get_focus_owner())
-		var step = 1 if event.keycode in [KEY_DOWN,KEY_RIGHT] else -1
-		var next = ROUTE.find(index)+step
-		if next>=0 and next<ROUTE.size() and can_visit(ROUTE[next]):
-			stops[ROUTE[next]].grab_focus()
+		if index<0: index = current_stop()
+		var direction = {KEY_LEFT:Vector2.LEFT,KEY_RIGHT:Vector2.RIGHT,KEY_UP:Vector2.UP,KEY_DOWN:Vector2.DOWN}[event.keycode]
+		for step in [-1,1]:
+			var next = ROUTE.find(index)+step
+			if next<0 or next>=ROUTE.size(): continue
+			var stop = ROUTE[next]
+			if can_visit(stop) and (PTS[stop]-PTS[index]).normalized()==direction:
+				stops[stop].grab_focus()
+				break
 		get_viewport().set_input_as_handled()
 		return
 	if visible and event.is_action_pressed("ui_cancel"):
