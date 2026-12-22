@@ -41,16 +41,30 @@ var claimed = false
 var zone = 0
 var enemy_max = 45
 
+# Two trail fights per region, indexed in the same order as the sprite atlas.
+const PACK = [
+	["Wood Rat","fire","Gnaw",0], ["Timber Wolf","ice","Pack Rush",6],
+	["Armoured Rat","lightning","Iron Fang",1], ["Gargoyle","earth","Stone Crash",6],
+	["Snow Leopard","fire","Snow Pounce",2], ["Glacier Bear","nature","Polar Fury",3],
+	["Magma Scorpion","water","Lava Sting",0], ["Ember Boar","ice","Tusk Charge",6],
+	["Vampire Bat","light","Blood Drain",5], ["Hollow Sentinel","lightning","Phantom Blade",4],
+	["Reef Eel","lightning","Reef Bite",0], ["Red Octopus","nature","Tidal Grasp",5],
+	["Winged Lion","ice","Lion Dive",6], ["Thunder Ram","earth","Thunder Horns",1],
+]
+var beast = -1
 var skirmish = false
 const WILD_WEAKNESSES = [["fire"],["light"],["fire"],["water","ice"],["light"],["lightning"],["ice"]]
 
 func weaknesses():
+	if beast>=0: return [PACK[beast][1]]
 	return (WILD_WEAKNESSES if skirmish else WEAKNESSES)[zone]
 
-func encounter(index,optional=false):
+func encounter(index,optional=false,monster=-1):
+	beast = monster if optional else -1
 	skirmish = optional
 	zone = index
 	enemy_max = (30+zone*10) if skirmish else [45,60,75,90,105,120,135][zone]
+	if beast>=0: enemy_max = 22+zone*7+6*(beast%2)
 	slime_hp = enemy_max
 	guardian_event = ""
 	_turns = 0
@@ -106,6 +120,7 @@ const GUARDIAN_POWERS = ["Snap Bite", "Rock Tumble", "Frost Nip", "Ember Rush", 
 
 # Poder del enemigo de la zona actual (0..6), guardián o jefe.
 func enemy_power() -> String:
+	if beast>=0: return PACK[beast][2]
 	var powers = GUARDIAN_POWERS if skirmish else ENEMY_POWERS
 	return powers[clampi(zone, 0, powers.size() - 1)]
 
@@ -127,8 +142,11 @@ var _miss_streak = 0
 var _chilled = false
 var _dive_used = false
 
+func passive_id():
+	return PACK[beast][3] if beast>=0 else zone
+
 func guardian_hint() -> String:
-	return GUARDIAN_HINTS[zone] if skirmish else ""
+	return GUARDIAN_HINTS[passive_id()] if skirmish else ""
 
 # Actualiza el estado de la pasiva tras un turno válido y devuelve el daño extra
 # del contraataque. Sin contraataque (strike == 0) no hay daño extra.
@@ -137,7 +155,7 @@ func _guardian_passive(correct: bool, strike: int) -> int:
 	_turns += 1
 	_miss_streak = 0 if correct else _miss_streak + 1
 	var extra = 0
-	match zone:
+	match passive_id():
 		0:
 			if not correct:
 				extra = 2
@@ -170,6 +188,8 @@ func _guardian_passive(correct: bool, strike: int) -> int:
 				_dive_used = true
 				extra = 4
 				guardian_event = "Sky dive! +4 damage."
+	if beast>=0 and guardian_event!="":
+		guardian_event = enemy_power()+"! "+guardian_event.get_slice("! ",1)
 	return extra
 
 # Aplica el equipo del perfil. Llamar antes de combatir: reinicia el maná inicial.
@@ -279,9 +299,11 @@ func resolve(action: String, correct: bool) -> bool:
 	return true
 
 func gold_reward():
+	if beast>=0: return 5+zone
 	return 10+zone*2 if skirmish else 20+zone*5
 
 func xp_reward():
+	if beast>=0: return 8+zone
 	return 15+zone*2 if skirmish else 30+zone*5
 
 # Recompensa única por victoria. No guarda: el llamador debe invocar persist().

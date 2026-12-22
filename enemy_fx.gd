@@ -54,7 +54,7 @@ func tick(seconds):
 func window(a,b,c,d):
 	return smoothstep(a,b,age)*(1.0-smoothstep(c,d,age))
 
-func draw_foe(canvas,area,normal,region,span,hit,shrink,bob,optional=false):
+func draw_foe(canvas,area,normal,region,span,hit,shrink,bob,optional=false,beast=-1):
 	var base = Vector2(1268+hit*35,608)
 	var squash = 0.0
 	var tilt = 0.0
@@ -104,7 +104,7 @@ func draw_foe(canvas,area,normal,region,span,hit,shrink,bob,optional=false):
 	if optional:
 		casting = false
 		size_px = region.size*(365.0/maxf(region.size.x,region.size.y))
-		if area in [3,4,6]: base.y -= 56+15*sin(bob*4)
+		if (beast in [3,8,12] if beast>=0 else area in [3,4,6]): base.y -= 56+15*sin(bob*4)
 	elif not casting: size_px = Vector2(span,span)
 	var scale_xy = Vector2(1+squash+.12*hit,1-squash-.16*hit+.009*breathing)
 	if shrink>.01:

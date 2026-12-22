@@ -15,8 +15,8 @@ const REWARDS = [5,6,7,8,9,12,13]
 const SLOTS = ["Bedside","Wall","Floor","Shelf","Bed"]
 const SLOT = [0,1,2,3,4,1,3,1,0,2,0,4,3,2]
 # Keep existing stop IDs so saved journeys still point to the same places.
-const PTS = [Vector2(225,300),Vector2(225,610),Vector2(625,300),Vector2(1030,300),Vector2(1430,300),Vector2(1430,610),Vector2(625,610),Vector2(1030,610)]
-const ROUTE = [0,1,6,2,3,7,5,4]
+const PTS = [Vector2(184,612),Vector2(184,310),Vector2(836,612),Vector2(836,310),Vector2(1488,310),Vector2(1488,612),Vector2(510,310),Vector2(1162,310),Vector2(510,612),Vector2(1162,612)]
+const ROUTE = [0,1,6,8,2,3,7,9,5,4]
 const ENCOUNTERS = ["Echo Keeper","Rune Weaver"]
 const HOSTS = ["owl","fox"]
 var solution = ""
@@ -78,7 +78,9 @@ func region():
 func save_change(key,value):
 	var data = region().duplicate()
 	# Preserve legacy guardian access when the traveller leaves the stop.
-	if key=="pos" and data.get("pos",0) in [5,4]: data["rune"] = true
+	if key=="pos" and data.get("pos",0) in [5,4]:
+		data["rune"] = true
+		data["hunt9"] = true
 	data[key] = value
 	state[str(z)] = data
 	return commit()
@@ -152,6 +154,8 @@ func passed(i):
 		0: return r.get("accepted",false)
 		6: return r.get("echo",false) or r.get("found",false) or r.get("hits",0)>0
 		7: return r.get("rune",false) or r.get("guardian",false) or r.get("pos",0) in [5,4]
+		8: return r.get("hunt8",false) or r.get("found",false) or r.get("hits",0)>0 or r.get("pos",0)==2
+		9: return r.get("hunt9",false) or r.get("guardian",false) or r.get("pos",0) in [5,4]
 		1,3: return (r.get("trials",0) & (1<<i))!=0
 		2: return r.get("hits",0)==2
 		5: return r.get("guardian",false)
@@ -197,6 +201,9 @@ func advance():
 	if moving: return
 	stops[next_stop()].pressed.emit()
 
+func stop_names():
+	return [NPC[z]]+SPOTS[z]+[f.FOES[z],f.WILD[z]]+ENCOUNTERS+[f.Battle.PACK[z*2][0],f.Battle.PACK[z*2+1][0]]
+
 func trail():
 	page("trail")
 	trail_graph()
@@ -206,19 +213,21 @@ func trail():
 	btn("‹  World map",42,36,236,f.world)
 	btn("Quest Journal",1350,36,272,journal)
 	panel(46,737,1580,164)
-	side_battle_button()
+	for stop in [5,8,9]: side_battle_button(stop)
 	var goal = next_stop()
-	var names = [NPC[z]]+SPOTS[z]+[f.FOES[z],f.WILD[z]]+ENCOUNTERS
-	var tasks = ["Accept the quest","Spell one word","Unlock the chest  ·  %d/2" % region().get("hits",0),"Spell one word","Defeat the boss","Defeat the guardian","Choose the word you hear","Find the missing letter"]
-	txt("Step %d/8   ·   %s" % [ROUTE.find(goal)+1,names[goal]],72,747,1080,64,28)
+	var names = stop_names()
+	var tasks = ["Accept the quest","Spell one word","Unlock the chest  ·  %d/2" % region().get("hits",0),"Spell one word","Defeat the boss","Defeat the guardian","Choose the word you hear","Find the missing letter","Win the ambush","Win the ambush"]
+	txt("Step %d/10   ·   %s" % [ROUTE.find(goal)+1,names[goal]],72,747,1080,64,28)
 	txt(tasks[goal],72,809,700,66,23,"b8ede1")
 	if region().get("marks",0)==NEED[z] and not region().get("done",false) and region().get("accepted",false):
 		btn("Collect reward",812,783,340,claim)
+	if current_stop() in [8,9] and passed(current_stop()):
+		btn("Challenge again",490,804,290,ambush)
 	btn("Continue" if goal!=current_stop() else "Interact",1210,783,365,advance,true)
 
 func trail_graph():
 	var here = current_stop()
-	var names = [NPC[z]]+SPOTS[z]+[f.FOES[z],f.WILD[z]]+ENCOUNTERS
+	var names = stop_names()
 	var hero = preload("res://hero.gd").new()
 	trail_hero = hero
 	add_child(hero)
@@ -240,20 +249,22 @@ func trail_graph():
 		if passed(i): Heraldry.seal(b,Heraldry.SEAL_GREEN,Vector2(268,42))
 		elif i==here: Heraldry.seal(b,Heraldry.SEAL_RED,Vector2(268,42))
 
-func side_battle_button():
+func side_battle_button(stop):
+	if not revealed(stop) or current_stop()==stop or passed(stop): return
+	var id = z*2+stop-8
+	var p = PTS[stop]
 	var wild = AtlasTexture.new()
-	wild.atlas = f.EXTRA if z>=5 else f.REALM
-	wild.region = f.foe_rect(true)
-	var creature = g.place(TextureButton.new(),1342,403,176,160,self)
+	wild.atlas = f.FAUNA if stop!=5 else (f.EXTRA if z>=5 else f.REALM)
+	wild.region = f.beast_rect(id) if stop!=5 else f.foe_rect(true)
+	var creature = g.place(TextureButton.new(),p.x-88,p.y-201,176,160,self)
 	creature.ignore_texture_size = true
 	creature.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	creature.texture_normal = wild
 	creature.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	creature.focus_mode = FOCUS_NONE
-	creature.tooltip_text = "Guardian · "+f.WILD[z]
-	creature.visible = revealed(5) and current_stop()!=5 and not passed(5)
-	creature.disabled = not can_visit(5)
-	creature.pressed.connect(travel.bind(5,trail_hero))
+	creature.tooltip_text = stop_names()[stop]
+	creature.disabled = not can_visit(stop)
+	creature.pressed.connect(travel.bind(stop,trail_hero))
 
 func travel(i,hero):
 	if moving or mode!="trail" or not can_visit(i): return
@@ -271,10 +282,20 @@ func battle(optional=false):
 	close()
 	f.visit(z,optional)
 
+func ambush():
+	var stop = current_stop()
+	if mode!="trail" or moving or stop not in [8,9]: return
+	close()
+	f.visit(z,true,z*2+stop-8)
+
 func arrive(i):
 	moving = false
 	if mode!="trail" or not can_visit(i): return
 	if not save_change("pos",i): return
+	if i in [8,9]:
+		if passed(i): trail()
+		else: ambush()
+		return
 	if i in [4,5]:
 		battle(i==5)
 		return

@@ -12,7 +12,7 @@ El aprendiz encuentra una pluma junto al sendero, sigue las pistas de una guarda
 
 ## 1. Mapa explorable
 
-Se conservan las siete regiones, la niebla y el acceso actual a la aventura con 45 XP y un alias. Al elegir una región disponible se abre un mapa local. Hay que aceptar la misión, superar un dictado, reconocer la palabra del Guardián del Eco, abrir el cofre con dos palabras, superar otro dictado, completar la letra de la Tejedora de Runas y vencer al guardián antes de llegar al jefe. Vencer al enemigo sigue abriendo la región siguiente. Las capas siguen dependiendo de la ortografía perfecta durante el combate.
+Se conservan las siete regiones, la niebla y el acceso actual a la aventura con 45 XP y un alias. Al elegir una región disponible se abre un mapa local. Hay que aceptar la misión, superar un dictado, reconocer la palabra del Guardián del Eco, vencer en la primera emboscada, abrir el cofre con dos palabras, superar otro dictado, completar la letra de la Tejedora de Runas, superar otra emboscada y vencer al guardián antes de llegar al jefe. Vencer al enemigo sigue abriendo la región siguiente. Las capas siguen dependiendo de la ortografía perfecta durante el combate.
 
 Para la primera versión se propone viajar por caminos entre puntos conectados. Con ratón o toque se elige un destino adyacente. Con flechas se selecciona el camino y con Intro se confirma. El avatar recorre el tramo con su capa y su mascota. Un contorno señala el destino y un rótulo indica su nombre. Escape vuelve al mapa regional.
 
@@ -105,3 +105,17 @@ La debilidad da un 50 % más de daño base salvo contra el dragón de amatista, 
 | Solar Gryphon | Hielo | 27 |
 
 La ventaja solo aumenta el daño. Los efectos de curación, protección y congelación se mantienen.
+
+## Emboscadas
+
+Las paradas 4 y 8 de cada ruta tienen un combate antes del cofre y del guardián, respectivamente. Al volver a una parada superada, pulsa «Challenge again» para combatir de nuevo. Ganar da oro y experiencia. Solo el jefe desbloquea la región siguiente.
+
+| Región | Primera emboscada | Segunda emboscada |
+|---|---|---|
+| Bosque | Rata de bosque | Lobo gris |
+| Torre | Rata acorazada | Gárgola |
+| Glaciar | Leopardo de las nieves | Oso glaciar |
+| Volcán | Escorpión de magma | Jabalí de brasas |
+| Castillo | Murciélago vampiro | Centinela hueco |
+| Templo | Morena de arrecife | Pulpo rojo |
+| Ciudadela | León alado | Carnero del trueno |

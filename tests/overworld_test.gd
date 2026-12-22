@@ -15,6 +15,17 @@ func capture(title):
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(OS.get_environment("XDG_DATA_HOME")+"/"+title+".png")
 
+func win_ambush(stop):
+	var a = scene.adventure
+	a.arrive(stop)
+	assert(scene.skirmish and scene.beast==a.z*2+stop-8)
+	scene.start_turn()
+	scene.fight.slime_hp = 1
+	scene.choose("attack")
+	scene.check(scene.word.word)
+	scene.resume_trail()
+	assert(a.passed(stop))
+
 func run():
 	game = load("res://academy.tscn").instantiate()
 	root.add_child(game)
@@ -29,7 +40,7 @@ func run():
 	var a = scene.adventure
 	for zone in 7:
 		a.explore(zone)
-		assert(a.stops.size()==8)
+		assert(a.stops.size()==10)
 		for i in a.ROUTE:
 			assert(a.stops[i].position+Vector2(154,36)==a.PTS[i])
 			assert(a.stops[i].visible==(i==0))
@@ -48,7 +59,10 @@ func run():
 		if b is Button and b.text==a.solution:
 			b.pressed.emit()
 			break
-	assert(a.passed(6) and a.can_visit(2))
+	assert(a.passed(6) and a.can_visit(8) and not a.can_visit(2))
+	await capture("rat")
+	win_ambush(8)
+	assert(a.can_visit(2))
 	# Existing saves that reached the chest retain access to it.
 	var old = {"accepted":true,"trials":10,"hits":2,"pos":3}
 	game.put("adventure_v1",{"0":old})
@@ -58,15 +72,22 @@ func run():
 	await capture("rune")
 	assert(a.solution.length()==1 and not a.can_visit(5))
 	a.respond(a.solution)
+	assert(a.can_visit(9) and not a.can_visit(5))
+	await capture("wolf")
+	win_ambush(9)
 	assert(a.can_visit(5) and not a.can_visit(4))
 	await capture("guardian")
 	old.pos = 5
 	game.put("adventure_v1",{"0":old})
 	a.explore(0)
 	assert(a.passed(7) and a.current_stop()==5)
-	a.arrive(7)
-	assert(a.mode=="trail" and a.passed(7) and a.can_visit(5))
+	a.arrive(9)
+	assert(a.mode=="trail" and a.passed(9) and a.passed(7) and a.can_visit(5))
 	assert(game.stat("adventure_v1")["0"].rune)
+	a.ambush()
+	assert(scene.beast==1 and scene.opponent()=="Timber Wolf")
+	scene.resume_trail()
+	assert(a.can_visit(5))
 	old.guardian = true
 	game.put("adventure_v1",{"0":old})
 	a.explore(0)

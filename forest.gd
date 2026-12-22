@@ -107,6 +107,12 @@ const WILD = ["Forest Spider","Skeleton Guard","Frost Wolf","Lava Bat","Shadow W
 const WILD_RECTS = [Rect2(843,51,400,310),Rect2(28,391,374,394),Rect2(414,400,414,380),Rect2(835,413,416,302),Rect2(12,803,391,425)]
 const REALM = preload("res://art/realm.png")
 var skirmish = false
+var beast = -1
+const FAUNA = preload("res://art/fauna.png")
+func beast_rect(id):
+	var cell = FAUNA.get_size()/4.0
+	return Rect2(Vector2(id%4,floori(id/4.0))*cell,cell)
+
 
 const EXTRA = preload("res://art/frontier.png")
 const VISTAS = [preload("res://art/temple.png"),preload("res://art/citadel.png")]
@@ -123,6 +129,7 @@ func landscape(canvas):
 	else: canvas.draw_texture_rect_region(SCENES,screen,region(SCENES))
 
 func opponent():
+	if beast>=0: return Battle.PACK[beast][0]
 	return WILD[zone] if skirmish else FOES[zone]
 
 const FOES = ["Forest Slime","Tower Goblin","Ice Golem","Fire Salamander","Amethyst Dragon","Abyssal Serpent","Solar Gryphon"]
@@ -183,10 +190,11 @@ func world():
 		if i==mini(PLACES.size()-1,done): marker.grab_focus()
 	controls.hide()
 
-func visit(index,optional=false):
+func visit(index,optional=false,monster=-1):
 	if index<0 or index>=PLACES.size() or index>game.progress.cleared(game.profile): return
 	zone = index
 	skirmish = optional
+	beast = monster if optional else -1
 	open()
 
 func pause_academy():
@@ -209,7 +217,7 @@ func open():
 	controls.show()
 	fight = Battle.new()
 	fight.configure(game.progress,game.profile)
-	fight.encounter(zone,skirmish)
+	fight.encounter(zone,skirmish,beast)
 	foe_fx.reset()
 	companion.setup(game.nursery,fight)
 	owl_guard = maxi(0,fight.pet_stage) if fight.pet_id=="owl" else 0
@@ -243,6 +251,7 @@ func open():
 	var cloak = game.Progress.CLOAKS[zone]
 	var quest = cloak+" earned" if game.progress.owns(game.profile,cloak) else "Perfect spelling wins the "+cloak
 	if skirmish: quest = "Guardian   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
+	if beast>=0: quest = "Ambush   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
 	label("%s   ·   %s" % [opponent(),quest],120,658,1432,57,38,controls)
 	label(fight.guardian_hint() if skirmish else "Counterattack: %d damage on a hit, %d on a miss. Healing prevents a hit." % [maxi(0,5+zone-fight.protection-owl_guard),maxi(0,12+zone-fight.protection-owl_guard)],100,718,1472,46,26,controls,Color.WHITE)
 	button("Start battle",576,794,520,start_turn).grab_focus()
@@ -394,8 +403,9 @@ func check(value):
 		if skirmish:
 			var routes = game.stat("adventure_v1",{}).duplicate(true)
 			var route = routes.get(str(zone),{})
-			if route.get("pos",0)==5:
-				route["guardian"] = true
+			var stop = 8+beast%2 if beast>=0 else 5
+			if route.get("pos",0)==stop:
+				route["hunt"+str(stop) if beast>=0 else "guardian"] = true
 				routes[str(zone)] = route
 				game.put("adventure_v1",routes)
 		unlocked = not skirmish and perfect and game.progress.award_cloak(game.profile,zone)
@@ -474,7 +484,8 @@ func _draw():
 	var normal = MONSTERS if zone>0 else DUEL
 	if skirmish: normal = REALM
 	if zone>=5: normal = EXTRA
-	foe_fx.draw_foe(self,zone,normal,foe_rect(skirmish),[364,402,420,430,456,450,460][zone],hit,shrink,clock,skirmish)
+	if beast>=0: normal = FAUNA
+	foe_fx.draw_foe(self,zone,normal,beast_rect(beast) if beast>=0 else foe_rect(skirmish),[364,402,420,430,456,450,460][zone],hit,shrink,clock,skirmish,beast)
 	if success and t<1 and not charged_cast:
 		var tip = hero_view.transform*hero_view.pose.tip
 		var ground = Vector2(408+.88*landing_pose.tip.x,604)

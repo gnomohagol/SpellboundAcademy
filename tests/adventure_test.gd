@@ -15,6 +15,17 @@ func capture(title):
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(OS.get_environment("XDG_DATA_HOME")+"/"+title+".png")
 
+func win_ambush(stop):
+	var a = scene.adventure
+	a.arrive(stop)
+	assert(scene.skirmish and scene.beast==a.z*2+stop-8)
+	scene.start_turn()
+	scene.fight.slime_hp = 1
+	scene.choose("attack")
+	scene.check(scene.word.word)
+	scene.resume_trail()
+	assert(a.passed(stop))
+
 func run():
 	game = load("res://academy.tscn").instantiate()
 	root.add_child(game)
@@ -46,6 +57,7 @@ func run():
 	a.answer(a.target.word)
 	a.arrive(6)
 	a.respond(a.solution)
+	win_ambush(8)
 	a.stops[2].pressed.emit()
 	while a.moving: await process_frame
 	assert(a.region().pos==2)
@@ -91,7 +103,9 @@ func run():
 		a.accept()
 		for j in [1,6,2,3]:
 			a.arrive(j)
-			if a.mode=="encounter": a.respond(a.solution)
+			if a.mode=="encounter":
+				a.respond(a.solution)
+				win_ambush(8)
 			if a.mode=="quiz": a.answer(a.target.word)
 			if j==2:
 				a.start_quiz("chest")
@@ -121,7 +135,7 @@ func run():
 	game.shop.select("Hechizo de hielo")
 	game.shop.apply_item()
 	game.toggle_shop()
-	assert(game.stat("gold")==60)
+	assert(game.stat("gold")==60+5+6+7+8+9)
 	game.put("gold",600)
 	game.toggle_shop()
 	for element in ["fire","ice","earth","water","light","lightning","nature"]:

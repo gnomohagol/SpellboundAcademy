@@ -51,11 +51,30 @@ func run():
 		assert(not a.moving and a.mode=="trail")
 		a.arrive(0)
 		a.accept()
-		for i in [1,6,2,3,7]:
+		for i in [1,6,8,2,3,7,9]:
 			assert(a.next_stop()==i and not a.can_visit(5))
 			a.advance()
+			if a.moving: a.tween.set_speed_scale(5.0)
 			while a.moving: await process_frame
 			assert(a.current_stop()==i)
+			if i in [8,9]:
+				var id = z*2+i-8
+				assert(scene.skirmish and scene.beast==id and scene.fight.beast==id)
+				assert(scene.opponent()==scene.Battle.PACK[id][0])
+				assert(scene.fight.weaknesses()==[scene.Battle.PACK[id][1]])
+				assert(not a.passed(i) and not a.can_visit(2 if i==8 else 5))
+				scene.start_turn()
+				await capture("beast"+str(id))
+				var coins = game.stat("gold")
+				while scene.fight.status()=="playing":
+					scene.choose("attack")
+					scene.check(scene.word.word)
+					if scene.fight.status()=="playing": scene.start_turn()
+				assert(scene.fight.status()=="won" and game.stat("cleared")==z)
+				assert(game.stat("gold")==coins+5+z)
+				scene.resume_trail()
+				assert(a.passed(i) and not a.passed(5))
+				continue
 			if i in [6,7]:
 				assert(a.mode=="encounter")
 				a.respond("wrong")

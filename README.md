@@ -62,7 +62,7 @@ For a fresh Linux installation, set GODOT to the path of a Godot 4.4.1 executabl
 
 ## Exploring the seven illustrated trails
 
-Select a neighbouring stop or use the arrow keys and Enter. In all seven regions, accept the quest, spell a word, recognise the Echo Keeper’s spoken word, unlock the chest with two different words, spell another word, find the Rune Weaver’s missing letter and defeat the guardian to reach the boss. Continue moves one stop at a time. Leaving a challenge unfinished keeps the next stop locked.
+Select a neighbouring stop or use the arrow keys and Enter. In all seven regions, accept the quest, spell a word, recognise the Echo Keeper’s spoken word, defeat the first attacker, unlock the chest with two different words, spell another word, find the Rune Weaver’s missing letter, survive a second ambush and defeat the guardian to reach the boss. Continue moves one stop at a time. Leaving a challenge unfinished keeps the next stop locked.
 
 Each chest awards a decoration and a permanent relic after two correct words. Relics appear on your apprentice and stack with worn gear. The Briar Bracer and Ember Belt add 2 and 3 to basic attacks. The Tower Pauldron adds 1 defence, the Glacier Pendant adds 1 mana and the Midnight Crown adds 1 defence and 1 mana. Earlier opened chests count automatically.
 
