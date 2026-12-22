@@ -67,6 +67,7 @@ var pet_holder
 var pet_pos = Vector2.ZERO
 var names = []
 var markers
+var mist
 
 static func has_map(zone):
 	return MAPS.has(zone)
@@ -187,7 +188,7 @@ func build_props():
 				"1": add_prop(t, draw_reeds, true)
 				"3": add_prop(t, draw_lantern, true)
 	add_prop(stop_tiles[0] + Vector2i(-1, 0), draw_ranger, true, 14)
-	add_prop(stop_tiles[4] + Vector2i(0, -1), draw_slime, true, 10)
+	if a.revealed(4): add_prop(stop_tiles[4] + Vector2i(0, -1), draw_slime, true, 10)
 
 func build_stops():
 	names = [a.NPC[z]] + a.SPOTS[z] + [a.f.FOES[z], a.f.WILD[z]]
@@ -197,10 +198,12 @@ func build_stops():
 	spider.region_rect = a.f.WILD_RECTS[z]
 	spider.scale = Vector2.ONE*.22
 	spider.position = tile_center(stop_tiles[5])-Vector2(0,40)
+	spider.visible = a.revealed(5)
 	props.add_child(spider)
 	for i in names.size():
 		var centre = tile_center(stop_tiles[i])
 		var b = Button.new()
+		b.visible = a.revealed(i)
 		b.disabled = not a.can_visit(i)
 		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
@@ -218,6 +221,8 @@ func build_stops():
 		l.size = Vector2(260, 30)
 		l.mouse_filter = MOUSE_FILTER_IGNORE
 		var title = Button.new()
+		title.visible = b.visible
+		l.visible = b.visible
 		title.disabled = b.disabled
 		if b.disabled: l.modulate = Color(.82,.8,.76,.9)
 		title.flat = true
@@ -330,6 +335,7 @@ func key_down(arrow, letter):
 
 func animate(dt):
 	hero_holder.position = pos
+	if mist: mist.material.set_shader_parameter("traveller",pos)
 	var bob = absf(sin(clock * 13.0)) * 5.0 if moving_now else 0.0
 	hero.position = Vector2(0, -bob)
 	hero.scale = Vector2(HERO_SCALE * facing, HERO_SCALE)
@@ -411,7 +417,7 @@ func draw_ground(c, r):
 				var q = rect.position + Vector2(h % 44 + 10, (h >> 4) % 44 + 10)
 				draw_line(q, q + Vector2(-3, -9), Color("3d7d2a"), 2)
 				draw_line(q, q + Vector2(3, -10), Color("3d7d2a"), 2)
-	if ch in "012345":
+	if ch in "012345" and a.revealed(int(ch)):
 		var centre = rect.position + Vector2(TILE, TILE) / 2.0
 		var pulse = .5 + .5 * sin(clock * 3.0)
 		draw_arc(centre, 26 + pulse * 3, 0, TAU, 32, Color(1, .9, .5, .35 + pulse * .3), 3, true)
@@ -523,6 +529,7 @@ func draw_slime(n):
 
 func draw_markers(n):
 	for i in stop_tiles:
+		if not a.revealed(i): continue
 		var base = tile_center(stop_tiles[i]) + Vector2(0, -78 + sin(clock * 3.0 + i) * 4)
 		var col = Color("ffd35a")
 		var tick = false

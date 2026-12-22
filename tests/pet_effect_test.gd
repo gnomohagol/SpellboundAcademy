@@ -128,6 +128,85 @@ func _init():
 	b.resolve("attack", false)
 	check("combate perdido", b.pet_effect, 0)
 
+	# Nutria: recupera maná con ataques básicos acertados, según la fase.
+	for stage in [1, 2, 3]:
+		b = make("otter", stage)
+		b.enemy_max = 500
+		b.slime_hp = 500
+		b.mana = 0
+		for i in 3 - stage:
+			b.resolve("attack", true)
+			check("nutria aún sin maná", b.mana, 0)
+		b.resolve("attack", true)
+		check("nutria fase %d maná" % stage, b.mana, 1)
+		check("nutria fase %d efecto" % stage, b.pet_effect, 1)
+	b = make("otter", 3)
+	b.resolve("attack", true)
+	check("nutria maná lleno", b.pet_effect, 0)
+	b.mana = 0
+	b.resolve("attack", false)
+	check("nutria fallo", b.mana, 0)
+	b = make("otter", 3)
+	b.mana = 1
+	b.resolve("fire", true)
+	check("nutria no regenera con hechizos", b.mana, 0)
+	b = make("otter", 0)
+	b.mana = 0
+	b.resolve("attack", true)
+	check("nutria huevo", b.mana, 0)
+
+	# Lince: daño extra solo en hechizos de elemento.
+	b = make("lynx", 3)
+	b.resolve("fire", true)
+	check("lince fuego", b.slime_hp, 45 - 34)
+	check("lince efecto", b.pet_effect, 9)
+	b = make("lynx", 2)
+	b.known = ["fire", "ice"]
+	b.resolve("ice", true)
+	check("lince hielo", b.slime_hp, 45 - 24)
+	check("lince hielo efecto", b.pet_effect, 6)
+	b = make("lynx", 3)
+	b.slime_hp = 30
+	b.resolve("fire", true)
+	check("lince limitado", b.pet_effect, 5)
+	b = make("lynx", 3)
+	b.resolve("attack", true)
+	check("lince no suma al ataque", b.slime_hp, 45 - 15)
+	b.resolve("fire", false)
+	check("lince fallo", b.pet_effect, 0)
+	b = make("lynx", 0)
+	b.resolve("fire", true)
+	check("lince huevo", b.pet_effect, 0)
+
+	# Unicornio: evita un golpe mortal una sola vez por combate.
+	for stage in [1, 2, 3]:
+		b = make("unicorn", stage)
+		b.hp = 12
+		b.resolve("attack", false)
+		var kept = [1, 10, 12][stage - 1]
+		check("unicornio fase %d salva" % stage, b.hp, kept)
+		check("unicornio fase %d efecto" % stage, b.pet_effect, kept)
+		check("unicornio fase %d daño real" % stage, b.enemy_damage, 12 - kept)
+		check("unicornio gastado", b.unicorn_ready(), false)
+	b.hp = 5
+	b.resolve("attack", false)
+	check("unicornio solo una vez", b.status(), "lost")
+	b.encounter(0)
+	check("unicornio vuelve en otro combate", b.unicorn_ready(), true)
+	b = make("unicorn", 3)
+	b.resolve("attack", false)
+	check("unicornio sin golpe mortal", b.pet_effect, 0)
+	check("unicornio sigue disponible", b.unicorn_ready(), true)
+	b = make("unicorn", 0)
+	b.hp = 5
+	b.resolve("attack", false)
+	check("unicornio huevo", b.status(), "lost")
+
+	# Pista de aventura: solo mascotas nacidas.
+	check("pista nacida", make("otter", 1).grants_hint(), true)
+	check("pista huevo", make("otter", 0).grants_hint(), false)
+	check("pista sin mascota", make("", -1).grants_hint(), false)
+
 	if failures == 0:
 		print("PASS")
 	quit(1 if failures > 0 else 0)

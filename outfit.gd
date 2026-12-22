@@ -137,8 +137,8 @@ func render():
 	for i in CLOAKS.size():
 		var item = CLOAKS[i]
 		var prefix = "√ " if p.owns(key,item) else ""
-		var chip = button(prefix+item.get_slice(" ",0),511+i*150,663,144,55,select.bind(item),item==selected)
-		chip.add_theme_font_size_override("font_size",19)
+		var chip = button(prefix+item.get_slice(" ",0),492+i*110,663,107,55,select.bind(item),item==selected)
+		chip.add_theme_font_size_override("font_size",16)
 		chip.add_theme_color_override("font_color",Color(game.Progress.CLOAK_COLOURS[i]))
 
 func apply_item():

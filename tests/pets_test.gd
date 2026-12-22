@@ -3,6 +3,8 @@ extends SceneTree
 
 const Progress = preload("res://progress.gd")
 const Battle = preload("res://battle.gd")
+const Nursery = preload("res://nursery.gd")
+const CompanionFx = preload("res://companion_fx.gd")
 const TMP = "user://pets_test_tmp.cfg"
 
 var failures = 0
@@ -54,7 +56,7 @@ func _init():
 	check(b0.pet_id == "" and b0.pet_stage == -1, "batalla sin mascota")
 
 	# Adopción.
-	check(not p.adopt("Ana", "unicorn"), "id inválido")
+	check(not p.adopt("Ana", "cat"), "id inválido")
 	check(p.adopt("Ana", "dragon"), "primer huevo")
 	check(p.gold("Ana") == 100, "primer huevo gratis")
 	check(p.active_pet("Ana") == "dragon" and p.pet_points("Ana", "dragon") == 0, "dragón activo con 0")
@@ -186,6 +188,44 @@ func _init():
 	f2.hp = 5
 	f2.resolve("attack", true)
 	check(f2.hp == 0 and f2.status() == "lost", "zorro no cura si muere")
+
+	# Familiares nuevos: adopción, crecimiento, evolución, guardado y combate.
+	var elements = {"otter":"water", "lynx":"lightning", "unicorn":"light"}
+	var NEW = "user://pets_test_new.cfg"
+	if FileAccess.file_exists(NEW):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(NEW))
+	var np = Progress.new(NEW)
+	for id in elements:
+		check(np.pet_element(id) == elements[id], "elemento de " + id)
+		var b = fight(np, "N" + id, id, 30)
+		check(b.pet_id == id and b.pet_stage == 3 and b.grants_hint(), "crece y evoluciona: " + id)
+	check(np.save() == OK, "guarda familiares nuevos")
+	var again = Progress.new(NEW)
+	check(again.load_error == OK, "recarga familiares nuevos")
+	for id in elements:
+		check(again.active_pet("N" + id) == id and again.pet_stage("N" + id, id) == 3, "persiste " + id)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(NEW))
+
+	# Las seis tienen arte, textos, hechizos con audio y animación.
+	check(Nursery.IDS.size() == 6, "seis mascotas")
+	for id in Nursery.IDS:
+		for stage in 4:
+			var tex = Nursery.icon(id, stage)
+			check(Rect2(Vector2.ZERO, tex.atlas.get_size()).encloses(tex.region), "región de %s fase %d" % [id, stage])
+		check(Nursery.NAMES.has(id) and Nursery.perk(id, 0) != "", "textos de " + id)
+		for word in Nursery.SPELLS.get(r.pet_element(id), [""]):
+			check(ResourceLoader.exists(Nursery.audio_path(word)), "audio de %s: %s" % [id, word])
+		for table in [CompanionFx.CUES, CompanionFx.COLOURS, CompanionFx.NAMES, CompanionFx.CUE_AT, CompanionFx.TEXT_AT]:
+			check(table.has(id), "animación de " + id)
+		for stage in [1, 2, 3]:
+			var b = Battle.new()
+			b.pet_id = id
+			b.pet_stage = stage
+			var fx = CompanionFx.new()
+			fx.setup(Nursery, b)
+			check(fx.pose != null and fx.rest != null, "pose de %s fase %d" % [id, stage])
+			fx.audio.free()
+			fx.free()
 
 	cleanup()
 	if failures == 0:

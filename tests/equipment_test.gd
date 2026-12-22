@@ -107,11 +107,16 @@ func _init():
 	check(q.load_error == OK and q.relics("Ana") == [0,1,2,3,4], "las reliquias persisten")
 
 	# Cada reliquia por separado, sobre los valores base: [ataque, defensa, maná].
-	var bonus = [[17,0,2], [15,1,2], [15,0,3], [18,0,2], [15,1,3]]
-	for zone in 5:
+	var bonus = [[17,0,2], [15,1,2], [15,0,3], [18,0,2], [15,1,3], [15,0,3], [18,0,2]]
+	for zone in 7:
 		b = Battle.new()
 		b.apply_kit({"weapon":"", "armor":"", "cape":"", "relics":[zone, zone]})
 		check([b.attack_damage, b.protection, b.max_mana] == bonus[zone] and b.mana == b.max_mana, "reliquia %d sin duplicar" % zone)
+
+	# Las siete juntas sobre los valores base.
+	b = Battle.new()
+	b.apply_kit({"weapon":"", "armor":"", "cape":"", "relics":[0,1,2,3,4,5,6]})
+	check(b.attack_damage == 23 and b.protection == 2 and b.max_mana == 5 and b.mana == 5, "siete reliquias")
 
 	# Sin la clave "relics" sigue funcionando.
 	b = Battle.new()

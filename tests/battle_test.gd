@@ -41,12 +41,13 @@ func run():
 	for i in 5: l.resolve("attack", false)
 	check(l.hp == 0 and l.status() == "lost" and not l.resolve("attack", true), "derrota")
 	check(not l.claim(p, "Perdedor") and p.gold("Perdedor") == 0, "sin claim al perder")
-	# Debilidades: 5 zonas x 7 elementos, con y sin bastón, al resolver y con fallo.
-	check(Battle.WEAKNESSES == [["earth"], ["lightning"], ["fire", "nature"], ["water", "ice"], ["light"]], "tabla de debilidades")
-	for z in 5:
+	# Debilidades: 7 zonas x 7 elementos, con y sin bastón, al resolver y con fallo.
+	check(Battle.WEAKNESSES == [["earth"], ["lightning"], ["fire", "nature"], ["water", "ice"], ["light"], ["lightning"], ["ice"]], "tabla de debilidades")
+	for z in 7:
 		for element in Battle.ELEMENTS:
 			var base = Battle.ELEMENTS[element][2]
 			var bonus = roundi(base * 0.5) if element in Battle.WEAKNESSES[z] else 0
+			if z==4 and element=="light": bonus = 30
 			for staff in [false, true]:
 				var w = Battle.new()
 				w.encounter(z)
@@ -80,5 +81,105 @@ func run():
 	check(not n.enemy_strikes and n.enemy_damage == 0, "raíces sin réplica")
 	check(n.resolve("nature", false) and n.slime_hp == 45 - 19 and n.hp == 48 and n.mana == 1, "naturaleza fallo")
 	check(n.enemy_strikes, "réplica al fallar")
+	test_zones()
+	test_guardians()
 	print("PASS" if failures == 0 else "FAIL")
 	quit(0 if failures == 0 else 1)
+
+func guardian(zone):
+	var g = Battle.new()
+	g.encounter(zone, true)
+	return g
+
+func test_zones():
+	var bosses = ["Venom Splash", "Boulder Bash", "Glacier Spikes", "Flame Breath", "Violet Storm", "Abyssal Surge", "Solar Flare"]
+	var names = {}
+	var hints = {}
+	for z in 7:
+		var boss = Battle.new()
+		boss.encounter(z)
+		check(boss.enemy_max == [45,60,75,90,105,120,135][z], "HP jefe z%d" % z)
+		check(boss.enemy_power() == bosses[z], "ataque jefe z%d" % z)
+		check(boss.guardian_hint() == "", "jefe sin pasiva z%d" % z)
+		boss.resolve("attack", false)
+		check(boss.guardian_event == "" and boss.hp == 60 - 12 - z and boss.slime_hp == boss.enemy_max, "jefe sin efecto z%d" % z)
+		var g = guardian(z)
+		check(g.enemy_max == 30 + z * 10, "HP guardián z%d" % z)
+		check(g.enemy_power() != "" and g.enemy_power() != bosses[z], "ataque guardián z%d" % z)
+		check(g.guardian_hint() != "" and g.guardian_hint().length() <= 48, "pista z%d" % z)
+		names[g.enemy_power()] = true
+		hints[g.guardian_hint()] = true
+		# La pasiva no altera el daño ni el maná del jugador.
+		g.resolve("fire", true)
+		check(g.slime_hp == maxi(g.enemy_max - g.damage("fire"), 0) and g.mana == 1, "daño y maná intactos z%d" % z)
+	check(names.size() == 7 and hints.size() == 7, "ataques y pasivas distintos")
+
+func test_guardians():
+	# 0: el fallo duele 2 más; el acierto no.
+	var g = guardian(0)
+	g.resolve("attack", false)
+	check(g.enemy_damage == 14 and g.guardian_event != "", "guardián 0 fallo")
+	g.resolve("attack", true)
+	check(g.enemy_damage == 5 and g.guardian_event == "", "guardián 0 reinicio")
+
+	# 1: cada tercer turno válido.
+	g = guardian(1)
+	for i in 2:
+		g.resolve("attack", true)
+		check(g.enemy_damage == 6 and g.guardian_event == "", "guardián 1 antes")
+	g.resolve("dance", true)
+	g.slime_hp = g.enemy_max # Que sobreviva para contraatacar.
+	g.resolve("attack", true)
+	check(g.enemy_damage == 9 and g.guardian_event != "", "guardián 1 tercer turno")
+
+	# 2: el frío del fallo se cobra en el siguiente contraataque.
+	g = guardian(2)
+	g.resolve("attack", false)
+	check(g.enemy_damage == 14 and g.guardian_event == "", "guardián 2 fallo")
+	g.resolve("heal", true)
+	check(g.enemy_damage == 0 and g.guardian_event == "", "guardián 2 curar conserva el frío")
+	g.resolve("attack", true)
+	check(g.enemy_damage == 9 and g.guardian_event != "", "guardián 2 frío")
+	g.resolve("attack", true)
+	check(g.enemy_damage == 7 and g.guardian_event == "", "guardián 2 consumido")
+
+	# 3: furia por debajo de la mitad (HP 60).
+	g = guardian(3)
+	g.resolve("attack", true)
+	check(g.enemy_damage == 8 and g.guardian_event == "", "guardián 3 sano")
+	g.slime_hp = 40
+	g.resolve("attack", true)
+	check(g.enemy_damage == 10 and g.guardian_event != "", "guardián 3 furia")
+
+	# 4: solo fallos consecutivos.
+	g = guardian(4)
+	g.resolve("attack", false)
+	g.resolve("attack", true)
+	g.resolve("attack", false)
+	check(g.enemy_damage == 16 and g.guardian_event == "", "guardián 4 alterno")
+	g.hp = 60 # Que la derrota no limite el daño medido.
+	g.resolve("attack", false)
+	check(g.enemy_damage == 20 and g.guardian_event != "", "guardián 4 sobrecarga")
+
+	# 5: recupera vida al fallar, sin pasar del máximo.
+	g = guardian(5)
+	g.resolve("attack", false)
+	check(g.slime_hp == 80 and g.guardian_event == "", "guardián 5 lleno")
+	g.slime_hp = 78
+	g.resolve("attack", false)
+	check(g.slime_hp == 80 and g.guardian_event.contains("+2"), "guardián 5 tope")
+	g.slime_hp = 40
+	g.resolve("attack", false)
+	check(g.slime_hp == 45 and g.guardian_event != "", "guardián 5 cura")
+
+	# 6: solo el primer contraataque; encounter() lo reinicia.
+	g = guardian(6)
+	g.resolve("heal", true)
+	check(g.guardian_event == "", "guardián 6 sin contraataque")
+	g.resolve("attack", true)
+	check(g.enemy_damage == 15 and g.guardian_event != "", "guardián 6 picado")
+	g.resolve("attack", true)
+	check(g.enemy_damage == 11 and g.guardian_event == "", "guardián 6 una vez")
+	g.encounter(6, true)
+	g.resolve("attack", true)
+	check(g.enemy_damage == 15, "guardián 6 reiniciado")

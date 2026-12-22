@@ -53,7 +53,9 @@ func shell(side,amount):
 		pts.append((v-Vector2(.5,.5))*region.size)
 		uv.append((region.position+v*region.size)/old_form.atlas.get_size())
 	var shake = sin(45*elapsed)*.065*elapsed
-	draw_set_transform(Vector2(836+side*amount*130,464+side*amount*147),shake+side*amount*.65)
+	# Los atlas tienen celdas de distinto tamaño: el huevo se dibuja siempre a 300 px.
+	var fit = 300.0/maxf(region.size.x,region.size.y)
+	draw_set_transform(Vector2(836+side*amount*130,464+side*amount*147),shake+side*amount*.65,Vector2(fit,fit))
 	draw_polygon(pts,PackedColorArray([Color(1,1,1,1-amount)]),uv,old_form.atlas)
 	if elapsed>.45 and amount<.95:
 		draw_polyline(pts.slice(0,6),Color(1,.88,.4,1-amount),4,true)

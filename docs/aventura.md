@@ -2,7 +2,7 @@
 
 **Diseño de referencia · 19 de diciembre de 2026**
 
-La versión jugable cubre las cinco regiones. Desde Adventure Map, elige una región y pulsa un destino. El aprendiz sigue el camino automáticamente. Las flechas recorren los destinos, Intro confirma y Escape vuelve. Continue avanza una parada. Cada reto desbloquea el paso siguiente. El diario muestra todos los encargos. En My Room elige una zona, prueba una pieza y pulsa Save. Wardrobe abre el probador.
+La versión jugable cubre las siete regiones. Desde Adventure Map, elige una región y pulsa un destino. El aprendiz sigue el camino automáticamente. Las flechas recorren los destinos, Intro confirma y Escape vuelve. Continue avanza una parada. Cada reto desbloquea el paso siguiente. El diario muestra todos los encargos. En My Room elige una zona, prueba una pieza y pulsa Save. Wardrobe abre el probador.
 
 El progreso se guarda por perfil en `adventure_v1`. Cada cofre requiere dos palabras distintas. Se guarda la primera junto con el acierto hasta abrir el cofre. Las partidas antiguas conservan el acierto aunque se desconozca la primera palabra. La tienda también habilita Ice Spell automáticamente para propietarios anteriores y nuevos. Un acierto gasta un punto de maná, inflige 18 de daño y bloquea la réplica de ese turno.
 
@@ -12,7 +12,7 @@ El aprendiz encuentra una pluma junto al sendero, sigue las pistas de una guarda
 
 ## 1. Mapa explorable
 
-Se conservan las cinco regiones, la niebla y el acceso actual a la aventura con 45 XP y un alias. Al elegir una región disponible se abre un mapa local. Hay que aceptar la misión, superar un dictado, abrir el cofre con dos palabras, superar otro dictado y vencer al guardián antes de llegar al jefe. Vencer al enemigo sigue abriendo la región siguiente. Las capas siguen dependiendo de la ortografía perfecta durante el combate.
+Se conservan las siete regiones, la niebla y el acceso actual a la aventura con 45 XP y un alias. Al elegir una región disponible se abre un mapa local. Hay que aceptar la misión, superar un dictado, abrir el cofre con dos palabras, superar otro dictado y vencer al guardián antes de llegar al jefe. Vencer al enemigo sigue abriendo la región siguiente. Las capas siguen dependiendo de la ortografía perfecta durante el combate.
 
 Para la primera versión se propone viajar por caminos entre puntos conectados. Con ratón o toque se elige un destino adyacente. Con flechas se selecciona el camino y con Intro se confirma. El avatar recorre el tramo con su capa y su mascota. Un contorno señala el destino y un rótulo indica su nombre. Escape vuelve al mapa regional.
 
@@ -92,7 +92,7 @@ Cada acierto mágico consume un punto de maná. Fuego causa 25 de daño, hielo c
 
 ## Debilidades elementales
 
-La ficha del enemigo indica qué magia le hace un 50 % más de daño base. El juego redondea la bonificación al entero más próximo, hacia arriba en los empates, y después suma el bastón y el dragón cuando corresponda. El botón ya incluye todas las bonificaciones. La línea inferior indica cuánto aporta la debilidad.
+La debilidad da un 50 % más de daño base salvo contra el dragón de amatista, que recibe 30 puntos adicionales de luz. El juego redondea la bonificación al entero más próximo, hacia arriba en los empates, y después suma el bastón y la mascota cuando corresponda. El botón ya incluye todas las bonificaciones. La línea inferior indica cuánto aporta la debilidad.
 
 | Enemigo | Debilidad | Daño sin equipo ni mascota |
 |---|---|---|
@@ -100,6 +100,8 @@ La ficha del enemigo indica qué magia le hace un 50 % más de daño base. El ju
 | Tower Goblin | Rayo | 45 |
 | Ice Golem | Fuego o naturaleza | 38 o 29 |
 | Fire Salamander | Agua o hielo | 24 o 27 |
-| Amethyst Dragon | Luz | 18 |
+| Amethyst Dragon | Luz | 42 |
+| Abyssal Serpent | Rayo | 45 |
+| Solar Gryphon | Hielo | 27 |
 
 La ventaja solo aumenta el daño. Los efectos de curación, protección y congelación se mantienen.

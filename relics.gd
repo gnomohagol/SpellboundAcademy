@@ -1,8 +1,8 @@
 extends RefCounted
 
-const NAMES = ["Briar Bracer","Tower Pauldron","Glacier Pendant","Ember Belt","Midnight Crown"]
-const BONUS = ["+2 attack","+1 defence","+1 mana","+3 attack","+1 defence  ·  +1 mana"]
-const GEMS = ["69f389","99bdff","51edff","ff7136","dc91ff"]
+const NAMES = ["Briar Bracer","Tower Pauldron","Glacier Pendant","Ember Belt","Midnight Crown","Tidal Pearl","Sun Sigil"]
+const BONUS = ["+2 attack","+1 defence","+1 mana","+3 attack","+1 defence  ·  +1 mana","+1 mana","+3 attack"]
+const GEMS = ["69f389","99bdff","51edff","ff7136","dc91ff","53ffec","ffbd41"]
 const GOLD = Color("ffc957")
 const RIM = Color("51253b")
 
@@ -57,3 +57,14 @@ static func wear(d):
 		plate(d,[-46,9,-53,-31,-25,-14,-19,-39,0,-19,20,-42,28,-15,52,-29,43,10,0,16],Color("bc7026"))
 		d.draw_line(Vector2(-43,2),Vector2(41,2),Color("fff594"),5,true)
 		jewel(d,4,10)
+
+	if 5 in items:
+		d.draw_set_transform_matrix(pose.torso*Transform2D(0,Vector2(-35,-109 if short else -174)))
+		d.draw_arc(Vector2(0,-2),15,0,PI,20,GOLD,3,true)
+		jewel(d,5,8)
+	if 6 in items:
+		d.draw_set_transform_matrix(pose.torso*Transform2D(0,Vector2(-28,-158 if short else -232)))
+		for i in 8:
+			var ray = Vector2.from_angle(i*PI/4)
+			d.draw_line(ray*10,ray*18,GOLD,4,true)
+		jewel(d,6,9)

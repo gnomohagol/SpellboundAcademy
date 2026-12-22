@@ -89,3 +89,7 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 
 - 2026-12-22 · Claude en claude/pergaminos (desde codex/retos-en-orden). Nombres de zona y carteles en pergamino (tools/parchment_art.py) y botones de madera con filigrana recortada de art/academy.png (tools/wood_art.py). El estilo común está en heraldry.gd. tests/realm_test.gd falla en la comprobación de next_stop() también en la base 023c336: pendiente de revisar.
 - 2026-12-22 · Claude en claude/pergaminos. Corregido el bloqueo al guardar el nombre en la web: sin hilos, el Thread de la voz no terminaba nunca. enrolment.gd y coach.gd ya no sintetizan voz en la web. realm_test pasa sola; falla en test.sh por el estado que dejan las pruebas anteriores.
+
+## Beta de siete regiones
+
+Codex y Claude añadieron niebla progresiva, dos rutas, guardianes con habilidades y tres mascotas con poderes y pistas. La prueba frontier_test verifica el daño indicado y aplicado al dragón con luz, bastón y lince.

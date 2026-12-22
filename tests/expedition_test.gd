@@ -61,7 +61,7 @@ func run():
 	assert(scene.phase=="won" and game.progress.cleared(game.profile)==1)
 	assert(not game.progress.owns(game.profile,"Leaf Cloak"))
 	scene.world()
-	for i in 5:
+	for i in 7:
 		game.put("model",i%4)
 		scene.visit(i)
 		assert(scene.phase=="intro" and scene.zone==i)
@@ -90,8 +90,8 @@ func run():
 		assert(shop.doll.kit.cape==item)
 	await capture("cloaks")
 	var saved = game.Progress.new(game.SAVE)
-	assert(saved.cleared("Ensayo")==5 and saved.cleared("Nuevo")==0)
-	assert(saved.equipped("Ensayo","cape")=="Twilight Cloak")
+	assert(saved.cleared("Ensayo")==7 and saved.cleared("Nuevo")==0)
+	assert(saved.equipped("Ensayo","cape")=="Solar Cloak")
 	assert(not saved.owns("Nuevo","Leaf Cloak"))
 	game.voice.stop()
 	await create_timer(.4).timeout

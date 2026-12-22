@@ -5,9 +5,12 @@ const POSES = {
 	"dragon":[Rect2(35,112,293,302),Rect2(373,63,374,353),Rect2(769,0,470,436)],
 	"owl":[Rect2(24,498,315,226),Rect2(356,471,389,295),Rect2(761,440,488,351)],
 	"fox":[Rect2(23,875,308,273),Rect2(345,832,391,330),Rect2(741,803,511,391)]}
-const CUES = {"dragon":preload("res://ceremony/nature_power.wav"),"owl":preload("res://ceremony/ice_power.wav"),"fox":preload("res://ceremony/fire_power.wav")}
-const COLOURS = {"dragon":Color("9eff67"),"owl":Color("97edff"),"fox":Color("ffbf51")}
-const NAMES = {"dragon":"Wild Vines","owl":"Frost Ward","fox":"Healing Flame"}
+const CUES = {"dragon":preload("res://ceremony/nature_power.wav"),"owl":preload("res://ceremony/ice_power.wav"),"fox":preload("res://ceremony/fire_power.wav"),"otter":preload("res://ceremony/spell_water.wav"),"lynx":preload("res://ceremony/spell_lightning.wav"),"unicorn":preload("res://ceremony/spell_heal.wav")}
+const COLOURS = {"dragon":Color("9eff67"),"owl":Color("97edff"),"fox":Color("ffbf51"),"otter":Color("5fd6e8"),"lynx":Color("cda0ff"),"unicorn":Color("ffe58a")}
+const NAMES = {"dragon":"Wild Vines","owl":"Frost Ward","fox":"Healing Flame","otter":"Tidal Gift","lynx":"Storm Claws","unicorn":"Guardian Light"}
+# Momento del sonido y de la cifra flotante. El unicornio coincide con el golpe (1.53).
+const CUE_AT = {"dragon":.27,"owl":1.02,"fox":1.18,"otter":.45,"lynx":.18,"unicorn":1.30}
+const TEXT_AT = {"dragon":.72,"owl":1.36,"fox":1.51,"otter":1.05,"lynx":.80,"unicorn":1.53}
 const DURATION = 2.25
 var kind = ""
 var age = 0
@@ -34,10 +37,13 @@ func setup(nursery,fight):
 	age = fight.pet_stage
 	if age<=0: return
 	rest = nursery.icon(kind,age)
-	pose = AtlasTexture.new()
-	pose.atlas = CAST
-	pose.region = POSES[kind][age-1]
-	pose.filter_clip = true
+	# Los familiares nuevos no tienen pose de lanzamiento: usan su retrato.
+	pose = rest
+	if POSES.has(kind):
+		pose = AtlasTexture.new()
+		pose.atlas = CAST
+		pose.region = POSES[kind][age-1]
+		pose.filter_clip = true
 	show()
 
 func begin(value):
@@ -49,7 +55,7 @@ func tick(now,seconds):
 	if not visible: return
 	clock = now
 	elapsed = seconds
-	if amount>0 and not cue_played and elapsed >= {"dragon":.27,"owl":1.02,"fox":1.18}[kind]:
+	if amount>0 and not cue_played and elapsed >= CUE_AT[kind]:
 		cue_played = true
 		audio.stream = CUES[kind]
 		audio.play()
@@ -139,6 +145,52 @@ func fire(t):
 		for axis in [Vector2.RIGHT,Vector2.UP]:
 			draw_line(pos-axis*r,pos+axis*r,Color("fff3a4"),r*.48,true)
 
+func water(p,t):
+	var end = Vector2(448,431)
+	for i in 26:
+		var u = (t-.45-i*.025)/.62
+		if u<=0 or u>=1: continue
+		var q = p.lerp(end,u)-Vector2(0,110*sin(u*PI)-16*sin(u*14+i))
+		var r = (5+i%6)*sin(PI*u)+3
+		halo(q,r*2.4,Color("3fc8ff"))
+		draw_circle(q,r,Color("9eeeff"))
+		draw_circle(q-Vector2(r,r)*.3,r*.28,Color.WHITE)
+	var ring = clampf((t-1.0)/.55,0,1)
+	if ring>0 and ring<1:
+		for j in 3:
+			draw_arc(end+Vector2(0,110-j*65),95*sin(PI*ring)+j*8,0,TAU,60,Color("7fe9ff",1-ring),5,true)
+
+func storm(p,t):
+	var u = clampf((t-.18)/.45,0,1)
+	if u<=0 or t>1.2: return
+	var end = Vector2(1230,461)
+	var fade = 1-smoothstep(.85,1.2,t)
+	for branch in 3:
+		var line = PackedVector2Array([p])
+		for i in range(1,19):
+			var k = i/18.0
+			var noise = sin(i*2.47+floor(t*20)*1.87+branch*5.13)
+			line.append(p.lerp(end,k*u)+Vector2(0,(noise*36+42*(branch-1))*sin(PI*k)))
+		draw_polyline(line,Color("903dff",.45*fade),18,true)
+		draw_polyline(line,Color("e3a5ff",fade),6,true)
+		draw_polyline(line,Color(1,1,1,fade),2,true)
+	if u>=1:
+		halo(end,110*fade,Color("c57bff"))
+		for i in 3:
+			var claw = end+Vector2(-55+i*48,-70)
+			draw_line(claw,claw+Vector2(-42,135)*smoothstep(.62,.9,t),Color(1,.95,1,fade),9,true)
+
+func light(t):
+	var v = smoothstep(1.15,1.5,t)*(1-smoothstep(1.85,2.2,t))
+	if v<.025: return
+	var centre = Vector2(448,431)
+	halo(centre,190*v,Color("ffd95c"))
+	for j in 2:
+		draw_arc(centre,(135+j*24)*v,0,TAU,90,Color("fff2b0",v),6-j*2,true)
+	for i in 14:
+		var dir = Vector2.from_angle(TAU*i/14.0+t*.7)
+		draw_line(centre+dir*150*v,centre+dir*(185+28*(i%2))*v,Color("fff6c9",v),5,true)
+
 func _draw():
 	if age<=0: return
 	var t = elapsed if amount>0 else 4.0
@@ -161,6 +213,19 @@ func _draw():
 			pos += Vector2(81*motion,17-133*motion+3*sin(clock*4))
 			angle = -.32*sin(TAU*u)
 			if u>.54 and u<.96: facing = -1.0
+		"otter":
+			var u = clampf((t-.25)/1.0,0,1)
+			motion = sin(PI*u)
+			pos += Vector2(48*motion,9-92*motion+4*sin(clock*4))
+			angle = .26*sin(TAU*u)
+		"lynx":
+			motion = smoothstep(.02,.3,t)*(1-smoothstep(.85,1.3,t))
+			pos += Vector2(105*motion,11-78*motion+2*sin(clock*3))
+			angle = -.14*motion
+		"unicorn":
+			motion = smoothstep(.95,1.4,t)*(1-smoothstep(1.8,2.2,t))
+			pos += Vector2(58*motion,5-105*motion+5*sin(clock*3))
+			angle = -.12*motion
 	draw_set_transform(Vector2(148,592),0,Vector2(1,.17))
 	draw_circle(Vector2.ZERO,73-30*motion,Color("122a2690"))
 	draw_set_transform(Vector2.ZERO)
@@ -176,11 +241,14 @@ func _draw():
 		"dragon": nature(pos,t)
 		"owl": ice(t)
 		"fox": fire(t)
-	var onset = {"dragon":.72,"owl":1.36,"fox":1.51}[kind]
+		"otter": water(pos,t)
+		"lynx": storm(pos,t)
+		"unicorn": light(t)
+	var onset = TEXT_AT[kind]
 	var k = clampf((t-onset)/.66,0,1)
 	if k<=0 or k>=1: return
-	var point = Vector2(1210,267) if kind=="dragon" else Vector2(665,263)
+	var point = Vector2(1210,267) if kind in ["dragon","lynx"] else Vector2(665,263)
 	point.y -= k*50
-	var text = {"dragon":"−%d HP","owl":"Blocked %d","fox":"+%d HP"}[kind] % amount
+	var text = {"dragon":"−%d HP","owl":"Blocked %d","fox":"+%d HP","otter":"+%d mana","lynx":"−%d HP","unicorn":"Saved! %d HP"}[kind] % amount
 	draw_string_outline(ThemeDB.fallback_font,point-Vector2(148,0),text,HORIZONTAL_ALIGNMENT_CENTER,296,36,9,Color("112637"))
 	draw_string(ThemeDB.fallback_font,point-Vector2(148,0),text,HORIZONTAL_ALIGNMENT_CENTER,296,36,COLOURS[kind])

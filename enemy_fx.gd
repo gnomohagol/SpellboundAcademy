@@ -4,8 +4,8 @@ const CONTACT = 1.53
 const END = 1.98
 const CAST = preload("res://art/enemy_cast.png")
 const REGIONS = [Rect2(),Rect2(64,9,487,580),Rect2(595,81,648,504),Rect2(2,740,582,482),Rect2(587,590,661,662)]
-const CUES = [preload("res://ceremony/venom_attack.wav"),preload("res://ceremony/boulder_attack.wav"),preload("res://ceremony/glacier_attack.wav"),preload("res://ceremony/flame_attack.wav"),preload("res://ceremony/storm_attack.wav")]
-const TINT = [Color("b1fb36"),Color("f7ad5b"),Color("75ecff"),Color("ff7321"),Color("dd89ff")]
+const CUES = [preload("res://ceremony/venom_attack.wav"),preload("res://ceremony/boulder_attack.wav"),preload("res://ceremony/glacier_attack.wav"),preload("res://ceremony/flame_attack.wav"),preload("res://ceremony/storm_attack.wav"),preload("res://ceremony/spell_water.wav"),preload("res://ceremony/spell_light.wav")]
+const TINT = [Color("b1fb36"),Color("f7ad5b"),Color("75ecff"),Color("ff7321"),Color("dd89ff"),Color("4efff2"),Color("ffe07a")]
 var audio = AudioStreamPlayer.new()
 var zone = 0
 var active = false
@@ -94,12 +94,17 @@ func draw_foe(canvas,area,normal,region,span,hit,shrink,bob,optional=false):
 			casting = active and age>.86 and age<1.79
 			size_px = Vector2(461,440)
 			origin = base+Vector2(-124,-269)
+		5,6:
+			base.x -= (120 if area==5 else 185)*force
+			base.y -= 24*force+16*breathing
+			tilt = -.18*force
+			origin = base+Vector2(-106,-241)
 	canvas.draw_set_transform(Vector2(base.x,588),0,Vector2(1,.17))
 	canvas.draw_circle(Vector2.ZERO,178*shrink,Color("102c2280"),true,-1,true)
 	if optional:
 		casting = false
 		size_px = region.size*(365.0/maxf(region.size.x,region.size.y))
-		if area in [3,4]: base.y -= 56+15*sin(bob*4)
+		if area in [3,4,6]: base.y -= 56+15*sin(bob*4)
 	elif not casting: size_px = Vector2(span,span)
 	var scale_xy = Vector2(1+squash+.12*hit,1-squash-.16*hit+.009*breathing)
 	if shrink>.01:
@@ -205,6 +210,20 @@ func _draw():
 		2: frost()
 		3: breath()
 		4: lightning()
+		5,6:
+			var progress = smoothstep(.94,CONTACT,age)
+			var col = TINT[zone]
+			for i in 18:
+				var u = clampf(progress-i*.022,0,1)
+				var p = origin.lerp(target,u)
+				if zone==5: p.y += 65*sin(u*TAU*1.5)
+				var strength = window(.79,1.05,1.5,1.72)*(1-i*.045)
+				draw_circle(p,41*strength,Color(col,.3))
+				if zone==5: draw_arc(p,32*strength,age*9,age*9+4,20,col,4,true)
+				else:
+					var v = Vector2.from_angle(age*9+i)*54*strength
+					draw_line(p-v,p+v,col,5,true)
+				draw_circle(p,12*strength,Color.WHITE)
 	var u = (age-CONTACT)/.44
 	if u<=0 or u>=1: return
 	glow(target,91*sin(u*PI),TINT[zone])

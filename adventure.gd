@@ -2,15 +2,18 @@ extends Control
 
 const Relics = preload("res://relics.gd")
 const Heraldry = preload("res://heraldry.gd")
-const NPC = ["Ranger Ivy","Librarian Finn","Cartographer Ada","Smith Flint","Astronomer Luna"]
-const QUEST = ["The Lost Feather","Missing Pages","Across the Ice","Light the Braziers","Fallen Stars"]
-const TASK = ["Find the feather by the river, then search the oak.","Find a page in the archives and one on the stairs.","Mark the three trail signs.","Light both braziers with a spelling charm.","Collect the three star fragments."]
+const NPC = ["Ranger Ivy","Librarian Finn","Cartographer Ada","Smith Flint","Astronomer Luna","Diver Pearl","Captain Skye"]
+const QUEST = ["The Lost Feather","Missing Pages","Across the Ice","Light the Braziers","Fallen Stars","The Lost Pearl","Wings of Dawn"]
+const TASK = ["Find the feather by the river, then search the oak.","Find a page in the archives and one on the stairs.","Mark the three trail signs.","Light both braziers with a spelling charm.","Collect the three star fragments.","Recover the three pearls of the tide.","Gather three feathers of sunlight."]
 const CLUE = ["Follow the fireflies to the hollow oak.","Look for an upside-down rune on the stairs.","Follow the footprints to the ice cave.","Look for sparks at the lava vent.","Find the moon-shaped shadow on the balcony."]
-const SPOTS = [["Riverbank","Hollow Oak","Stone Bridge"],["Archives","Spiral Stairs","Bell Tower"],["Frozen Lake","Ice Cave","Snowy Pass"],["West Brazier","Lava Vent","East Brazier"],["Observatory","Balcony","Moon Garden"]]
-const NEED = [3,3,7,5,7]
-const GIFTS = ["Acorn Lamp","Star Tapestry","Snowflake Rug","Obsidian Egg","Midnight Canopy","Owl Portrait","Floating Books","Framed Map","Copper Lantern","Moon Rug"]
+const SPOTS = [["Riverbank","Hollow Oak","Stone Bridge"],["Archives","Spiral Stairs","Bell Tower"],["Frozen Lake","Ice Cave","Snowy Pass"],["West Brazier","Lava Vent","East Brazier"],["Observatory","Balcony","Moon Garden"],["Coral Arch","Pearl Vault","Tide Shrine"],["Wind Gate","Cloud Spire","Sun Altar"]]
+const NEED = [3,3,7,5,7,7,7]
+const GIFTS = ["Acorn Lamp","Star Tapestry","Snowflake Rug","Obsidian Egg","Midnight Canopy","Owl Portrait","Floating Books","Framed Map","Copper Lantern","Moon Rug","Pearl Lamp","Sun Canopy","Coral Orb","Dawn Rug"]
+# Keep the original ten decoration IDs stable in saved rooms.
+const CHESTS = [0,1,2,3,4,10,11]
+const REWARDS = [5,6,7,8,9,12,13]
 const SLOTS = ["Bedside","Wall","Floor","Shelf","Bed"]
-const SLOT = [0,1,2,3,4,1,3,1,0,2]
+const SLOT = [0,1,2,3,4,1,3,1,0,2,0,4,3,2]
 const PTS = [Vector2(230,455),Vector2(615,275),Vector2(600,600),Vector2(1020,455),Vector2(1400,275),Vector2(1400,588)]
 const ROUTE = [0,1,2,3,5,4]
 const LINKS = [[0,1],[1,2],[2,3],[3,5],[5,4]]
@@ -123,22 +126,23 @@ func _draw():
 	if mode=="journal":
 		draw_texture_rect(preload("res://art/land.png"),Rect2(Vector2.ZERO,size),false)
 	else:
-		if z==0: draw_texture_rect(f.BACK,Rect2(Vector2.ZERO,size),false)
-		else: draw_texture_rect_region(f.SCENES,Rect2(Vector2.ZERO,size),f.region(f.SCENES))
+		f.landscape(self)
 	draw_rect(Rect2(Vector2.ZERO,size),Color("08182850"))
 	if mode!="trail" or walking: return
 	for link in LINKS:
+		if not revealed(link[1]): continue
 		var a = PTS[link[0]]
 		var b = PTS[link[1]]
 		draw_line(a,b,Color("2d1f24bb"),12,true)
 		draw_dashed_line(a,b,Color("ffe7a0"),5,14,true,true)
+	if not revealed(2): return
 	for j in 9:
 		var point = PTS[2]+Vector2.from_angle(j*2.4)*(90+j*6)
 		draw_circle(point,9,Color("fff0a543"))
 		draw_circle(point,4,Color("fff4b0"))
 
 func explore(index):
-	if index<0 or index>4 or index>g.progress.cleared(g.profile) or g.stat("xp")<45 or g.stat("alias","")=="": return
+	if index<0 or index>=QUEST.size() or index>g.progress.cleared(g.profile) or g.stat("xp")<45 or g.stat("alias","")=="": return
 	z = index
 	f.zone = z
 	trail()
@@ -167,6 +171,25 @@ func can_visit(i):
 	var index = ROUTE.find(i)
 	return index>=0 and index<=frontier() and abs(index-ROUTE.find(current_stop()))<=1
 
+func revealed(i):
+	return ROUTE.find(i)<=frontier()
+
+func add_mist():
+	if revealed(4): return
+	var sheet = ColorRect.new()
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.size = size
+	sheet.material = ShaderMaterial.new()
+	sheet.material.shader = preload("res://art/trail_mist.gdshader")
+	var points = PackedVector2Array()
+	for i in ROUTE:
+		points.append(world.tile_center(world.stop_tiles[i]) if walking else PTS[i])
+	sheet.material.set_shader_parameter("lights",points)
+	sheet.material.set_shader_parameter("known",frontier()+1)
+	sheet.material.set_shader_parameter("traveller",Vector2(-900,-900))
+	add_child(sheet)
+	if walking: world.mist = sheet
+
 func next_stop():
 	return ROUTE[min(frontier(),ROUTE.find(current_stop())+1)]
 
@@ -184,6 +207,7 @@ func trail():
 		stops = world.stops.duplicate()
 	else:
 		trail_graph()
+	add_mist()
 	panel(414,26,844,91)
 	txt(f.PLACES[z],414,26,844,91,36)
 	btn("‹  World map",42,36,236,f.world)
@@ -213,6 +237,7 @@ func trail_graph():
 	for i in 5:
 		var p = PTS[i]
 		var b = btn(names[i],p.x-154,p.y-36,308,travel.bind(i,hero),i==here)
+		b.visible = revealed(i)
 		b.disabled = not can_visit(i)
 		Heraldry.scroll(b)
 		stops.append(b)
@@ -222,8 +247,8 @@ func trail_graph():
 
 func side_battle_button():
 	var wild = AtlasTexture.new()
-	wild.atlas = f.REALM
-	wild.region = f.WILD_RECTS[z]
+	wild.atlas = f.EXTRA if z>=5 else f.REALM
+	wild.region = f.foe_rect(true)
 	var creature = g.place(TextureButton.new(),1325,385,176,160,self)
 	creature.ignore_texture_size = true
 	creature.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
@@ -231,9 +256,11 @@ func side_battle_button():
 	creature.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	creature.focus_mode = FOCUS_NONE
 	creature.tooltip_text = "Guardian · "+f.WILD[z]
+	creature.visible = revealed(5)
 	creature.disabled = not can_visit(5)
 	creature.pressed.connect(travel.bind(5,trail_hero))
 	stops.append(btn(f.WILD[z],1235,552,345,travel.bind(5,trail_hero)))
+	stops[5].visible = revealed(5)
 	stops[5].disabled = not can_visit(5)
 	if current_stop()==5: stops[5].grab_focus()
 	Heraldry.scroll(stops[5])
@@ -290,7 +317,7 @@ func dialog(title,detail):
 
 func talk():
 	dialog(NPC[z]+"   ·   "+QUEST[z],TASK[z])
-	txt("Reward   ·   "+GIFTS[z+5],300,465,1072,60,25)
+	txt("Reward   ·   "+GIFTS[REWARDS[z]],300,465,1072,60,25)
 	if region().get("done",false): btn("Visit my room",902,573,480,room)
 	elif not region().get("accepted",false): btn("Accept quest",902,573,480,accept,true)
 	elif region().get("marks",0)==NEED[z]: btn("Collect reward",902,573,480,claim,true)
@@ -301,7 +328,7 @@ func accept():
 
 func claim():
 	if not region().get("accepted",false) or region().get("marks",0)!=NEED[z] or region().get("done",false): return
-	if save_change("done",true): reward(z+5)
+	if save_change("done",true): reward(REWARDS[z])
 
 func show_treasure():
 	page("dialog")
@@ -315,13 +342,13 @@ func show_treasure():
 	txt(Relics.NAMES[z],642,293,762,75,44)
 	txt(Relics.BONUS[z]+"   ·   Equipped",642,376,762,60,30,"9df5c8")
 	txt("Your bonuses stack with your other gear.",642,456,762,49,22,"e3ecff")
-	txt(GIFTS[z]+" added to My Room",642,521,762,48,24)
+	txt(GIFTS[CHESTS[z]]+" added to My Room",642,521,762,48,24)
 	btn("‹  Trail",673,613,280,trail)
 	btn("Visit my room",992,613,360,room,true)
-	selected_slot = SLOT[z]
+	selected_slot = SLOT[CHESTS[z]]
 
 func reward(id):
-	if id<5:
+	if id in CHESTS:
 		show_treasure()
 		f.effects.stream = preload("res://ceremony/chimes.wav")
 		f.effects.play()
@@ -357,11 +384,25 @@ func start_quiz(kind):
 	entry.max_length = 32
 	Heraldry.field(entry)
 	entry.text_submitted.connect(answer)
+	var pet = g.progress.active_pet(g.profile)
+	var rank = g.progress.pet_stage(g.profile,pet)
+	if rank>0:
+		picture(g.nursery.icon(pet,rank),286,378,120,115)
+		var clue = txt("",433,484,805,54,24)
+		var help = btn("Pet hint",1263,394,175,func():
+			var word = target.word
+			var count = mini(rank,word.length()-1)
+			clue.text = game_hint(word,count)
+			entry.grab_focus())
+		help.tooltip_text = g.nursery.display_name(pet)
 	btn("‹  Trail",260,607,231,trail)
 	btn("Repeat",510,607,230,listen)
 	btn("Hear a sentence",759,607,335,listen.bind("sentence"))
 	btn("Cast",1113,607,271,func(): answer(entry.text),true)
 	listen()
+
+func game_hint(word,count):
+	return word.left(count)+"  "+"_ ".repeat(word.length()-count)+"   ·   %d letters" % word.length()
 
 func listen(kind="word"):
 	f.sound.stream = load("res://voice/%s_%s.wav" % [target.word,kind])
@@ -394,7 +435,7 @@ func answer(value):
 			data["marks"] = data.get("marks",0)|(2&NEED[z])
 		state[str(z)] = data
 		if not commit(): return
-		if n==2: reward(z)
+		if n==2: reward(CHESTS[z])
 		else: start_quiz("chest")
 
 func journal():
@@ -403,18 +444,18 @@ func journal():
 	txt("Quest Journal",390,62,890,72,40)
 	btn("‹  Back",162,62,202,back)
 	btn("My Room",1290,62,220,room)
-	for i in 5:
-		var y = 163+141*i
+	for i in QUEST.size():
+		var y = 139+106*i
 		var r = state.get(str(i),{})
 		var accessible = g.stat("xp")>=45 and g.stat("alias","")!="" and i<=g.progress.cleared(g.profile)
-		panel(158,y,1356,128)
-		txt(QUEST[i]+"   ·   "+f.PLACES[i],180,y+8,994,52,26)
-		txt(objective(i) if accessible else ("Earn 45 XP and choose your name." if i==0 else "Defeat the "+f.FOES[i-1]+" to enter."),180,y+61,994,50,21,"d4f1e4")
+		panel(158,y,1356,100)
+		txt(QUEST[i]+"   ·   "+f.PLACES[i],180,y,994,48,24)
+		txt(objective(i) if accessible else ("Earn 45 XP and choose your name." if i==0 else "Defeat the "+f.FOES[i-1]+" to enter."),180,y+43,994,46,20,"d4f1e4")
 		if accessible:
 			var opened = r.get("hits",0)==2
-			btn("Explore   ·   "+("1/1" if opened else "0/1")+" chest",1170,y+12,308,explore.bind(i))
-			txt(Relics.BONUS[i] if opened else "Secret chest",1160,y+84,328,34,19,"9df5c8" if opened else "e3c18d")
-		else: txt("Locked",1170,y+28,308,72)
+			btn("Explore   ·   "+("1/1" if opened else "0/1")+" chest",1170,y+6,308,explore.bind(i)).size.y = 51
+			txt(Relics.BONUS[i] if opened else "Secret chest",1160,y+57,328,34,18,"9df5c8" if opened else "e3c18d")
+		else: txt("Locked",1170,y+12,308,72)
 
 func back():
 	match mode:
@@ -440,9 +481,12 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		back()
 
+func gift_region(id):
+	return CHESTS.find(id) if id in CHESTS else REWARDS.find(id)
+
 func owns(id):
-	var r = state.get(str(id%5),{})
-	return r.get("hits",0)==2 if id<5 else r.get("done",false)
+	var r = state.get(str(gift_region(id)),{})
+	return r.get("hits",0)==2 if id in CHESTS else r.get("done",false)
 
 func room():
 	preview = state.get("room",{}).get(str(selected_slot),-1) if visible else g.stat("adventure_v1",{}).get("room",{}).get(str(selected_slot),-1)
@@ -486,7 +530,7 @@ func render_room():
 	for id in GIFTS.size():
 		if SLOT[id]!=selected_slot: continue
 		if owns(id): btn(GIFTS[id],x,845,490,try_item.bind(id),preview==id)
-		else: txt(("Chest" if id<5 else "Quest")+" · "+f.PLACES[id%5],x,845,490,72,21,"ded2ba")
+		else: txt(("Chest" if id in CHESTS else "Quest")+" · "+f.PLACES[gift_region(id)],x,845,490,72,21,"ded2ba")
 		x += 528
 
 func draw_chest(opened):
@@ -517,6 +561,13 @@ func draw_decor():
 		var id = preview if i==selected_slot else layout.get(str(i),-1)
 		if id<0 or id>=GIFTS.size() or not owns(id) or SLOT[id]!=i: continue
 		match id:
+			10,12:
+				var p = Vector2(472,410) if id==10 else Vector2(1501,350)
+				draw_circle(p,51,dark)
+				draw_circle(p,42,Color("3bcdda" if id==10 else "ff8869"))
+				draw_circle(p-Vector2(7,8),29,Color("ccfff6"))
+				draw_arc(p,48,0,TAU,48,gold,5)
+				star(p,25,Color.WHITE)
 			0,8:
 				var p = Vector2(472,438)
 				for r in range(120,35,-4): draw_circle(p,r,Color("ffb64b07"))
@@ -544,13 +595,14 @@ func draw_decor():
 						if id==1: star(p,12,gold)
 						else: draw_circle(p,8,dark)
 					draw_polyline(pts,gold if id==1 else dark,4,true)
-			2,9:
+			2,9,13:
 				draw_set_transform(Vector2(874,690),0,Vector2(1,.21))
 				draw_circle(Vector2.ZERO,296,dark)
 				draw_circle(Vector2.ZERO,284,gold)
 				draw_circle(Vector2.ZERO,275,Color("316783") if id==2 else Color("503e7a"))
 				draw_arc(Vector2.ZERO,240,0,TAU,90,gold,5,true)
-				if id==2: star(Vector2.ZERO,200,Color.WHITE)
+				if id==13: star(Vector2.ZERO,218,gold)
+				elif id==2: star(Vector2.ZERO,200,Color.WHITE)
 				else:
 					draw_circle(Vector2.ZERO,156,gold)
 					draw_circle(Vector2(60,-28),141,Color("503e7a"))
@@ -565,7 +617,7 @@ func draw_decor():
 				for k in 3:
 					draw_rect(Rect2(1430+10*sin(k*4),313+28*k,139,23),[Color("236d69"),Color("a33c50"),Color("573f83")][k])
 					draw_line(Vector2(1448,323+28*k),Vector2(1552,323+28*k),gold,4)
-			4:
-				draw_colored_polygon(PackedVector2Array([Vector2(0,323),Vector2(197,196),Vector2(398,323),Vector2(375,405),Vector2(204,347),Vector2(0,407)]),Color("452c73"))
+			4,11:
+				draw_colored_polygon(PackedVector2Array([Vector2(0,323),Vector2(197,196),Vector2(398,323),Vector2(375,405),Vector2(204,347),Vector2(0,407)]),Color("452c73" if id==4 else "b75d24"))
 				for k in 7: star(Vector2(31+53*k,330-52*sin(k*PI/6)),12,gold)
 				draw_line(Vector2(0,323),Vector2(398,323),gold,6)

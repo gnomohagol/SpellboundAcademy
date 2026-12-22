@@ -90,7 +90,7 @@ func _ready():
 	Heraldry.field(line)
 	line.text_submitted.connect(check)
 	line.hide()
-	pet_badge = label("",34,160,480,53,22,self)
+	pet_badge = label("",34,160,480,53,17,self)
 	pet_badge.add_theme_stylebox_override("normal",Heraldry.paper(Heraldry.SCROLL,34))
 	add_child(hero_view)
 	add_child(foe_fx)
@@ -102,20 +102,33 @@ func _ready():
 	world_panel.hide()
 	hide()
 
-const PLACES = ["Enchanted Forest","Ruined Tower","Crystal Glacier","Ash Volcano","Midnight Castle"]
-const WILD = ["Forest Spider","Skeleton Guard","Frost Wolf","Lava Bat","Shadow Wraith"]
+const PLACES = ["Enchanted Forest","Ruined Tower","Crystal Glacier","Ash Volcano","Midnight Castle","Sunken Temple","Sky Citadel"]
+const WILD = ["Forest Spider","Skeleton Guard","Frost Wolf","Lava Bat","Shadow Wraith","Coral Crab","Storm Falcon"]
 const WILD_RECTS = [Rect2(843,51,400,310),Rect2(28,391,374,394),Rect2(414,400,414,380),Rect2(835,413,416,302),Rect2(12,803,391,425)]
 const REALM = preload("res://art/realm.png")
 var skirmish = false
 
+const EXTRA = preload("res://art/frontier.png")
+const VISTAS = [preload("res://art/temple.png"),preload("res://art/citadel.png")]
+
+func foe_rect(guardian):
+	if zone<5: return WILD_RECTS[zone] if guardian else (region(MONSTERS) if zone>0 else Rect2(887,0,887,887))
+	var cell = EXTRA.get_size()*.5
+	return Rect2(Vector2(zone-5,0 if guardian else 1)*cell,cell)
+
+func landscape(canvas):
+	var screen = Rect2(0,0,1672,941)
+	if zone==0: canvas.draw_texture_rect(BACK,screen,false)
+	elif zone>=5: canvas.draw_texture_rect(VISTAS[zone-5],screen,false)
+	else: canvas.draw_texture_rect_region(SCENES,screen,region(SCENES))
+
 func opponent():
 	return WILD[zone] if skirmish else FOES[zone]
 
-const FOES = ["Forest Slime","Tower Goblin","Ice Golem","Fire Salamander","Amethyst Dragon"]
-const PINS = [Vector2(210,587),Vector2(508,291),Vector2(845,539),Vector2(1160,254),Vector2(1491,473)]
+const FOES = ["Forest Slime","Tower Goblin","Ice Golem","Fire Salamander","Amethyst Dragon","Abyssal Serpent","Solar Gryphon"]
+const PINS = [Vector2(210,587),Vector2(508,291),Vector2(845,539),Vector2(1160,254),Vector2(1491,473),Vector2(1160,684),Vector2(785,196)]
 const SCENES = preload("res://art/scenes.png")
 const MONSTERS = preload("res://art/foes.png")
-var dragon_bonus = 0
 var owl_guard = 0
 var pet_badge
 var zone = 0
@@ -147,31 +160,31 @@ func world():
 	map.texture = preload("res://art/land.png")
 	map.material = ShaderMaterial.new()
 	map.material.shader = preload("res://art/fog.gdshader")
-	map.material.set_shader_parameter("edge",[.213,.397,.607,.799,1.3,1.3][done])
+	map.material.set_shader_parameter("edge",[.213,.397,.607,.799,1.3,1.3,1.3,1.3][done])
 	frame(462,28,748,92,world_panel)
-	label("Adventure Map   ·   %d/5" % done,462,28,748,92,37,world_panel)
+	label("Adventure Map   ·   %d/7" % done,462,28,748,92,37,world_panel)
 	frame(186,806,1300,95,world_panel)
 	var count = 0
 	for cloak in game.Progress.CLOAKS:
 		if game.progress.owns(game.profile,cloak): count += 1
-	var hint = "Win without spelling mistakes to earn a cloak." if count<5 else "All cloaks collected! Try them on in the shop."
-	label("Cloaks %d/5   ·   %s" % [count,hint],446,811,1012,84,26,world_panel)
+	var hint = "Win without spelling mistakes to earn a cloak." if count<7 else "All cloaks collected! Try them on in the shop."
+	label("Cloaks %d/7   ·   %s" % [count,hint],446,811,1012,84,26,world_panel)
 	var diary = button("Journal",1250,38,190,adventure.journal)
 	diary.reparent(world_panel,false)
 	var back = button("‹  Academy",215,818,221,leave)
 	back.reparent(world_panel,false)
-	for i in range(mini(5,done+1)):
+	for i in range(mini(PLACES.size(),done+1)):
 		var pos = PINS[i]
 		var marker = button(("" if i<done else str(i+1)+"   ")+PLACES[i],pos.x-155,pos.y-35,310,adventure.explore.bind(i))
 		marker.reparent(world_panel,false)
 		marker.add_theme_font_size_override("font_size",23)
 		Heraldry.scroll(marker)
 		Heraldry.seal(marker,Heraldry.SEAL_GREEN if i<done else Heraldry.SEAL_RED,Vector2(268,42))
-		if i==mini(4,done): marker.grab_focus()
+		if i==mini(PLACES.size()-1,done): marker.grab_focus()
 	controls.hide()
 
 func visit(index,optional=false):
-	if index<0 or index>=5 or index>game.progress.cleared(game.profile): return
+	if index<0 or index>=PLACES.size() or index>game.progress.cleared(game.profile): return
 	zone = index
 	skirmish = optional
 	open()
@@ -199,7 +212,6 @@ func open():
 	fight.encounter(zone,skirmish)
 	foe_fx.reset()
 	companion.setup(game.nursery,fight)
-	dragon_bonus = 2*maxi(0,fight.pet_stage) if fight.pet_id=="dragon" else 0
 	owl_guard = maxi(0,fight.pet_stage) if fight.pet_id=="owl" else 0
 	pet_badge.visible = fight.pet_stage>0
 	if pet_badge.visible:
@@ -232,10 +244,11 @@ func open():
 	var quest = cloak+" earned" if game.progress.owns(game.profile,cloak) else "Perfect spelling wins the "+cloak
 	if skirmish: quest = "Guardian   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
 	label("%s   ·   %s" % [opponent(),quest],120,658,1432,57,38,controls)
-	label("Counterattack: %d damage on a hit, %d on a miss. Healing prevents a hit." % [maxi(0,5+zone-fight.protection-owl_guard),maxi(0,12+zone-fight.protection-owl_guard)],100,718,1472,46,26,controls,Color.WHITE)
+	label(fight.guardian_hint() if skirmish else "Counterattack: %d damage on a hit, %d on a miss. Healing prevents a hit." % [maxi(0,5+zone-fight.protection-owl_guard),maxi(0,12+zone-fight.protection-owl_guard)],100,718,1472,46,26,controls,Color.WHITE)
 	button("Start battle",576,794,520,start_turn).grab_focus()
 
 func refresh():
+	if fight.unicorn_used: pet_badge.text = "Dawn Unicorn · Revival used"
 	var hp = fight.hp
 	var foe = fight.slime_hp
 	if phase=="resolve" and (charged_cast or fight.pet_effect>0 or fight.enemy_strikes):
@@ -249,7 +262,7 @@ func refresh():
 	var weaknesses = PackedStringArray()
 	for element in fight.weaknesses():
 		weaknesses.append(element.capitalize())
-	weakness_text.text = "Weak to " + " & ".join(weaknesses) + "   ·   +50%"
+	weakness_text.text = "Weak to " + " & ".join(weaknesses) + ("   ·   +%d damage" % fight.weakness_bonus("light") if zone==4 and not skirmish else "   ·   +50%")
 	foe_text.text = "%s   ·   %d/%d" % [opponent(),foe,fight.enemy_max]
 	life.value = hp
 	enemy.value = foe
@@ -280,17 +293,17 @@ func start_turn():
 	clear()
 	label("Turn %d   ·   Choose your move" % turn,340,665,992,55,35,controls)
 	var levels = ["Easy","Medium","Hard","Expert"]
-	var tier = [0,0,1,1,2][zone]
+	var tier = [0,0,1,1,2,2,2][zone]
 	var options = [
-		["attack", "%s   ·   %d damage" % [weapon_name,fight.attack_damage+dragon_bonus], "225650", true, tier],
-		["fire", "Fireball   ·   %d damage" % (fight.damage("fire")+dragon_bonus), "8c3925", fight.mana>0, tier+1],
+		["attack", "%s   ·   %d damage" % [weapon_name,fight.attack_damage+fight.pet_damage_bonus("attack")], "225650", true, tier],
+		["fire", "Fireball   ·   %d damage" % (fight.damage("fire")+fight.pet_damage_bonus("fire")), "8c3925", fight.mana>0, tier+1],
 		["heal", "Heal   ·   +20 HP", "385483", fight.mana>0 and fight.hp<60, 0],
 	]
 	for element in fight.known:
 		if element=="fire": continue
 		var info = Battle.ELEMENTS[element]
 		var tint = Color(info[3]).darkened(.59).to_html(false)
-		options.append([element, "%s   ·   %d damage" % [info[1],fight.damage(element)], tint, fight.mana>0, tier+1])
+		options.append([element, "%s   ·   %d damage" % [info[1],fight.damage(element)+fight.pet_damage_bonus(element)], tint, fight.mana>0, tier+1])
 	var compact = options.size()>4
 	var crowded = options.size()>8
 	for i in options.size():
@@ -315,7 +328,7 @@ func choose(action):
 	if phase!="choose": return
 	if not fight.can_use(action): return
 	move = action
-	stage = [1,1,2,2,3][zone] + (1 if move in Battle.ELEMENTS else 0)
+	stage = [1,1,2,2,3,3,3][zone] + (1 if move in Battle.ELEMENTS else 0)
 	if move=="heal": stage=1
 	if not bags.has(stage) or bags[stage].is_empty():
 		bags[stage] = game.db.filter(func(row): return row.grade==game.grade and row.get("stage",3 if row.word.length()<=game.grade+1 else 4)==stage)
@@ -376,6 +389,7 @@ func check(value):
 	if success and move=="heal": message = "Healed!   ·   +%d HP" % (fight.hp-old_hp)
 	if success and move in fight.weaknesses(): message = "Weakness!   ·   "+message
 	if not success: message = "Listen again   ·   %s   ·   Health −%d" % [word.word,old_hp-fight.hp]
+	if fight.guardian_event!="": message += "   ·   "+fight.guardian_event
 	if fight.claim(game.progress,game.profile):
 		if skirmish:
 			var routes = game.stat("adventure_v1",{}).duplicate(true)
@@ -388,7 +402,7 @@ func check(value):
 		stored = game.progress.save()==OK
 	clear()
 	refresh()
-	label(message,325,659,1245,72,30,controls)
+	label(message,325,659,1245,72,23 if fight.guardian_event!="" else 30,controls)
 	var caption = "Ready for another spell?" if fight.status()=="playing" else "Battle over"
 	if fight.pet_effect>0:
 		caption = game.nursery.display_name(fight.pet_id)+"  ·  "+companion.NAMES[fight.pet_id]
@@ -404,7 +418,7 @@ func outcome():
 	phase = fight.status()
 	clear()
 	if phase=="playing":
-		label(message,325,659,1245,72,30,controls)
+		label(message,325,659,1245,72,23 if fight.guardian_event!="" else 30,controls)
 		button("Next turn",546,779,580,start_turn).grab_focus()
 	else:
 		var won = phase=="won"
@@ -440,8 +454,7 @@ func _process(dt):
 
 func _draw():
 	if not visible or phase=="map": return
-	if zone==0: draw_texture_rect(BACK,Rect2(0,0,1672,941),false)
-	else: draw_texture_rect_region(SCENES,Rect2(0,0,1672,941),region(SCENES))
+	landscape(self)
 	for i in 35:
 		var pt = Vector2(60+fmod(i*276.4+clock*13,1550),260+145*sin(i*8.6+clock*.7))
 		draw_circle(pt,3+2*sin(clock*2+i),Color("fff1a7aa"))
@@ -459,11 +472,9 @@ func _draw():
 	hero_view.modulate = Color(1,1-.4*impact,1-.45*impact)
 	var shrink = 1.0-smoothstep(.55,1,t) if fight.slime_hp==0 else 1.0
 	var normal = MONSTERS if zone>0 else DUEL
-	var rect = region(MONSTERS) if zone>0 else Rect2(887,0,887,887)
-	if skirmish:
-		normal = REALM
-		rect = WILD_RECTS[zone]
-	foe_fx.draw_foe(self,zone,normal,rect,[364,402,420,430,456][zone],hit,shrink,clock,skirmish)
+	if skirmish: normal = REALM
+	if zone>=5: normal = EXTRA
+	foe_fx.draw_foe(self,zone,normal,foe_rect(skirmish),[364,402,420,430,456,450,460][zone],hit,shrink,clock,skirmish)
 	if success and t<1 and not charged_cast:
 		var tip = hero_view.transform*hero_view.pose.tip
 		var ground = Vector2(408+.88*landing_pose.tip.x,604)

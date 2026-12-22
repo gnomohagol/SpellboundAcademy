@@ -4,8 +4,8 @@ extends RefCounted
 # por aprendiz y las claves "gold" (int), "xp" (int) e "items" (Array de nombres).
 # Clave opcional "equipment" (Dictionary ranura -> objeto): las partidas antiguas no la tienen.
 
-const CLOAKS = ["Leaf Cloak", "Storm Cloak", "Frost Cloak", "Ember Cloak", "Twilight Cloak"]
-const CLOAK_COLOURS = ["32dc87", "608aff", "72faff", "ff582c", "da63ff"]
+const CLOAKS = ["Leaf Cloak", "Storm Cloak", "Frost Cloak", "Ember Cloak", "Twilight Cloak", "Tide Cloak", "Solar Cloak"]
+const CLOAK_COLOURS = ["32dc87", "608aff", "72faff", "ff582c", "da63ff", "31eedb", "ffbd39"]
 
 func award_cloak(profile, zone):
 	var item = CLOAKS[zone]
@@ -23,6 +23,8 @@ const EQUIPMENT_SLOTS = {
 	CLOAKS[2]: "cape",
 	CLOAKS[3]: "cape",
 	CLOAKS[4]: "cape",
+	CLOAKS[5]: "cape",
+	CLOAKS[6]: "cape",
 
 	"Bastón lunar": "weapon",
 	"Bastón de fuego": "weapon",
@@ -163,7 +165,7 @@ func relics(profile) -> Array:
 	var found = []
 	var adventure = get_stat(profile, "adventure_v1", {})
 	if not adventure is Dictionary: return found
-	for zone in 5:
+	for zone in CLOAKS.size():
 		var region = adventure.get(str(zone), {})
 		if not region is Dictionary: continue
 		var hits = region.get("hits", 0)
@@ -173,7 +175,7 @@ func relics(profile) -> Array:
 func loadout(profile):
 	return {"weapon":equipped(profile,"weapon"), "armor":equipped(profile,"armor"), "cape":equipped(profile,"cape"), "relics":relics(profile)}
 
-const PETS = ["dragon", "owl", "fox"]
+const PETS = ["dragon", "owl", "fox", "otter", "lynx", "unicorn"]
 const PET_MAX = 30
 const PET_COST = 40
 const OWL_ITEM = "Búho de nieve"
@@ -222,7 +224,7 @@ func _ensure_evo(profile, id) -> void:
 	set_stat(profile, "pet_evo", evo)
 
 func pet_element(id) -> String:
-	return {"dragon": "nature", "owl": "ice", "fox": "fire"}.get(id, "")
+	return {"dragon": "nature", "owl": "ice", "fox": "fire", "otter":"water", "lynx":"lightning", "unicorn":"light"}.get(id, "")
 
 # Listo para evolucionar: con 15 puntos (fase 1 -> 2) o 30 (fase 2 -> 3).
 func ready_to_evolve(profile, id) -> bool:
@@ -310,7 +312,7 @@ func train_pet(profile) -> bool:
 
 func cleared(profile):
 	var n = get_stat(profile,"cleared",0)
-	return clampi(maxi(n if n is int else 0,1 if owns(profile,"Insignia del bosque") else 0),0,5)
+	return clampi(maxi(n if n is int else 0,1 if owns(profile,"Insignia del bosque") else 0),0,CLOAKS.size())
 
 func egg_price(profile,id):
 	var has_any = false

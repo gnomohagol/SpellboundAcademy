@@ -34,7 +34,7 @@ func run():
 		assert(saved.load_error==OK and saved.get_stat("Test","model")==model)
 		assert(game.actors.model==model)
 		await capture("hero"+str(model))
-	for z in 5:
+	for z in 7:
 		game.put("cleared",z)
 		game.put("model",4+z%2)
 		game.enter_forest()
@@ -43,6 +43,7 @@ func run():
 		var a = scene.adventure
 		a.explore(z)
 		await capture("trail"+str(z))
+		assert(a.stops[0].visible and not a.stops[4].visible and not a.stops[5].visible)
 		assert(a.stops.back().tooltip_text==scene.WILD[z] if a.walking else a.stops.back().text==scene.WILD[z])
 		assert(not a.can_visit(4) and not a.can_visit(5))
 		a.stops[4].pressed.emit()
@@ -67,6 +68,7 @@ func run():
 				assert(not a.passed(i))
 				a.answer(a.target.word)
 		assert(a.next_stop()==5 and not a.can_visit(4))
+		assert(a.stops[5].visible and not a.stops[4].visible)
 		if z%2==0:
 			a.stops.back().pressed.emit()
 			while a.moving: await process_frame
@@ -99,6 +101,7 @@ func run():
 		assert(not scene.fight.claim(game.progress,game.profile))
 		scene.resume_trail()
 		assert(a.passed(5) and a.can_visit(4))
+		assert(a.stops[4].visible)
 		a.advance()
 		while a.moving: await process_frame
 		assert(not scene.skirmish and scene.opponent()==scene.FOES[z])
