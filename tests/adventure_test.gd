@@ -40,7 +40,10 @@ func run():
 	a.accept()
 	a.stops[1].pressed.emit()
 	while a.moving: await process_frame
-	assert(a.region().pos==1)
+	assert(a.region().pos==1 and a.mode=="quiz")
+	a.answer("wronganswer")
+	assert(not a.can_visit(2))
+	a.answer(a.target.word)
 	a.stops[2].pressed.emit()
 	while a.moving: await process_frame
 	assert(a.region().pos==2)
@@ -91,6 +94,7 @@ func run():
 				a.start_quiz("chest")
 				a.answer(a.target.word)
 				a.answer(a.target.word)
+				a.back()
 		a.claim()
 		assert(a.owns(i) and a.owns(i+5))
 	a.room()

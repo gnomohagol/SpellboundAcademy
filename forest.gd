@@ -230,7 +230,7 @@ func open():
 	clear()
 	var cloak = game.Progress.CLOAKS[zone]
 	var quest = cloak+" earned" if game.progress.owns(game.profile,cloak) else "Perfect spelling wins the "+cloak
-	if skirmish: quest = "Side battle   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
+	if skirmish: quest = "Guardian   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
 	label("%s   ·   %s" % [opponent(),quest],120,658,1432,57,38,controls)
 	label("Counterattack: %d damage on a hit, %d on a miss. Healing prevents a hit." % [maxi(0,5+zone-fight.protection-owl_guard),maxi(0,12+zone-fight.protection-owl_guard)],100,718,1472,46,26,controls,Color.WHITE)
 	button("Start battle",576,794,520,start_turn).grab_focus()
@@ -377,6 +377,13 @@ func check(value):
 	if success and move in fight.weaknesses(): message = "Weakness!   ·   "+message
 	if not success: message = "Listen again   ·   %s   ·   Health −%d" % [word.word,old_hp-fight.hp]
 	if fight.claim(game.progress,game.profile):
+		if skirmish:
+			var routes = game.stat("adventure_v1",{}).duplicate(true)
+			var route = routes.get(str(zone),{})
+			if route.get("pos",0)==5:
+				route["guardian"] = true
+				routes[str(zone)] = route
+				game.put("adventure_v1",routes)
 		unlocked = not skirmish and perfect and game.progress.award_cloak(game.profile,zone)
 		stored = game.progress.save()==OK
 	clear()
@@ -411,7 +418,13 @@ func outcome():
 		if unlocked: detail += "   ·   "+game.Progress.CLOAKS[zone]+" unlocked in the shop!"
 		if won and not stored: detail = "Could not save your reward."
 		label(detail,104,721,1464,57,27,controls,Color.WHITE)
-		button("View map" if won else "Retry",546,798,580,world if won else open).grab_focus()
+		if won and skirmish:
+			button("Continue along the trail",546,798,580,resume_trail).grab_focus()
+		else: button("View map" if won else "Retry",546,798,580,world if won else open).grab_focus()
+
+func resume_trail():
+	world()
+	adventure.explore(zone)
 
 func _process(dt):
 	if not visible or phase=="map": return

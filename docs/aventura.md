@@ -2,7 +2,7 @@
 
 **Diseño de referencia · 19 de diciembre de 2026**
 
-La versión jugable cubre las cinco regiones. Desde Adventure Map, elige una región y pulsa un destino. El aprendiz sigue el camino automáticamente. Las flechas recorren los destinos, Intro confirma y Escape vuelve. Battle now permite saltar la exploración. El diario muestra todos los encargos. En My Room elige una zona, prueba una pieza y pulsa Save. Wardrobe abre el probador.
+La versión jugable cubre las cinco regiones. Desde Adventure Map, elige una región y pulsa un destino. El aprendiz sigue el camino automáticamente. Las flechas recorren los destinos, Intro confirma y Escape vuelve. Continue avanza una parada. Cada reto desbloquea el paso siguiente. El diario muestra todos los encargos. En My Room elige una zona, prueba una pieza y pulsa Save. Wardrobe abre el probador.
 
 El progreso se guarda por perfil en `adventure_v1`. Cada cofre requiere dos palabras distintas. Se guarda la primera junto con el acierto hasta abrir el cofre. Las partidas antiguas conservan el acierto aunque se desconozca la primera palabra. La tienda también habilita Ice Spell automáticamente para propietarios anteriores y nuevos. Un acierto gasta un punto de maná, inflige 18 de daño y bloquea la réplica de ese turno.
 
@@ -12,7 +12,7 @@ El aprendiz encuentra una pluma junto al sendero, sigue las pistas de una guarda
 
 ## 1. Mapa explorable
 
-Se conservan las cinco regiones, la niebla y el acceso actual a la aventura con 45 XP y un alias. Al elegir una región disponible se abre un mapa local. El aprendiz puede ir directamente al combate o desviarse para explorar. Vencer al enemigo sigue abriendo la región siguiente. Las capas siguen dependiendo de la ortografía perfecta durante el combate.
+Se conservan las cinco regiones, la niebla y el acceso actual a la aventura con 45 XP y un alias. Al elegir una región disponible se abre un mapa local. Hay que aceptar la misión, superar un dictado, abrir el cofre con dos palabras, superar otro dictado y vencer al guardián antes de llegar al jefe. Vencer al enemigo sigue abriendo la región siguiente. Las capas siguen dependiendo de la ortografía perfecta durante el combate.
 
 Para la primera versión se propone viajar por caminos entre puntos conectados. Con ratón o toque se elige un destino adyacente. Con flechas se selecciona el camino y con Intro se confirma. El avatar recorre el tramo con su capa y su mascota. Un contorno señala el destino y un rótulo indica su nombre. Escape vuelve al mapa regional.
 
@@ -77,7 +77,7 @@ Usar la clave estable del aprendiz, independiente del alias. Añadir campos opci
 
 La primera entrega propuesta comprende el bosque, la guardabosques, un cofre y la habitación con lámpara y retrato. Antes de extenderla a las otras cuatro regiones, comprobar lo siguiente.
 
-- Ir directamente al combate permite avanzar sin aceptar la misión.
+- Salir del combate del guardián sin ganar mantiene bloqueado al jefe.
 - Encontrar la pluma antes de hablar con la guardabosques cuenta para el encargo.
 - Salir tras el primer acierto y volver conserva ese acierto.
 - Abrir el cofre y entregar la misión en cualquier orden concede ambos premios una sola vez.

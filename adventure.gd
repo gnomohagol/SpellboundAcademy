@@ -10,8 +10,9 @@ const NEED = [3,3,7,5,7]
 const GIFTS = ["Acorn Lamp","Star Tapestry","Snowflake Rug","Obsidian Egg","Midnight Canopy","Owl Portrait","Floating Books","Framed Map","Copper Lantern","Moon Rug"]
 const SLOTS = ["Bedside","Wall","Floor","Shelf","Bed"]
 const SLOT = [0,1,2,3,4,1,3,1,0,2]
-const PTS = [Vector2(230,455),Vector2(615,275),Vector2(600,600),Vector2(1020,455),Vector2(1400,275)]
-const LINKS = [[0,1],[0,2],[1,3],[2,3],[3,4]]
+const PTS = [Vector2(230,455),Vector2(615,275),Vector2(600,600),Vector2(1020,455),Vector2(1400,275),Vector2(1400,588)]
+const ROUTE = [0,1,2,3,5,4]
+const LINKS = [[0,1],[1,2],[2,3],[3,5],[5,4]]
 var f
 var g
 var z = 0
@@ -21,6 +22,7 @@ var target = {}
 var entry
 var quiz = ""
 var tween
+var trail_hero
 var selected_slot = 0
 var preview = -1
 var return_to = ""
@@ -140,13 +142,44 @@ func explore(index):
 	f.zone = z
 	trail()
 
+func passed(i):
+	var r = region()
+	match i:
+		0: return r.get("accepted",false)
+		1,3: return (r.get("trials",0) & (1<<i))!=0
+		2: return r.get("hits",0)==2
+		5: return r.get("guardian",false)
+		4: return g.progress.cleared(g.profile)>z
+	return false
+
+func frontier():
+	for i in ROUTE:
+		if not passed(i): return ROUTE.find(i)
+	return ROUTE.size()-1
+
+func current_stop():
+	# Older saves can point beyond the first unfinished challenge.
+	var index = ROUTE.find(region().get("pos",0))
+	return ROUTE[clampi(index,0,frontier())]
+
+func can_visit(i):
+	var index = ROUTE.find(i)
+	return index>=0 and index<=frontier() and abs(index-ROUTE.find(current_stop()))<=1
+
+func next_stop():
+	return ROUTE[min(frontier(),ROUTE.find(current_stop())+1)]
+
+func advance():
+	if moving: return
+	stops[next_stop()].pressed.emit()
+
 func trail():
 	page("trail")
 	walking = Overworld.has_map(z)
 	if walking:
 		world = Overworld.new()
 		add_child(world)
-		world.setup(self,z,region().get("pos",0))
+		world.setup(self,z,current_stop())
 		stops = world.stops.duplicate()
 	else:
 		trail_graph()
@@ -155,15 +188,21 @@ func trail():
 	btn("‹  World map",42,36,236,f.world)
 	btn("Quest Journal",1350,36,272,journal)
 	panel(46,737,1580,164)
-	txt(objective(z),72,747,1110,64,25)
-	txt(CLUE[z] if not region().get("found",false) else ("Chest opened" if region().get("hits",0)==2 else "Secret chest found! Return to "+SPOTS[z][1]+"."),72,809,1110,66,23,"b8ede1")
-	btn("Battle now",1210,783,365,battle,true)
 	if not walking: side_battle_button()
+	var goal = next_stop()
+	var names = [NPC[z]]+SPOTS[z]+[f.FOES[z],f.WILD[z]]
+	var tasks = ["Accept the quest","Spell one word","Unlock the chest  ·  %d/2" % region().get("hits",0),"Spell one word","Defeat the boss","Defeat the guardian"]
+	txt("Step %d/6   ·   %s" % [ROUTE.find(goal)+1,names[goal]],72,747,1080,64,28)
+	txt(tasks[goal],72,809,700,66,23,"b8ede1")
+	if region().get("marks",0)==NEED[z] and not region().get("done",false) and region().get("accepted",false):
+		btn("Collect reward",812,783,340,claim)
+	btn("Continue" if goal!=current_stop() else "Interact",1210,783,365,advance,true)
 
 func trail_graph():
-	var here = region().get("pos",0)
+	var here = current_stop()
 	var names = [NPC[z]]+SPOTS[z]+[f.FOES[z]]
 	var hero = preload("res://hero.gd").new()
+	trail_hero = hero
 	add_child(hero)
 	hero.setup(g,g.progress.loadout(g.profile))
 	hero.scale = Vector2(.27,.27)
@@ -173,9 +212,11 @@ func trail_graph():
 	for i in 5:
 		var p = PTS[i]
 		var b = btn(names[i],p.x-154,p.y-36,308,travel.bind(i,hero),i==here)
+		b.disabled = not can_visit(i)
+		b.modulate.a = .58 if b.disabled else 1.0
 		stops.append(b)
 		if i==here: b.grab_focus()
-		if i in [1,2,3] and region().get("marks",0)&(1<<(i-1)):
+		if passed(i):
 			txt("✓",p.x+95,p.y-33,50,66,26,"97ffd5")
 
 func side_battle_button():
@@ -188,58 +229,51 @@ func side_battle_button():
 	creature.texture_normal = wild
 	creature.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	creature.focus_mode = FOCUS_NONE
-	creature.tooltip_text = "Side battle · "+f.WILD[z]
-	creature.pressed.connect(battle.bind(true))
-	stops.append(btn(f.WILD[z],1235,552,345,battle.bind(true)))
+	creature.tooltip_text = "Guardian · "+f.WILD[z]
+	creature.disabled = not can_visit(5)
+	creature.pressed.connect(travel.bind(5,trail_hero))
+	stops.append(btn(f.WILD[z],1235,552,345,travel.bind(5,trail_hero)))
+	stops[5].disabled = not can_visit(5)
+	if current_stop()==5: stops[5].grab_focus()
+	stops[5].modulate.a = .58 if stops[5].disabled else 1.0
 
 func travel(i,hero):
-	if moving: return
-	var here = region().get("pos",0)
-	var paths = {here:[here]}
-	var todo = [here]
-	while not todo.is_empty():
-		var a = todo.pop_front()
-		for link in LINKS:
-			if a not in link: continue
-			var b = link[1] if a==link[0] else link[0]
-			if not paths.has(b):
-				paths[b] = paths[a]+[b]
-				todo.append(b)
+	if moving or mode!="trail" or not can_visit(i): return
+	if i==current_stop():
+		arrive(i)
+		return
 	moving = true
 	tween = create_tween()
-	for step in paths[i].slice(1):
-		tween.tween_property(hero,"position",PTS[step]-Vector2(0,39),.34).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(hero,"position",PTS[i]-Vector2(0,39),.34).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(arrive.bind(i))
 
 func battle(optional=false):
-	if moving and not walking: return
-	if walking and not optional and region().get("pos",0)!=4:
-		if not save_change("pos",4): return
+	var stop = 5 if optional else 4
+	if mode!="trail" or current_stop()!=stop or not can_visit(stop): return
 	close()
 	f.visit(z,optional)
 
 func arrive(i):
 	moving = false
+	if mode!="trail" or not can_visit(i): return
 	if not save_change("pos",i): return
-	if i==4: battle(); return
-	if i==0: talk(); return
-	var bit = 1<<(i-1)
-	var marks = region().get("marks",0)
-	if z==3 and i!=2 and not (marks&bit):
-		start_quiz("brazier")
+	if i in [4,5]:
+		battle(i==5)
 		return
-	if i==2 and not save_change("found",true): return
-	if z==0 and i==2 and not (marks&1): bit = 0
-	if z==0 and i==1 and region().get("found",false): bit = 3
-	if not save_change("marks",marks|(bit&NEED[z])): return
-	if i==2: chest(); return
-	trail()
+	if i==0: talk(); return
+	if i==2:
+		if not save_change("found",true): return
+		chest()
+		return
+	if not passed(i):
+		start_quiz("trial")
+	else: trail()
 
 func objective(index):
 	var r = state.get(str(index),{})
 	if r.get("done",false): return QUEST[index]+"   ·   Completed"
 	if not r.get("accepted",false): return "Talk to "+NPC[index]+" to start "+QUEST[index]+"."
-	if r.get("marks",0)==NEED[index]: return "Return to "+NPC[index]+" for your reward."
+	if r.get("marks",0)==NEED[index]: return "Collect your reward on the trail."
 	var count = 0
 	for bit in [1,2,4]:
 		if r.get("marks",0)&bit: count += 1
@@ -306,13 +340,15 @@ func chest():
 	draw_chest(false)
 
 func start_quiz(kind):
+	if kind=="chest" and (current_stop()!=2 or passed(2)): return
+	if kind=="trial" and current_stop() not in [1,3]: return
 	quiz = kind
 	var first = region().get("chest_first","") if kind=="chest" else ""
 	var choices = g.db.filter(func(row): return row.grade==g.grade and row.word!=target.get("word","") and row.word!=first)
 	target = choices.pick_random()
 	page("quiz")
 	panel(196,180,1280,590)
-	txt("Secret chest   ·   %d/2" % region().get("hits",0) if kind=="chest" else "Light the brazier",215,212,1240,82,37)
+	txt("Secret chest   ·   %d/2" % region().get("hits",0) if kind=="chest" else SPOTS[z][current_stop()-1]+"   ·   Spelling challenge",215,212,1240,82,37)
 	txt("Listen and type the word",230,315,1210,55)
 	entry = g.place(LineEdit.new(),430,390,812,80,self)
 	entry.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -336,15 +372,23 @@ func answer(value):
 		entry.placeholder_text = "Try again — listen carefully"
 		listen()
 		return
-	if quiz=="brazier":
-		if save_change("marks",region().get("marks",0)|(1<<(region().pos-1))): trail()
+	if quiz=="trial":
+		var stop = current_stop()
+		if stop not in [1,3]: return
+		var r = region().duplicate()
+		r["trials"] = r.get("trials",0)|(1<<stop)
+		r["marks"] = r.get("marks",0)|((1<<(stop-1))&NEED[z])
+		state[str(z)] = r
+		if commit(): trail()
 	else:
 		var n = region().get("hits",0)+1
 		if n>2: return
 		var data = region().duplicate()
 		data["hits"] = n
 		if n==1: data["chest_first"] = target.word
-		else: data.erase("chest_first")
+		else:
+			data.erase("chest_first")
+			data["marks"] = data.get("marks",0)|(2&NEED[z])
 		state[str(z)] = data
 		if not commit(): return
 		if n==2: reward(z)
@@ -384,7 +428,9 @@ func _input(event):
 	if visible and mode=="trail" and not walking and event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT,KEY_UP,KEY_RIGHT,KEY_DOWN]:
 		var index = stops.find(get_viewport().gui_get_focus_owner())
 		var step = 1 if event.keycode in [KEY_DOWN,KEY_RIGHT] else -1
-		stops[posmod(index+step,stops.size())].grab_focus()
+		var next = ROUTE.find(index)+step
+		if next>=0 and next<ROUTE.size() and can_visit(ROUTE[next]):
+			stops[ROUTE[next]].grab_focus()
 		get_viewport().set_input_as_handled()
 		return
 	if visible and event.is_action_pressed("ui_cancel"):

@@ -90,6 +90,7 @@ func load_map(zone):
 
 func is_solid(tile):
 	if tile.x < 0 or tile.y < 0 or tile.x >= COLS or tile.y >= ROWS: return true
+	if a!=null and stop_tiles.values().has(tile) and not a.can_visit(stop_tiles.find_key(tile)): return true
 	return grid[tile.y][tile.x] in SOLID
 
 func tile_center(tile):
@@ -199,6 +200,7 @@ func build_stops():
 	for i in names.size():
 		var centre = tile_center(stop_tiles[i])
 		var b = Button.new()
+		b.disabled = not a.can_visit(i)
 		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -215,6 +217,8 @@ func build_stops():
 		l.size = Vector2(260, 30)
 		l.mouse_filter = MOUSE_FILTER_IGNORE
 		var title = Button.new()
+		title.disabled = b.disabled
+		if b.disabled: l.modulate.a = .5
 		title.flat = true
 		title.focus_mode = Control.FOCUS_NONE
 		title.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -234,6 +238,7 @@ func hash_tile(x, y, k):
 # --- Movimiento -------------------------------------------------------------
 
 func go_to_stop(i):
+	if not a.can_visit(i): return
 	var here = stop_tiles[i]
 	if world_to_tile(pos) == here:
 		trigger(i)
@@ -276,10 +281,10 @@ func check_stops():
 			return
 
 func trigger(i):
+	if not a.can_visit(i): return
 	stop_walking()
 	armed[i] = false
-	if i==5: a.battle(true)
-	else: a.arrive(i)
+	a.arrive(i)
 
 func save_error():
 	stop_walking()
@@ -514,12 +519,12 @@ func draw_slime(n):
 	n.draw_circle(Vector2(-14, -44), 6, Color("8be58f"))
 
 func draw_markers(n):
-	var done = a.region().get("marks", 0)
 	for i in stop_tiles:
 		var base = tile_center(stop_tiles[i]) + Vector2(0, -78 + sin(clock * 3.0 + i) * 4)
 		var col = Color("ffd35a")
 		var tick = false
-		if i in [1, 2, 3] and done & (1 << (i - 1)):
+		if not a.can_visit(i): col = Color("817a84")
+		if a.passed(i):
 			col = Color("7be8b7")
 			tick = true
 		if i == 0 and not a.region().get("accepted", false): col = Color("ff9f4a")

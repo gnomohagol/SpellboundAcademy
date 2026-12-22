@@ -10,9 +10,9 @@ Select one of the six slots. New game starts the spelling trial with a hooded ap
 
 Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. Three correct answers unlock character selection, naming and the map. During the trial, even a returning apprentice wears the hood. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 130 words per grade. Missed words return later in the session.
 
-## New apprentices and side battles
+## New apprentices and guardians
 
-Choose Elf or Gnome alongside the four original portraits. On each regional trail, select the creature or its name to start a shorter battle. The Forest Spider, Skeleton Guard, Frost Wolf, Lava Bat and Shadow Wraith award gold and XP. Defeat the main enemy to open the next region or earn a cloak.
+Choose Elf or Gnome alongside the four original portraits. Each trail has a guardian before its boss. The Forest Spider, Skeleton Guard, Frost Wolf, Lava Bat and Shadow Wraith award gold and XP. Defeat the main enemy to open the next region or earn a cloak.
 
 ## Pet Nursery
 
@@ -62,7 +62,7 @@ For a fresh Linux installation, set GODOT to the path of a Godot 4.4.1 executabl
 
 ## Walking in the Enchanted Forest
 
-Use the arrow keys or WASD, or select a place or a patch of ground. Press Space, Enter or E to interact again at your feet. The Forest Spider is an optional fight. Battle now takes you directly to the slime. Other regions retain their original routes.
+Use the arrow keys or WASD, or select a place or a patch of ground. Press Space, Enter or E to interact again at your feet. In all five regions, accept the quest, spell a word, unlock the chest with two different words, spell another word and defeat the guardian to reach the boss. Continue moves one stop at a time. Leaving a challenge unfinished keeps the next stop locked.
 
 Each chest awards a decoration and a permanent relic after two correct words. Relics appear on your apprentice and stack with worn gear. The Briar Bracer and Ember Belt add 2 and 3 to basic attacks. The Tower Pauldron adds 1 defence, the Glacier Pendant adds 1 mana and the Midnight Crown adds 1 defence and 1 mana. Earlier opened chests count automatically.
 

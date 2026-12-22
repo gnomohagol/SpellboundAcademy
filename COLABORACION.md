@@ -84,3 +84,5 @@ Codex integró la copia de progreso de Claude en codex/integracion-archimago (bd
 - 2026-12-22 · Codex y Claude en codex/mapas-cenitales. El valle conecta las cinco regiones. Claude implementó pasos cardinales, rutas y bonificaciones por cofre. Codex creó los escenarios, los seis viajeros, las reliquias visibles y el panel de recompensa. El teclado requiere confirmar para entrar en una región. Se mantienen los perfiles y las decoraciones.
 
 - 2026-12-22 · Restaurados el mapa ilustrado y las rutas de ada54df. Se mantienen los cofres con reliquias y sus bonificaciones.
+
+- 2026-12-22 · Codex en codex/retos-en-orden. Las cinco rutas avanzan de una parada en una. Los dictados y la victoria del guardián se registran por región en adventure_v1. El mapa ilustrado y las reliquias se conservan.

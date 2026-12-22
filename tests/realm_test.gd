@@ -42,6 +42,29 @@ func run():
 		a.explore(z)
 		await capture("trail"+str(z))
 		assert(a.stops.back().tooltip_text==scene.WILD[z] if a.walking else a.stops.back().text==scene.WILD[z])
+		assert(not a.can_visit(4) and not a.can_visit(5))
+		a.stops[4].pressed.emit()
+		a.stops[5].pressed.emit()
+		assert(not a.moving and a.mode=="trail")
+		a.arrive(0)
+		a.accept()
+		for i in [1,2,3]:
+			assert(a.next_stop()==i and not a.can_visit(5))
+			a.advance()
+			while a.moving: await process_frame
+			assert(a.current_stop()==i)
+			if i==2:
+				a.start_quiz("chest")
+				a.answer(a.target.word)
+				assert(not a.can_visit(3))
+				a.answer(a.target.word)
+				a.back()
+			else:
+				assert(a.mode=="quiz")
+				a.answer("zzzzz")
+				assert(not a.passed(i))
+				a.answer(a.target.word)
+		assert(a.next_stop()==5 and not a.can_visit(4))
 		if z%2==0:
 			a.stops.back().pressed.emit()
 			while a.moving: await process_frame
@@ -49,9 +72,18 @@ func run():
 			for node in a.get_children():
 				if node is TextureButton:
 					node.pressed.emit()
+					while a.moving: await process_frame
 					break
 		assert(scene.skirmish and scene.fight.skirmish and scene.phase=="intro")
 		assert(scene.foe_text.text.contains(scene.WILD[z]))
+		scene.world()
+		a.explore(z)
+		assert(a.current_stop()==5 and not a.can_visit(4))
+		a.arrive(4)
+		assert(a.mode=="trail" and not a.passed(5))
+		a.advance()
+		while a.moving: await process_frame
+		assert(scene.skirmish and scene.phase=="intro")
 		scene.start_turn()
 		await capture("fight"+str(z))
 		var gold = game.stat("gold")
@@ -63,7 +95,10 @@ func run():
 		assert(game.stat("gold")==gold+10+2*z and game.stat("xp")==xp+15+2*z)
 		assert(not game.progress.owns(game.profile,game.Progress.CLOAKS[z]))
 		assert(not scene.fight.claim(game.progress,game.profile))
-		scene.visit(z)
+		scene.resume_trail()
+		assert(a.passed(5) and a.can_visit(4))
+		a.advance()
+		while a.moving: await process_frame
 		assert(not scene.skirmish and scene.opponent()==scene.FOES[z])
 		scene.leave()
 	game.voice.stop()

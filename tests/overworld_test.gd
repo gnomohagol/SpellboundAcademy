@@ -75,7 +75,8 @@ func run():
 	while a.mode=="trail" and frames<120:
 		w.step(Vector2.RIGHT,1.0/60)
 		frames += 1
-	assert(a.region().pos==1)
+	assert(a.region().pos==1 and a.mode=="quiz")
+	a.answer(a.target.word)
 	# Ir por clic/toque a la parada del roble cruzando el puente.
 	w = a.world
 	w.stops[2].pressed.emit()
@@ -96,12 +97,15 @@ func run():
 	w._input(key)
 	assert(a.mode=="dialog")
 	a.back()
-	# "Battle now" deja al aprendiz en el sitio del combate para seguir desde ahí.
+	# Un cofre pendiente impide llegar al guardián o al jefe.
 	a.battle()
-	assert(a.region().pos==4)
+	assert(a.region().pos==2 and a.mode=="trail")
+	assert(not a.world.walk_to(a.world.stop_tiles[4]))
+	a.world.trigger(5)
+	assert(a.mode=="trail")
 	scene.world()
 	a.explore(0)
-	assert(a.world.pos.distance_to(a.world.tile_center(a.world.stop_tiles[4]))<2)
+	assert(a.world.pos.distance_to(a.world.tile_center(a.world.stop_tiles[2]))<2)
 	scene.sound.stop()
 	await create_timer(.35).timeout
 	print("PASS")
