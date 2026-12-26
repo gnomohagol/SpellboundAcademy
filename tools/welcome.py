@@ -19,7 +19,7 @@ def render(text, single=False):
     pace = 1.21
     if single:
         # Keep the target in a short utterance at the same pace as the examples.
-        text = f"The word is {text}."
+        text = "The word is knight, as in a brave knight." if text == "knight" else f"The word is {text}."
     buf = io.BytesIO()
     with wave.open(buf, "wb") as stream:
         voice.synthesize_wav(text, stream, SynthesisConfig(length_scale=pace, noise_scale=.38, noise_w_scale=.25))

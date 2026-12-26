@@ -1809,7 +1809,7 @@
   },
   {
     "word": "gate",
-    "meaning": "puerta",
+    "meaning": "portón",
     "sentence": "The garden gate swung open.",
     "grade": 6,
     "stage": 2
@@ -2006,7 +2006,7 @@
   {
     "word": "backwards",
     "meaning": "hacia atrás",
-    "sentence": "The crab walked backwards into the sea.",
+    "sentence": "The wizard took a step backwards.",
     "grade": 6,
     "stage": 4
   },
@@ -2153,7 +2153,7 @@
   {
     "word": "track",
     "meaning": "rastro",
-    "sentence": "We followed the wolf’s track through the snow.",
+    "sentence": "We found a fresh wolf track in the snow.",
     "grade": 7,
     "stage": 1
   },
@@ -2419,7 +2419,7 @@
   {
     "word": "vulnerability",
     "meaning": "vulnerabilidad",
-    "sentence": "The monster had a vulnerability to fire.",
+    "sentence": "The dragon’s only vulnerability was ice.",
     "grade": 7,
     "stage": 4
   }
