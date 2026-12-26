@@ -8,7 +8,7 @@ Select one of the six slots. New game starts the spelling trial with a hooded ap
 
 ## Academy
 
-Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. Three correct answers unlock character selection, naming and the map. During the trial, even a returning apprentice wears the hood. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 130 words per grade. Missed words return later in the session.
+Choose an apprentice and Grade 6 or 7. Listen to the word, type it and press Enter to check. Press Enter again to continue. Repeat and Hear a sentence are free. Three correct answers unlock character selection, naming and the map. During the trial, even a returning apprentice wears the hood. Select the portrait to change your appearance and the name to switch profiles. Each correct answer earns 10 gold and 15 XP. There are 180 words per grade. Missed words return later in the session.
 
 ## New apprentices and guardians
 

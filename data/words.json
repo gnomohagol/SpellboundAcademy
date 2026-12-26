@@ -1722,5 +1722,705 @@
     "sentence": "The shimmering lake looked like silver.",
     "grade": 7,
     "stage": 4
+  },
+  {
+    "word": "oak",
+    "meaning": "roble",
+    "sentence": "An owl lives in the old oak.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "bat",
+    "meaning": "murciélago",
+    "sentence": "A bat flew out of the cave.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "rat",
+    "meaning": "rata",
+    "sentence": "The rat hid under a bucket.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "key",
+    "meaning": "llave",
+    "sentence": "This key opens the wooden chest.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "mud",
+    "meaning": "barro",
+    "sentence": "My boots sank into the mud.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "fog",
+    "meaning": "niebla",
+    "sentence": "Thick fog covered the path.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "sky",
+    "meaning": "cielo",
+    "sentence": "The sky turned orange at sunset.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "web",
+    "meaning": "telaraña",
+    "sentence": "A spider spun a web across the gate.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "rope",
+    "meaning": "cuerda",
+    "sentence": "We pulled the rope together.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "kite",
+    "meaning": "cometa",
+    "sentence": "My kite flew above the trees.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "hill",
+    "meaning": "colina",
+    "sentence": "We raced to the top of the hill.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "drum",
+    "meaning": "tambor",
+    "sentence": "The dwarf beat a drum.",
+    "grade": 6,
+    "stage": 1
+  },
+  {
+    "word": "gate",
+    "meaning": "puerta",
+    "sentence": "The garden gate swung open.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "stone",
+    "meaning": "piedra",
+    "sentence": "A flat stone skipped across the lake.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "mouse",
+    "meaning": "ratón",
+    "sentence": "A mouse stole a piece of cheese.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "feather",
+    "meaning": "pluma",
+    "sentence": "A blue feather floated down.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "bucket",
+    "meaning": "cubo",
+    "sentence": "Fill the bucket with water.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "honey",
+    "meaning": "miel",
+    "sentence": "The bear found a pot of honey.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "trail",
+    "meaning": "sendero",
+    "sentence": "Follow the trail through the trees.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "shell",
+    "meaning": "concha",
+    "sentence": "I found a pink shell on the beach.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "boots",
+    "meaning": "botas",
+    "sentence": "My boots kept my feet dry.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "squirrel",
+    "meaning": "ardilla",
+    "sentence": "A squirrel buried an acorn.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "meadow",
+    "meaning": "pradera",
+    "sentence": "Wild flowers grew in the meadow.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "badger",
+    "meaning": "tejón",
+    "sentence": "A badger came out at dusk.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "branch",
+    "meaning": "rama",
+    "sentence": "The robin landed on a branch.",
+    "grade": 6,
+    "stage": 2
+  },
+  {
+    "word": "thunder",
+    "meaning": "trueno",
+    "sentence": "A clap of thunder shook the tower.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "harbour",
+    "meaning": "puerto",
+    "sentence": "Our ship sailed into the harbour.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "chimney",
+    "meaning": "chimenea",
+    "sentence": "Smoke rose from the chimney.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "knight",
+    "meaning": "caballero",
+    "sentence": "The knight lifted his shield.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "whistle",
+    "meaning": "silbato",
+    "sentence": "Blow the whistle to call the team.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "pumpkin",
+    "meaning": "calabaza",
+    "sentence": "We carved a face into a pumpkin.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "cottage",
+    "meaning": "casita de campo",
+    "sentence": "We stayed in a cottage by the sea.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "tunnel",
+    "meaning": "túnel",
+    "sentence": "The tunnel leads to a secret room.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "helmet",
+    "meaning": "casco",
+    "sentence": "The rider wore a silver helmet.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "crystal",
+    "meaning": "cristal",
+    "sentence": "The crystal glowed in the dark.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "shelter",
+    "meaning": "refugio",
+    "sentence": "We found shelter beneath a tree.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "boulder",
+    "meaning": "roca grande",
+    "sentence": "A boulder blocked the road.",
+    "grade": 6,
+    "stage": 3
+  },
+  {
+    "word": "drawbridge",
+    "meaning": "puente levadizo",
+    "sentence": "The guards lowered the drawbridge.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "waterfall",
+    "meaning": "cascada",
+    "sentence": "A rainbow appeared above the waterfall.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "footprint",
+    "meaning": "huella",
+    "sentence": "We spotted a huge footprint in the snow.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "backwards",
+    "meaning": "hacia atrás",
+    "sentence": "The crab walked backwards into the sea.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "fireflies",
+    "meaning": "luciérnagas",
+    "sentence": "Tiny fireflies lit the path.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "suddenly",
+    "meaning": "de repente",
+    "sentence": "The door suddenly opened.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "discovery",
+    "meaning": "descubrimiento",
+    "sentence": "The lost crown was an exciting discovery.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "mushroom",
+    "meaning": "seta",
+    "sentence": "A red mushroom grew under the oak.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "butterfly",
+    "meaning": "mariposa",
+    "sentence": "A butterfly rested on my shoulder.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "wonderful",
+    "meaning": "maravilloso",
+    "sentence": "We had a wonderful day at the fair.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "lighthouse",
+    "meaning": "faro",
+    "sentence": "The lighthouse guided the ship to safety.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "chocolate",
+    "meaning": "chocolate",
+    "sentence": "The wizard shared a bar of chocolate.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "beautiful",
+    "meaning": "hermoso",
+    "sentence": "The garden looks beautiful in spring.",
+    "grade": 6,
+    "stage": 4
+  },
+  {
+    "word": "ash",
+    "meaning": "ceniza",
+    "sentence": "The fire left a pile of ash.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "claw",
+    "meaning": "garra",
+    "sentence": "The dragon raised one claw.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "dusk",
+    "meaning": "anochecer",
+    "sentence": "The lamps come on at dusk.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "dawn",
+    "meaning": "amanecer",
+    "sentence": "We set off at dawn.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "frost",
+    "meaning": "escarcha",
+    "sentence": "There was frost on the grass.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "thorn",
+    "meaning": "espina",
+    "sentence": "A thorn caught my sleeve.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "blade",
+    "meaning": "hoja de un arma",
+    "sentence": "The blade shone in the moonlight.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "crest",
+    "meaning": "cresta",
+    "sentence": "A red crest stood out on the bird’s head.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "flock",
+    "meaning": "bandada",
+    "sentence": "A flock of birds flew south.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "swift",
+    "meaning": "veloz",
+    "sentence": "The swift fox escaped the trap.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "storm",
+    "meaning": "tormenta",
+    "sentence": "The storm passed before dawn.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "track",
+    "meaning": "rastro",
+    "sentence": "We followed the wolf’s track through the snow.",
+    "grade": 7,
+    "stage": 1
+  },
+  {
+    "word": "quiver",
+    "meaning": "carcaj",
+    "sentence": "The archer kept arrows in a quiver.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "falcon",
+    "meaning": "halcón",
+    "sentence": "A falcon circled above the cliffs.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "anchor",
+    "meaning": "ancla",
+    "sentence": "The sailors dropped the anchor.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "copper",
+    "meaning": "cobre",
+    "sentence": "The bell is made of copper.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "valley",
+    "meaning": "valle",
+    "sentence": "A river runs through the valley.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "statue",
+    "meaning": "estatua",
+    "sentence": "The stone statue came to life.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "armour",
+    "meaning": "armadura",
+    "sentence": "The knight polished his armour.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "summit",
+    "meaning": "cumbre",
+    "sentence": "We reached the summit before sunset.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "beacon",
+    "meaning": "señal luminosa",
+    "sentence": "The beacon guided the sailors home.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "ravine",
+    "meaning": "barranco",
+    "sentence": "A narrow bridge crossed the ravine.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "dagger",
+    "meaning": "daga",
+    "sentence": "The thief dropped a golden dagger.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "ribbon",
+    "meaning": "cinta",
+    "sentence": "She tied a ribbon around the scroll.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "rescue",
+    "meaning": "rescatar",
+    "sentence": "We must rescue the trapped fox.",
+    "grade": 7,
+    "stage": 2
+  },
+  {
+    "word": "ambush",
+    "meaning": "emboscada",
+    "sentence": "The scouts spotted an ambush ahead.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "centaur",
+    "meaning": "centauro",
+    "sentence": "A centaur galloped across the plain.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "griffin",
+    "meaning": "grifo mitológico",
+    "sentence": "The griffin guarded a golden egg.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "fortress",
+    "meaning": "fortaleza",
+    "sentence": "The fortress stood on a steep hill.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "cauldron",
+    "meaning": "caldero",
+    "sentence": "The potion bubbled in the cauldron.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "skeleton",
+    "meaning": "esqueleto",
+    "sentence": "The skeleton rattled its bones.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "scorpion",
+    "meaning": "escorpión",
+    "sentence": "A scorpion raised its curved tail.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "creature",
+    "meaning": "criatura",
+    "sentence": "A strange creature peered out of the cave.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "strength",
+    "meaning": "fuerza",
+    "sentence": "The giant used all his strength.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "sapphire",
+    "meaning": "zafiro",
+    "sentence": "A sapphire sparkled in the crown.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "twilight",
+    "meaning": "crepúsculo",
+    "sentence": "The bats appeared at twilight.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "drought",
+    "meaning": "sequía",
+    "sentence": "The long drought dried up the river.",
+    "grade": 7,
+    "stage": 3
+  },
+  {
+    "word": "camouflage",
+    "meaning": "camuflaje",
+    "sentence": "The leopard relies on camouflage to hide.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "threatening",
+    "meaning": "amenazante",
+    "sentence": "A threatening growl came from the trees.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "perseverance",
+    "meaning": "perseverancia",
+    "sentence": "Solving the puzzle took perseverance.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "magnificent",
+    "meaning": "magnífico",
+    "sentence": "A magnificent palace stood above the clouds.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "catastrophe",
+    "meaning": "catástrofe",
+    "sentence": "The team prevented a catastrophe.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "expedition",
+    "meaning": "expedición",
+    "sentence": "Our expedition began at the harbour.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "reputation",
+    "meaning": "reputación",
+    "sentence": "The healer had a reputation for kindness.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "courageous",
+    "meaning": "valiente",
+    "sentence": "The courageous child faced the dragon.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "mischief",
+    "meaning": "travesura",
+    "sentence": "The little goblin was up to mischief.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "invincible",
+    "meaning": "invencible",
+    "sentence": "The champion seemed invincible.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "spectacular",
+    "meaning": "espectacular",
+    "sentence": "The fireworks made a spectacular display.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "transformation",
+    "meaning": "transformación",
+    "sentence": "The transformation turned a rat into a lion.",
+    "grade": 7,
+    "stage": 4
+  },
+  {
+    "word": "vulnerability",
+    "meaning": "vulnerabilidad",
+    "sentence": "The monster had a vulnerability to fire.",
+    "grade": 7,
+    "stage": 4
   }
 ]
