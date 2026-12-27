@@ -131,6 +131,7 @@ var ink := Color("451d17")
 func _process(dt):
 	var game = get_parent()
 	clock += dt
+	if wand.visible: wand.queue_redraw()
 	if veil:
 		reveal_time += dt
 		for layer in [veil, face, joints.Apprentice]:

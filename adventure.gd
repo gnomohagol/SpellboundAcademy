@@ -8,11 +8,11 @@ const TASK = ["Find the feather by the river, then search the oak.","Find a page
 const CLUE = ["Follow the fireflies to the hollow oak.","Look for an upside-down rune on the stairs.","Follow the footprints to the ice cave.","Look for sparks at the lava vent.","Find the moon-shaped shadow on the balcony."]
 const SPOTS = [["Riverbank","Hollow Oak","Stone Bridge"],["Archives","Spiral Stairs","Bell Tower"],["Frozen Lake","Ice Cave","Snowy Pass"],["West Brazier","Lava Vent","East Brazier"],["Observatory","Balcony","Moon Garden"],["Coral Arch","Pearl Vault","Tide Shrine"],["Wind Gate","Cloud Spire","Sun Altar"],["Oasis","Sun Tomb","Dune Gate"],["Fairy Ring","Glowcap Hollow","Moss Arch"],["Workshop","Gear Vault","Bell Foundry"]]
 const NEED = [3,3,7,5,7,7,7,7,7,7]
-const GIFTS = ["Acorn Lamp","Star Tapestry","Snowflake Rug","Obsidian Egg","Midnight Canopy","Owl Portrait","Floating Books","Framed Map","Copper Lantern","Moon Rug","Pearl Lamp","Sun Canopy","Coral Orb","Dawn Rug","Sand Timer","Mushroom Print","Brass Clock","Dune Canopy","Moss Rug","Gear Canopy"]
+const GIFTS = ["Acorn Lamp","Star Tapestry","Frost Charm","Obsidian Egg","Midnight Canopy","Owl Portrait","Floating Books","Framed Map","Copper Lantern","Moon Charm","Pearl Lamp","Sun Canopy","Coral Orb","Sun Charm","Sand Timer","Mushroom Print","Brass Clock","Dune Canopy","Ivy Charm","Gear Canopy"]
 # Keep the original ten decoration IDs stable in saved rooms.
 const CHESTS = [0,1,2,3,4,10,11,14,15,16]
 const REWARDS = [5,6,7,8,9,12,13,17,18,19]
-const SLOTS = ["Bedside","Wall","Floor","Shelf","Bed"]
+const SLOTS = ["Bedside","Wall","Window","Shelf","Bed"]
 const SLOT = [0,1,2,3,4,1,3,1,0,2,0,4,3,2,0,1,3,4,2,4]
 # Keep existing stop IDs so saved journeys still point to the same places.
 const PTS = [Vector2(184,612),Vector2(184,310),Vector2(836,612),Vector2(836,310),Vector2(1488,310),Vector2(1488,612),Vector2(510,310),Vector2(1162,310),Vector2(510,612),Vector2(1162,612)]
@@ -607,7 +607,8 @@ func render_room():
 	btn("‹  Academy",34,27,245,f.leave)
 	btn("Wardrobe",1385,27,248,wardrobe)
 	var pet = g.progress.active_pet(g.profile)
-	if pet!="": picture(g.nursery.icon(pet,g.progress.pet_stage(g.profile,pet)),482,561,170,170)
+	sleep_stage = g.progress.pet_stage(g.profile,pet) if pet=="dragon" else -1
+	bed_pet = g.nursery.icon(pet,g.progress.pet_stage(g.profile,pet)) if pet!="" and pet!="dragon" else null
 	var trophies = g.codexbook.trophy_count()
 	if trophies>0:
 		var stand = [Vector2(1358,518),Vector2(1377,488),Vector2(1370,507)][theme()]
@@ -649,11 +650,11 @@ const DECOR = preload("res://art/decor.png")
 const CANOPIES = preload("res://art/canopies.png")
 # Saved gift IDs remain independent of the order on the two sprite sheets.
 const CELLS = [0,4,8,12,0,5,13,6,1,9,2,1,14,10,3,7,15,2,11,3]
-# Rectangles for the bedside table, wall, floor, shelf and bed in each room.
+# Rectangles for the bedside table, wall, window, shelf and bed in each room.
 const PLACEMENT = [
-	[Rect2(516,429,179,179),Rect2(1060,151,284,321),Rect2(633,624,644,128),Rect2(1443,485,135,135),Rect2(-70,185,694,373)],
-	[Rect2(509,466,175,175),Rect2(1053,168,287,312),Rect2(613,615,656,138),Rect2(1450,493,112,112),Rect2(-39,180,660,367)],
-	[Rect2(378,360,178,178),Rect2(1065,154,270,321),Rect2(495,604,760,148),Rect2(1436,291,117,117),Rect2(-83,174,570,307)]
+	[Rect2(516,429,179,179),Rect2(1060,151,284,321),Rect2(756,112,160,160),Rect2(1443,485,135,135),Rect2(-70,185,694,373)],
+	[Rect2(509,466,175,175),Rect2(1053,168,287,312),Rect2(756,112,160,160),Rect2(1450,493,112,112),Rect2(-39,180,660,367)],
+	[Rect2(378,360,178,178),Rect2(1065,154,270,321),Rect2(756,112,160,160),Rect2(1436,291,117,117),Rect2(-83,174,570,307)]
 ]
 var decor_time = 0.0
 
@@ -680,6 +681,8 @@ func draw_decor():
 		var id = preview if i==selected_slot else layout.get(str(i),-1)
 		if id<0 or id>=GIFTS.size() or SLOT[id]!=i or not owns(id): continue
 		var rect = PLACEMENT[theme()][i]
+		if i==2:
+			draw_line(Vector2(836,99), Vector2(836,129), Color("edbd68"),3,true)
 		if id==6: rect.position.y += 6*sin(decor_time*2.1)-5
 		if id in [0,8,10,12]:
 			var light = Color("7ae3ff") if id in [10,12] else Color("ffbf55")
@@ -687,3 +690,25 @@ func draw_decor():
 			for k in 12:
 				draw_circle(centre,rect.size.x*(.78-k*.05+.018*sin(decor_time*3)),Color(light,.027))
 		draw_texture_rect_region(CANOPIES if i==4 else DECOR,rect,decor_cell(id),Color.WHITE,false,true)
+
+	draw_bed_pet()
+
+const SLEEPING = preload("res://art/sleeping.png")
+const BED_ANCHORS = [Vector2(224,633),Vector2(259,650),Vector2(174,602)]
+var sleep_stage = -1
+var bed_pet: Texture2D
+
+func draw_bed_pet():
+	if sleep_stage<0 and not bed_pet: return
+	var base = BED_ANCHORS[theme()]
+	var width = [148,181,212,254][sleep_stage] if sleep_stage>=0 else 175
+	draw_set_transform(base-Vector2(0,10),0,Vector2(1,.17))
+	draw_circle(Vector2.ZERO,width*.45,Color(0.06,0.02,0.1,.48))
+	draw_set_transform(Vector2.ZERO)
+	if bed_pet:
+		draw_texture_rect(bed_pet,Rect2(base-Vector2(87,155),Vector2(175,175)),false)
+		return
+	var height = width * (1.0 + .012*sin(decor_time*2.2)) if sleep_stage>0 else width
+	var bottom = [.87,.78,.81,.87][sleep_stage]
+	var dest = Rect2(base-Vector2(width*.5,height*bottom),Vector2(width,height))
+	draw_texture_rect_region(SLEEPING,dest,Rect2(sleep_stage*448,0,448,448))

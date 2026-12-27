@@ -27,9 +27,14 @@ func run():
 	a.room()
 	var seen = []
 	for row in 4:
+		game.put("pet","dragon")
+		game.put("pets",{"dragon":[30,8,17,0][row]})
+		a.render_room()
+		assert(a.sleep_stage==[3,1,2,0][row])
 		for slot in 5:
 			var id = [[0,1,2,3,4],[8,5,9,6,11],[10,7,13,12,17],[14,15,18,16,19]][row][slot]
 			assert(a.SLOT[id]==slot)
+			if slot==2: assert(a.GIFTS[id].ends_with("Charm"))
 			var art = a.decor_icon(id)
 			assert(art and Rect2(Vector2.ZERO,art.atlas.get_size()).encloses(art.region))
 			assert(not art.region in seen)
