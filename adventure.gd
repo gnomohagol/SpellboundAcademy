@@ -2,18 +2,18 @@ extends Control
 
 const Relics = preload("res://relics.gd")
 const Heraldry = preload("res://heraldry.gd")
-const NPC = ["Ranger Ivy","Librarian Finn","Cartographer Ada","Smith Flint","Astronomer Luna","Diver Pearl","Captain Skye"]
-const QUEST = ["The Lost Feather","Missing Pages","Across the Ice","Light the Braziers","Fallen Stars","The Lost Pearl","Wings of Dawn"]
-const TASK = ["Find the feather by the river, then search the oak.","Find a page in the archives and one on the stairs.","Mark the three trail signs.","Light both braziers with a spelling charm.","Collect the three star fragments.","Recover the three pearls of the tide.","Gather three feathers of sunlight."]
+const NPC = ["Ranger Ivy","Librarian Finn","Cartographer Ada","Smith Flint","Astronomer Luna","Diver Pearl","Captain Skye","Guide Zahra","Herbalist Fern","Engineer Pip"]
+const QUEST = ["The Lost Feather","Missing Pages","Across the Ice","Light the Braziers","Fallen Stars","The Lost Pearl","Wings of Dawn","The Sun Key","A Cure for the Grove","The Silent Clock"]
+const TASK = ["Find the feather by the river, then search the oak.","Find a page in the archives and one on the stairs.","Mark the three trail signs.","Light both braziers with a spelling charm.","Collect the three star fragments.","Recover the three pearls of the tide.","Gather three feathers of sunlight.","Find three pieces of the sun key.","Mix the three ingredients for a cure.","Recover three gears for the city clock."]
 const CLUE = ["Follow the fireflies to the hollow oak.","Look for an upside-down rune on the stairs.","Follow the footprints to the ice cave.","Look for sparks at the lava vent.","Find the moon-shaped shadow on the balcony."]
-const SPOTS = [["Riverbank","Hollow Oak","Stone Bridge"],["Archives","Spiral Stairs","Bell Tower"],["Frozen Lake","Ice Cave","Snowy Pass"],["West Brazier","Lava Vent","East Brazier"],["Observatory","Balcony","Moon Garden"],["Coral Arch","Pearl Vault","Tide Shrine"],["Wind Gate","Cloud Spire","Sun Altar"]]
-const NEED = [3,3,7,5,7,7,7]
-const GIFTS = ["Acorn Lamp","Star Tapestry","Snowflake Rug","Obsidian Egg","Midnight Canopy","Owl Portrait","Floating Books","Framed Map","Copper Lantern","Moon Rug","Pearl Lamp","Sun Canopy","Coral Orb","Dawn Rug"]
+const SPOTS = [["Riverbank","Hollow Oak","Stone Bridge"],["Archives","Spiral Stairs","Bell Tower"],["Frozen Lake","Ice Cave","Snowy Pass"],["West Brazier","Lava Vent","East Brazier"],["Observatory","Balcony","Moon Garden"],["Coral Arch","Pearl Vault","Tide Shrine"],["Wind Gate","Cloud Spire","Sun Altar"],["Oasis","Sun Tomb","Dune Gate"],["Fairy Ring","Glowcap Hollow","Moss Arch"],["Workshop","Gear Vault","Bell Foundry"]]
+const NEED = [3,3,7,5,7,7,7,7,7,7]
+const GIFTS = ["Acorn Lamp","Star Tapestry","Snowflake Rug","Obsidian Egg","Midnight Canopy","Owl Portrait","Floating Books","Framed Map","Copper Lantern","Moon Rug","Pearl Lamp","Sun Canopy","Coral Orb","Dawn Rug","Sand Timer","Mushroom Print","Brass Clock","Dune Canopy","Moss Rug","Gear Canopy"]
 # Keep the original ten decoration IDs stable in saved rooms.
-const CHESTS = [0,1,2,3,4,10,11]
-const REWARDS = [5,6,7,8,9,12,13]
+const CHESTS = [0,1,2,3,4,10,11,14,15,16]
+const REWARDS = [5,6,7,8,9,12,13,17,18,19]
 const SLOTS = ["Bedside","Wall","Floor","Shelf","Bed"]
-const SLOT = [0,1,2,3,4,1,3,1,0,2,0,4,3,2]
+const SLOT = [0,1,2,3,4,1,3,1,0,2,0,4,3,2,0,1,3,4,2,4]
 # Keep existing stop IDs so saved journeys still point to the same places.
 const PTS = [Vector2(184,612),Vector2(184,310),Vector2(836,612),Vector2(836,310),Vector2(1488,310),Vector2(1488,612),Vector2(510,310),Vector2(1162,310),Vector2(510,612),Vector2(1162,612)]
 const ROUTE = [0,1,6,8,2,3,7,9,5,4]
@@ -117,10 +117,19 @@ func picture(tex,x,y,w,h,parent=self):
 	p.mouse_filter = MOUSE_FILTER_IGNORE
 	return p
 
+const ROOMS = [preload("res://art/tower_room.webp"),preload("res://art/wood_room.webp"),preload("res://art/room.png")]
+const THEMES = ["Moon Tower","Enchanted Wood","Classic"]
+func theme():
+	return clampi(int(state.get("theme",0)),0,ROOMS.size()-1)
+
+func next_theme():
+	state["theme"] = (theme()+1)%ROOMS.size()
+	if commit(): render_room()
+
 func _draw():
 	if not visible: return
 	if mode=="room":
-		draw_texture_rect(preload("res://art/room.png"),Rect2(Vector2.ZERO,size),false)
+		draw_texture_rect(ROOMS[theme()],Rect2(Vector2.ZERO,size),false)
 		draw_decor()
 		return
 	if mode=="journal":
@@ -255,7 +264,7 @@ func side_battle_button(stop):
 	var id = z*2+stop-8
 	var p = PTS[stop]
 	var wild = AtlasTexture.new()
-	wild.atlas = f.FAUNA if stop!=5 else (f.EXTRA if z>=5 else f.REALM)
+	wild.atlas = f.enemy_atlas(true,id if stop!=5 else -1)
 	wild.region = f.beast_rect(id) if stop!=5 else f.foe_rect(true)
 	var creature = g.place(TextureButton.new(),p.x-88,p.y-201,176,160,self)
 	creature.ignore_texture_size = true
@@ -354,7 +363,7 @@ func show_treasure():
 	txt("Secret chest   ·   "+f.PLACES[z],642,212,762,65,28,"ffe3a2")
 	txt(Relics.NAMES[z],642,293,762,75,44)
 	txt(Relics.BONUS[z]+"   ·   Equipped",642,376,762,60,30,"9df5c8")
-	txt("Your bonuses stack with your other gear.",642,456,762,49,22,"e3ecff")
+	txt(g.spoils.grant(z),642,448,762,58,27,"e3ecff")
 	txt(GIFTS[CHESTS[z]]+" added to My Room",642,521,762,48,24)
 	btn("‹  Trail",673,613,280,trail)
 	btn("Visit my room",992,613,360,room,true)
@@ -474,6 +483,7 @@ func listen(kind="word"):
 
 func answer(value):
 	if mode!="quiz": return
+	if not value.strip_edges().is_empty(): g.grimoire.record(target,value.strip_edges().to_lower()==target.word.to_lower())
 	if value.strip_edges().to_lower()!=target.word.to_lower():
 		entry.clear()
 		entry.placeholder_text = "Try again — listen carefully"
@@ -486,7 +496,7 @@ func answer(value):
 		r["trials"] = r.get("trials",0)|(1<<stop)
 		r["marks"] = r.get("marks",0)|((1<<(stop-1))&NEED[z])
 		state[str(z)] = r
-		if commit(): trail()
+		if commit() and not g.events.trigger(self): trail()
 	else:
 		var n = region().get("hits",0)+1
 		if n>2: return
@@ -501,23 +511,30 @@ func answer(value):
 		if n==2: reward(CHESTS[z])
 		else: start_quiz("chest")
 
-func journal():
+func journal(section=-1):
+	if section<0:
+		var current = z if mode=="trail" else mini(g.progress.cleared(g.profile),QUEST.size()-1)
+		section = floori(current/5.0)
+	var previous = return_to if mode=="journal" else ""
 	page("journal")
+	if previous!="": return_to = previous
 	panel(118,38,1436,862)
 	txt("Quest Journal",390,62,890,72,40)
 	btn("‹  Back",162,62,202,back)
 	btn("My Room",1290,62,220,room)
-	for i in QUEST.size():
-		var y = 139+106*i
+	for tab in 2:
+		btn(["Regions 1 – 5","Regions 6 – 10"][tab],488+355*tab,787,337,journal.bind(tab),section==tab)
+	for i in range(section*5,mini(section*5+5,QUEST.size())):
+		var y = 148+124*(i%5)
 		var r = state.get(str(i),{})
 		var accessible = g.stat("xp")>=45 and g.stat("alias","")!="" and i<=g.progress.cleared(g.profile)
-		panel(158,y,1356,100)
+		panel(158,y,1356,115)
 		txt(QUEST[i]+"   ·   "+f.PLACES[i],180,y,994,48,24)
-		txt(objective(i) if accessible else ("Earn 45 XP and choose your name." if i==0 else "Defeat the "+f.FOES[i-1]+" to enter."),180,y+43,994,46,20,"d4f1e4")
+		txt(objective(i) if accessible else ("Earn 45 XP and choose your name." if i==0 else "Defeat the "+f.FOES[i-1]+" to enter."),180,y+49,994,46,20,"d4f1e4")
 		if accessible:
 			var opened = r.get("hits",0)==2
-			btn("Explore   ·   "+("1/1" if opened else "0/1")+" chest",1170,y+6,308,explore.bind(i)).size.y = 51
-			txt(Relics.BONUS[i] if opened else "Secret chest",1160,y+57,328,34,18,"9df5c8" if opened else "e3c18d")
+			btn("Explore   ·   "+("1/1" if opened else "0/1")+" chest",1170,y+10,308,explore.bind(i)).size.y = 51
+			txt(Relics.BONUS[i] if opened else "Secret chest",1160,y+64,328,34,18,"9df5c8" if opened else "e3c18d")
 		else: txt("Locked",1170,y+12,308,72)
 
 func back():
@@ -582,6 +599,7 @@ func wardrobe():
 
 func render_room():
 	page("room")
+	btn(THEMES[theme()]+"  ›",30,116,320,next_theme)
 	panel(430,22,812,82)
 	txt(g.stat("alias","Apprentice")+"'s Room",430,22,812,82,33)
 	btn("‹  Academy",34,27,245,f.leave)
@@ -597,9 +615,9 @@ func render_room():
 	var x = 52
 	for id in GIFTS.size():
 		if SLOT[id]!=selected_slot: continue
-		if owns(id): btn(GIFTS[id],x,845,490,try_item.bind(id),preview==id)
-		else: txt(("Chest" if id in CHESTS else "Quest")+" · "+f.PLACES[gift_region(id)],x,845,490,72,21,"ded2ba")
-		x += 528
+		if owns(id): btn(GIFTS[id],x,845,376,try_item.bind(id),preview==id)
+		else: txt(("Chest" if id in CHESTS else "Quest")+" · "+f.PLACES[gift_region(id)],x,845,376,72,21,"ded2ba")
+		x += 396
 
 func draw_chest(opened):
 	var box = Panel.new()
@@ -628,7 +646,33 @@ func draw_decor():
 	for i in 5:
 		var id = preview if i==selected_slot else layout.get(str(i),-1)
 		if id<0 or id>=GIFTS.size() or not owns(id) or SLOT[id]!=i: continue
+		var offsets = [[Vector2(133,92),Vector2(-12,10),Vector2.ZERO,Vector2(-24,17),Vector2(38,71)],
+			[Vector2(112,127),Vector2(-17,5),Vector2.ZERO,Vector2(-25,15),Vector2(89,86)]]
+		if theme()<2: draw_set_transform(offsets[theme()][i])
 		match id:
+			14:
+				var p = Vector2(473,447)
+				for sign_y in [-1,1]:
+					draw_colored_polygon(PackedVector2Array([p,p+Vector2(-30,43*sign_y),p+Vector2(30,43*sign_y)]),Color("8ae3f4"))
+					draw_line(p+Vector2(-44,48*sign_y),p+Vector2(44,48*sign_y),gold,12)
+				draw_colored_polygon(PackedVector2Array([p+Vector2(0,20),p+Vector2(-28,43),p+Vector2(28,43)]),Color("e27b24"))
+				draw_line(p+Vector2(-14,-18),p+Vector2(14,-18),gold,8)
+				draw_line(p,p+Vector2(0,24),gold,3)
+			15:
+				draw_rect(Rect2(1088,181,222,318),dark)
+				draw_rect(Rect2(1096,189,206,302),gold,false,7)
+				draw_texture_rect_region(f.REALM2,Rect2(1108,238,182,182),f.frontier_sprite(1,1))
+				star(Vector2(1199,450),14,gold)
+			16:
+				var p = Vector2(1501,350)
+				for k in 12:
+					var v = Vector2.from_angle(k*TAU/12)
+					draw_line(p+v*45,p+v*58,gold,12,true)
+				draw_circle(p,48,dark)
+				draw_arc(p,46,0,TAU,48,gold,6,true)
+				draw_line(p,p+Vector2(2,-32),gold,5,true)
+				draw_line(p,p+Vector2(21,10),gold,6,true)
+				draw_circle(p,6,Color.WHITE)
 			10,12:
 				var p = Vector2(472,410) if id==10 else Vector2(1501,350)
 				draw_circle(p,51,dark)
@@ -663,20 +707,23 @@ func draw_decor():
 						if id==1: star(p,12,gold)
 						else: draw_circle(p,8,dark)
 					draw_polyline(pts,gold if id==1 else dark,4,true)
-			2,9,13:
+			2,9,13,18:
 				draw_set_transform(Vector2(874,690),0,Vector2(1,.21))
 				draw_circle(Vector2.ZERO,296,dark)
 				draw_circle(Vector2.ZERO,284,gold)
-				draw_circle(Vector2.ZERO,275,Color("316783") if id==2 else Color("503e7a"))
+				draw_circle(Vector2.ZERO,275,Color({2:"316783",18:"276e56"}.get(id,"503e7a")))
 				draw_arc(Vector2.ZERO,240,0,TAU,90,gold,5,true)
-				if id==13: star(Vector2.ZERO,218,gold)
+				if id==18:
+					for k in 8: draw_circle(Vector2.from_angle(k*TAU/8)*143,49,Color("bade6b"))
+					star(Vector2.ZERO,91,gold)
+				elif id==13: star(Vector2.ZERO,218,gold)
 				elif id==2: star(Vector2.ZERO,200,Color.WHITE)
 				else:
 					draw_circle(Vector2.ZERO,156,gold)
 					draw_circle(Vector2(60,-28),141,Color("503e7a"))
 				draw_set_transform(Vector2.ZERO)
 			3:
-				draw_set_transform(Vector2(1501,350),0,Vector2(.74,1))
+				draw_set_transform(Vector2(1501,350)+(offsets[theme()][i] if theme()<2 else Vector2.ZERO),0,Vector2(.74,1))
 				draw_circle(Vector2.ZERO,47,Color("261b39"))
 				draw_arc(Vector2.ZERO,45,0,TAU,48,gold,3)
 				star(Vector2.ZERO,18,Color("f896ff"))
@@ -685,7 +732,12 @@ func draw_decor():
 				for k in 3:
 					draw_rect(Rect2(1430+10*sin(k*4),313+28*k,139,23),[Color("236d69"),Color("a33c50"),Color("573f83")][k])
 					draw_line(Vector2(1448,323+28*k),Vector2(1552,323+28*k),gold,4)
-			4,11:
-				draw_colored_polygon(PackedVector2Array([Vector2(0,323),Vector2(197,196),Vector2(398,323),Vector2(375,405),Vector2(204,347),Vector2(0,407)]),Color("452c73" if id==4 else "b75d24"))
-				for k in 7: star(Vector2(31+53*k,330-52*sin(k*PI/6)),12,gold)
+			4,11,17,19:
+				draw_colored_polygon(PackedVector2Array([Vector2(0,323),Vector2(197,196),Vector2(398,323),Vector2(375,405),Vector2(204,347),Vector2(0,407)]),Color({4:"452c73",11:"b75d24",17:"a0442c",19:"1c5360"}[id]))
+				for k in 7:
+					var p = Vector2(31+53*k,330-52*sin(k*PI/6))
+					if id==19: draw_arc(p,14,0,TAU,16,gold,5,true)
+					elif id==17: draw_polyline(PackedVector2Array([p+Vector2(-15,8),p+Vector2(0,-12),p+Vector2(15,8)]),gold,4,true)
+					else: star(p,12,gold)
 				draw_line(Vector2(0,323),Vector2(398,323),gold,6)
+		draw_set_transform(Vector2.ZERO)

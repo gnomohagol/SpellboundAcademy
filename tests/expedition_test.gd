@@ -61,11 +61,17 @@ func run():
 	assert(scene.phase=="won" and game.progress.cleared(game.profile)==1)
 	assert(not game.progress.owns(game.profile,"Leaf Cloak"))
 	scene.world()
-	for i in 7:
+	for i in scene.PLACES.size():
 		game.put("model",i%4)
+		# Later encounters assume the artefacts earned on the trail.
+		if i>=7:
+			var chests = {}
+			for n in i+1: chests[str(n)] = {"hits":2}
+			game.put("adventure_v1",chests)
 		scene.visit(i)
 		assert(scene.phase=="intro" and scene.zone==i)
-		assert(scene.fight.attack_damage==23 and scene.fight.protection==3 and scene.fight.mana==3)
+		if i<7: assert(scene.fight.attack_damage==23 and scene.fight.protection==3 and scene.fight.mana==3)
+		else: assert(scene.fight.attack_damage>=31 and scene.fight.protection>=7 and scene.fight.mana>=6)
 		assert(scene.fight.slime_hp==45+i*15)
 		scene.start_turn()
 		await capture("zone"+str(i))
@@ -90,8 +96,8 @@ func run():
 		assert(shop.doll.kit.cape==item)
 	await capture("cloaks")
 	var saved = game.Progress.new(game.SAVE)
-	assert(saved.cleared("Ensayo")==7 and saved.cleared("Nuevo")==0)
-	assert(saved.equipped("Ensayo","cape")=="Solar Cloak")
+	assert(saved.cleared("Ensayo")==10 and saved.cleared("Nuevo")==0)
+	assert(saved.equipped("Ensayo","cape")=="Brass Cloak")
 	assert(not saved.owns("Nuevo","Leaf Cloak"))
 	game.voice.stop()
 	await create_timer(.4).timeout

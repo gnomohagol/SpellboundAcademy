@@ -46,6 +46,11 @@ var nursery = preload("res://nursery.gd").new()
 var pet_button = Button.new()
 var pet_icon = TextureRect.new()
 var hatch_pending = ""
+var grimoire = preload("res://grimoire.gd").new()
+var spoils = preload("res://spoils.gd").new()
+var events = preload("res://events.gd").new()
+var soundtrack = preload("res://soundtrack.gd").new()
+var campus = preload("res://campus.gd").new()
 
 func place(n, x, y, w, h, parent=self):
 	parent.add_child(n)
@@ -89,7 +94,7 @@ func listening_button(x,txt,action):
 		b.add_theme_color_override("font_"+("" if state=="normal" else state+"_")+"color",Color("3a2218"))
 
 func _ready():
-	get_window().title = "Spellbound Academy · Beta 0.1.0"
+	get_window().title = "Spellbound Academy · Beta 0.2.0"
 	var art = TextureRect.new()
 	art.texture = preload("res://art/academy.png")
 	place(art,0,0,1672,941)
@@ -119,7 +124,10 @@ func _ready():
 	place(profile_button,28,155,250,51)
 	profile_button.add_theme_font_size_override("font_size",22)
 	Heraldry.plaque(profile_button,"225650")
-	profile_button.pressed.connect(func(): shop.hide(); menu.start())
+	profile_button.pressed.connect(func():
+		if overlay_open(): return
+		shop.hide()
+		menu.start())
 	var group = place(OptionButton.new(),1420,160,215,54)
 	group.add_item("Grade 6")
 	group.add_item("Grade 7")
@@ -159,6 +167,11 @@ func _ready():
 		access.add_theme_font_size_override("font_size",23)
 		Heraldry.plaque(access,"225650")
 		access.pressed.connect(forest.adventure.room if i==0 else forest.adventure.journal)
+	var explore = place(Button.new(),30,545,290,60)
+	explore.text = "Explore Academy"
+	explore.add_theme_font_size_override("font_size",23)
+	Heraldry.plaque(explore,"225650")
+	explore.pressed.connect(campus.open)
 	place(shop,190,92,1292,757)
 	shop.add_theme_stylebox_override("panel",box("211933"))
 	shop.hide()
@@ -166,11 +179,22 @@ func _ready():
 	add_child(nursery)
 	add_child(menu)
 	add_child(forest)
+	for node in [grimoire,spoils,events,soundtrack,campus]:
+		add_child(node)
+		node.setup(self)
 	refresh()
 	menu.start()
 
+func overlay() -> Control:
+	for node in [events,spoils,grimoire,campus]:
+		if node.visible: return node
+	return null
+
+func overlay_open() -> bool:
+	return overlay()!=null
+
 func enter_forest():
-	if menu.visible or shop.visible or forest.visible: return
+	if overlay_open() or menu.visible or shop.visible or forest.visible: return
 	if stat("xp")<45:
 		info.text = "Map · Get three words right to enter"
 	elif stat("alias","")=="":
@@ -179,7 +203,7 @@ func enter_forest():
 		forest.world()
 
 func edit_profile():
-	if not shop.visible and not menu.visible:
+	if not overlay_open() and not shop.visible and not menu.visible:
 		if menu.trial_complete(profile): menu.customise()
 		else: info.text = "Trial · %d of 3 correct" % int(stat("xp")/15)
 
@@ -234,6 +258,7 @@ func build_deck():
 	for i in range(3,unlocked-1,-1): deck.append_array(groups[i])
 	deck.append_array(mixed)
 	deck.append_array(warmup)
+	grimoire.prioritise(deck)
 
 func next_word():
 	coach.cancel()
@@ -255,7 +280,7 @@ func next_word():
 func speak(kind):
 	if hatch_pending!="": return
 	coach.cancel()
-	if menu.visible: return
+	if menu.visible or overlay_open(): return
 	spelling.clear()
 	student.stop()
 	voice.stream = load("res://voice/%s_%s.wav" % [current.word,kind])
@@ -266,7 +291,7 @@ func play_word():
 	speak("word")
 
 func submit():
-	if shop.visible or menu.visible or nursery.visible: return
+	if shop.visible or menu.visible or nursery.visible or overlay_open(): return
 	if answered:
 		if hatch_pending!="":
 			begin_hatch()
@@ -308,6 +333,7 @@ func submit():
 	else:
 		deck.insert(maxi(0,deck.size()-3),current)
 		info.text = "Correct spelling: %s · Press Enter" % current.word
+	grimoire.record(current,correct)
 	coach.plan(correct)
 	read_answer(guess)
 	field.grab_focus()
@@ -351,6 +377,14 @@ func _input(event):
 	if hatch_pending!="" and (event is InputEventMouseButton or event is InputEventKey):
 		get_viewport().set_input_as_handled()
 		return
+	var front = overlay()
+	if front:
+		# Los botones tapados por una capa no deben responder al teclado.
+		var focus = get_viewport().gui_get_focus_owner()
+		if focus and not front.is_ancestor_of(focus) and event.is_action_pressed("ui_accept"):
+			focus.release_focus()
+			get_viewport().set_input_as_handled()
+		return
 	if forest.visible or nursery.visible: return
 	if answered and not menu.visible and not shop.visible and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
@@ -358,12 +392,26 @@ func _input(event):
 
 func toggle_shop():
 	coach.cancel()
-	if menu.visible: return
+	if menu.visible or overlay_open(): return
 	shop.visible = not shop.visible
 	if not shop.visible:
 		field.grab_focus()
 		return
 	render_shop()
+
+# La música acompaña solo a la región en curso; mapa, cuarto y aula callan.
+func _process(_delta):
+	var zone = -1
+	if forest.visible:
+		var route = forest.adventure
+		if route.visible:
+			if route.mode not in ["journal","room"] or (route.mode=="journal" and route.return_to=="trail"):
+				zone = route.z
+		elif forest.phase!="map":
+			zone = forest.zone
+	if zone==soundtrack.region: return
+	if zone<0: soundtrack.stop_music()
+	else: soundtrack.play_region(zone)
 
 func render_shop():
 	shop.just_removed = false

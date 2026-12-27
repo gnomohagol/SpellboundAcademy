@@ -13,6 +13,7 @@ const CUE_AT = {"dragon":.27,"owl":1.02,"fox":1.18,"otter":.45,"lynx":.18,"unico
 const TEXT_AT = {"dragon":.72,"owl":1.36,"fox":1.51,"otter":1.05,"lynx":.80,"unicorn":1.53}
 const DURATION = 2.25
 var kind = ""
+var path = ""
 var age = 0
 var amount = 0
 var rest
@@ -29,6 +30,7 @@ func _ready():
 func reset():
 	audio.stop()
 	amount = 0
+	path = ""
 	hide()
 
 func setup(nursery,fight):
@@ -36,6 +38,8 @@ func setup(nursery,fight):
 	kind = fight.pet_id
 	age = fight.pet_stage
 	if age<=0: return
+	var chosen = fight.get("pet_path")
+	if age>=3 and chosen is String and chosen in ["solar","lunar"]: path = chosen
 	rest = nursery.icon(kind,age)
 	# Los familiares nuevos no tienen pose de lanzamiento: usan su retrato.
 	pose = rest
@@ -64,6 +68,53 @@ func tick(now,seconds):
 func halo(pt,r,c):
 	for i in 4:
 		draw_circle(pt,r*(1.0-i*.22),Color(c,c.a*(.09+i*.06)),true,-1,true)
+
+# Aura de rama (detrás de la mascota). También la usa la guardería.
+static func draw_aura(canvas,branch,centre,r,t):
+	if branch=="solar":
+		canvas.draw_circle(centre,r*.92,Color("ffb52e30"),true,-1,true)
+		for i in 12:
+			var dir = Vector2.from_angle(TAU*i/12.0+t*.35)
+			var side = dir.orthogonal()*r*.09
+			var tip = r*(1.18 if i%2==0 else 1.03)
+			canvas.draw_colored_polygon(PackedVector2Array([centre+dir*r*.72-side,centre+dir*tip,centre+dir*r*.72+side]),Color("ffc94a90"))
+		for i in 7:
+			var k = fmod(t*.4+i*.29,1.0)
+			var q = centre+Vector2(sin(i*2.4)*r*.95,r*.8-k*r*1.7)
+			canvas.draw_circle(q,4.5*(1-k)+1,Color("fff0a0",1-k),true,-1,true)
+	elif branch=="lunar":
+		canvas.draw_circle(centre,r*.92,Color("7f9cff30"),true,-1,true)
+		for j in 2:
+			var start = t*(.6 if j==0 else -.45)
+			canvas.draw_arc(centre,r*(.86+j*.2),start,start+TAU*.72,48,Color("cfe0ffb0"),3,true)
+		for i in 5:
+			var q = centre+Vector2.from_angle(t*.8+TAU*i/5.0)*Vector2(r*1.12,r*.62)
+			var s = 6+2*sin(t*4+i)
+			for axis in [Vector2.RIGHT,Vector2.UP]:
+				canvas.draw_line(q-axis*s,q+axis*s,Color("f2f7ff"),2,true)
+
+# Emblema de rama sobre la cabeza: corona solar o media luna.
+static func draw_crest(canvas,branch,centre,s,t):
+	var c = centre+Vector2(0,sin(t*2.5)*2)
+	if branch=="solar":
+		var crown = PackedVector2Array()
+		for q in [Vector2(-1,.5),Vector2(-1.1,-.55),Vector2(-.5,-.05),Vector2(0,-.85),Vector2(.5,-.05),Vector2(1.1,-.55),Vector2(1,.5)]:
+			crown.append(c+q*s)
+		canvas.draw_colored_polygon(crown,Color("ffd34f"))
+		crown.append(crown[0])
+		canvas.draw_polyline(crown,Color("8a3b0c"),2.5,true)
+		canvas.draw_circle(c+Vector2(0,s*.18),s*.18,Color("e0442c"),true,-1,true)
+	elif branch=="lunar":
+		var moon = PackedVector2Array()
+		for i in 17:
+			moon.append(c+Vector2.from_angle(PI*.35+PI*1.3*i/16.0)*s)
+		for i in range(15,0,-1):
+			var u = i/16.0
+			moon.append(moon[0].lerp(moon[16],u)-Vector2(s*.6*sin(PI*u),0))
+		canvas.draw_colored_polygon(moon,Color("e4eeff"))
+		moon.append(moon[0])
+		canvas.draw_polyline(moon,Color("31508c"),2.5,true)
+		canvas.draw_circle(c+Vector2(s*.5,0),s*.16,Color("fff6c9"),true,-1,true)
 
 func leaf(p,a,s):
 	var tip = Vector2.from_angle(a)*s
@@ -233,9 +284,11 @@ func _draw():
 	var frame = pose if motion>.32 else rest
 	var span = 116+age*24+motion*23
 	var size_px = frame.get_size()*span/maxf(frame.get_width(),frame.get_height())
+	if path!="": draw_aura(self,path,pos,span*.55,clock)
 	draw_set_transform(pos,angle,Vector2(facing,1))
 	draw_texture_rect(frame,Rect2(-size_px*.5,size_px),false)
 	draw_set_transform(Vector2.ZERO)
+	if path!="": draw_crest(self,path,pos-Vector2(0,size_px.y*.5+14),22,clock)
 	if amount<=0 or t>DURATION: return
 	match kind:
 		"dragon": nature(pos,t)

@@ -34,11 +34,11 @@ func run():
 	game.profile = "TrailTest"
 	game.put("alias","Willow")
 	game.put("xp",45)
-	game.put("cleared",7)
+	game.put("cleared",scene.PLACES.size())
 	game.refresh()
 	game.enter_forest()
 	var a = scene.adventure
-	for zone in 7:
+	for zone in scene.PLACES.size():
 		a.explore(zone)
 		assert(a.stops.size()==10)
 		for i in a.ROUTE:
@@ -49,6 +49,7 @@ func run():
 	a.accept()
 	a.arrive(1)
 	a.answer(a.target.word)
+	if game.events.visible: game.events.leave()
 	a.arrive(6)
 	assert(a.mode=="encounter" and not a.can_visit(2))
 	await capture("echo")

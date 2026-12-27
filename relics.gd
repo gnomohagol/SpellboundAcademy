@@ -1,8 +1,8 @@
 extends RefCounted
 
-const NAMES = ["Briar Bracer","Tower Pauldron","Glacier Pendant","Ember Belt","Midnight Crown","Tidal Pearl","Sun Sigil"]
-const BONUS = ["+2 attack","+1 defence","+1 mana","+3 attack","+1 defence  ·  +1 mana","+1 mana","+3 attack"]
-const GEMS = ["69f389","99bdff","51edff","ff7136","dc91ff","53ffec","ffbd41"]
+const NAMES = ["Briar Bracer","Tower Pauldron","Glacier Pendant","Ember Belt","Midnight Crown","Tidal Pearl","Sun Sigil","Scarab Seal","Verdant Pin","Titan Gear"]
+const BONUS = ["+2 attack","+1 defence","+1 mana","+3 attack","+1 defence  ·  +1 mana","+1 mana","+3 attack","+2 defence","+2 attack  ·  +1 mana","+3 attack  ·  +1 defence"]
+const GEMS = ["69f389","99bdff","51edff","ff7136","dc91ff","53ffec","ffbd41","2aefca","f6a2ff","ffae55"]
 const GOLD = Color("ffc957")
 const RIM = Color("51253b")
 
@@ -68,3 +68,18 @@ static func wear(d):
 			var ray = Vector2.from_angle(i*PI/4)
 			d.draw_line(ray*10,ray*18,GOLD,4,true)
 		jewel(d,6,9)
+
+	if 7 in items:
+		d.draw_set_transform_matrix(pose.torso*Transform2D(.1,Vector2(31,-109 if short else -176)))
+		plate(d,[-15,-10,0,-6,15,-10,13,3,0,14,-13,3],Color("306862"))
+		jewel(d,7,6)
+	if 8 in items:
+		d.draw_set_transform_matrix(pose.torso*Transform2D(.1,Vector2(45,-160 if short else -246)))
+		for k in 5: d.draw_circle(Vector2.from_angle(k*TAU/5)*9,6,Color("d554aa"))
+		jewel(d,8,5)
+	if 9 in items:
+		d.draw_set_transform_matrix(pose.torso*Transform2D(-.1,Vector2(-55,-147 if short else -224)))
+		for k in 8:
+			var ray = Vector2.from_angle(k*TAU/8)
+			d.draw_line(ray*10,ray*18,GOLD,7,true)
+		jewel(d,9,10)

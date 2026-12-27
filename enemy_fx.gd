@@ -4,8 +4,8 @@ const CONTACT = 1.53
 const END = 1.98
 const CAST = preload("res://art/enemy_cast.png")
 const REGIONS = [Rect2(),Rect2(64,9,487,580),Rect2(595,81,648,504),Rect2(2,740,582,482),Rect2(587,590,661,662)]
-const CUES = [preload("res://ceremony/venom_attack.wav"),preload("res://ceremony/boulder_attack.wav"),preload("res://ceremony/glacier_attack.wav"),preload("res://ceremony/flame_attack.wav"),preload("res://ceremony/storm_attack.wav"),preload("res://ceremony/spell_water.wav"),preload("res://ceremony/spell_light.wav")]
-const TINT = [Color("b1fb36"),Color("f7ad5b"),Color("75ecff"),Color("ff7321"),Color("dd89ff"),Color("4efff2"),Color("ffe07a")]
+const CUES = [preload("res://ceremony/venom_attack.wav"),preload("res://ceremony/boulder_attack.wav"),preload("res://ceremony/glacier_attack.wav"),preload("res://ceremony/flame_attack.wav"),preload("res://ceremony/storm_attack.wav"),preload("res://ceremony/spell_water.wav"),preload("res://ceremony/spell_light.wav"),preload("res://ceremony/spell_earth.wav"),preload("res://ceremony/spell_nature.wav"),preload("res://ceremony/spell_lightning.wav")]
+const TINT = [Color("b1fb36"),Color("f7ad5b"),Color("75ecff"),Color("ff7321"),Color("dd89ff"),Color("4efff2"),Color("ffe07a"),Color("ffbb68"),Color("e991fc"),Color("ff954e")]
 var audio = AudioStreamPlayer.new()
 var zone = 0
 var active = false
@@ -99,12 +99,19 @@ func draw_foe(canvas,area,normal,region,span,hit,shrink,bob,optional=false,beast
 			base.y -= 24*force+16*breathing
 			tilt = -.18*force
 			origin = base+Vector2(-106,-241)
+		7,8,9:
+			base.x -= (88 if area==9 else 141)*force
+			var leap = sin(PI*clampf((age-.9)/.75,0,1)) if active else 0.0
+			base.y -= 9*breathing+leap*(9 if area==9 else 50)
+			tilt = -.13*force
+			origin = base+Vector2(-105,-214)
 	canvas.draw_set_transform(Vector2(base.x,588),0,Vector2(1,.17))
 	canvas.draw_circle(Vector2.ZERO,178*shrink,Color("102c2280"),true,-1,true)
 	if optional:
 		casting = false
 		size_px = region.size*(365.0/maxf(region.size.x,region.size.y))
 		if (beast in [3,8,12] if beast>=0 else area in [3,4,6]): base.y -= 56+15*sin(bob*4)
+	elif area>=7: size_px = region.size*(span/maxf(region.size.x,region.size.y))
 	elif not casting: size_px = Vector2(span,span)
 	var scale_xy = Vector2(1+squash+.12*hit,1-squash-.16*hit+.009*breathing)
 	if shrink>.01:
@@ -224,6 +231,30 @@ func _draw():
 					var v = Vector2.from_angle(age*9+i)*54*strength
 					draw_line(p-v,p+v,col,5,true)
 				draw_circle(p,12*strength,Color.WHITE)
+		7,8,9:
+			var travel = smoothstep(.92,CONTACT,age)
+			var col = TINT[zone]
+			for i in 12:
+				var t = clampf(travel-i*.026,0,1)
+				var p = origin.lerp(target,t)
+				var r = (1.0-i*.06)*window(.82,1.03,1.5,1.72)
+				var spin = age*13+i*2.4
+				p.y -= sin(t*PI)*(88+38*sin(spin))
+				if zone==7:
+					var v = Vector2.from_angle(spin)*r
+					draw_arc(p+v*27,r*59,spin,spin+3.8,20,col,6,true)
+					draw_circle(p-v*39,r*8,Color("ffd792"))
+				elif zone==8:
+					p += Vector2.from_angle(spin)*r*38
+					glow(p,r*48,col)
+					draw_circle(p,r*17,col)
+					draw_circle(p-Vector2(4,6),r*7,Color.WHITE)
+				elif i%3==0:
+					draw_arc(p,r*28,0,TAU,32,col,11,true)
+					for k in 8:
+						var v = Vector2.from_angle(spin+k*PI/4)*r
+						draw_line(p+v*24,p+v*40,col,9,true)
+					draw_circle(p,r*10,Color("ffe480"))
 	var u = (age-CONTACT)/.44
 	if u<=0 or u>=1: return
 	glow(target,91*sin(u*PI),TINT[zone])

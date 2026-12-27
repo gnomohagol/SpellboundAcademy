@@ -41,9 +41,9 @@ func run():
 	for i in 5: l.resolve("attack", false)
 	check(l.hp == 0 and l.status() == "lost" and not l.resolve("attack", true), "derrota")
 	check(not l.claim(p, "Perdedor") and p.gold("Perdedor") == 0, "sin claim al perder")
-	# Debilidades: 7 zonas x 7 elementos, con y sin bastón, al resolver y con fallo.
-	check(Battle.WEAKNESSES == [["earth"], ["lightning"], ["fire", "nature"], ["water", "ice"], ["light"], ["lightning"], ["ice"]], "tabla de debilidades")
-	for z in 7:
+	# Debilidades: 10 zonas x 7 elementos, con y sin bastón, al resolver y con fallo.
+	check(Battle.WEAKNESSES == [["earth"], ["lightning"], ["fire", "nature"], ["water", "ice"], ["light"], ["lightning"], ["ice"],["water","nature"],["fire"],["lightning"]], "tabla de debilidades")
+	for z in 10:
 		for element in Battle.ELEMENTS:
 			var base = Battle.ELEMENTS[element][2]
 			var bonus = roundi(base * 0.5) if element in Battle.WEAKNESSES[z] else 0
@@ -92,13 +92,13 @@ func guardian(zone):
 	return g
 
 func test_zones():
-	var bosses = ["Venom Splash", "Boulder Bash", "Glacier Spikes", "Flame Breath", "Violet Storm", "Abyssal Surge", "Solar Flare"]
+	var bosses = ["Venom Splash", "Boulder Bash", "Glacier Spikes", "Flame Breath", "Violet Storm", "Abyssal Surge", "Solar Flare","Sandstorm","Spore Cascade","Gear Barrage"]
 	var names = {}
 	var hints = {}
-	for z in 7:
+	for z in 10:
 		var boss = Battle.new()
 		boss.encounter(z)
-		check(boss.enemy_max == [45,60,75,90,105,120,135][z], "HP jefe z%d" % z)
+		check(boss.enemy_max == [45,60,75,90,105,120,135,150,165,180][z], "HP jefe z%d" % z)
 		check(boss.enemy_power() == bosses[z], "ataque jefe z%d" % z)
 		check(boss.guardian_hint() == "", "jefe sin pasiva z%d" % z)
 		boss.resolve("attack", false)
@@ -112,7 +112,7 @@ func test_zones():
 		# La pasiva no altera el daño ni el maná del jugador.
 		g.resolve("fire", true)
 		check(g.slime_hp == maxi(g.enemy_max - g.damage("fire"), 0) and g.mana == 1, "daño y maná intactos z%d" % z)
-	check(names.size() == 7 and hints.size() == 7, "ataques y pasivas distintos")
+	check(names.size() == 10 and hints.size() == 10, "ataques y pasivas distintos")
 
 func test_guardians():
 	# 0: el fallo duele 2 más; el acierto no.

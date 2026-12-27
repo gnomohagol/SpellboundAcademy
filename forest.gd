@@ -102,22 +102,54 @@ func _ready():
 	world_panel.hide()
 	hide()
 
-const PLACES = ["Enchanted Forest","Ruined Tower","Crystal Glacier","Ash Volcano","Midnight Castle","Sunken Temple","Sky Citadel"]
-const WILD = ["Forest Spider","Skeleton Guard","Frost Wolf","Lava Bat","Shadow Wraith","Coral Crab","Storm Falcon"]
+const PLACES = ["Enchanted Forest","Ruined Tower","Crystal Glacier","Ash Volcano","Midnight Castle","Sunken Temple","Sky Citadel","Cursed Desert","Mushroom Grove","Clockwork City"]
+const WILD = ["Forest Spider","Skeleton Guard","Frost Wolf","Lava Bat","Shadow Wraith","Coral Crab","Storm Falcon","Mummy","Thorn Wolf","Iron Knight"]
 const WILD_RECTS = [Rect2(843,51,400,310),Rect2(28,391,374,394),Rect2(414,400,414,380),Rect2(835,413,416,302),Rect2(12,803,391,425)]
 const REALM = preload("res://art/realm.png")
 var skirmish = false
 var beast = -1
 const FAUNA = preload("res://art/fauna.png")
+const REALM2 = preload("res://art/realm2.png")
+
+# The painted silhouettes extend beyond a regular grid, especially the wolf and titan.
+const REALM2_RECTS = [
+	[Rect2(20,32,320,315),Rect2(366,94,328,247),Rect2(723,31,332,314),Rect2(1086,13,355,338)],
+	[Rect2(15,456,325,237),Rect2(372,379,293,314),Rect2(695,399,381,288),Rect2(1098,364,343,338)],
+	[Rect2(4,765,339,285),Rect2(367,761,322,288),Rect2(704,724,333,350),Rect2(1067,716,375,357)],
+]
+
+func frontier_sprite(row,column):
+	return REALM2_RECTS[row][column]
+
+# Carga diferida: si falta el dibujo, el Mimic usa una silueta de la fauna.
+func mimic_art():
+	return load("res://art/mimic.png") if ResourceLoader.exists("res://art/mimic.png") else null
+
+func enemy_atlas(guardian,monster=-1):
+	if monster==Battle.MIMIC:
+		var art = mimic_art()
+		return art if art else FAUNA
+	if zone>=7: return REALM2
+	if monster>=0: return FAUNA
+	if zone>=5: return EXTRA
+	if guardian: return REALM
+	return MONSTERS if zone>0 else DUEL
+
 func beast_rect(id):
+	if id==Battle.MIMIC:
+		var art = mimic_art()
+		if art: return Rect2(Vector2.ZERO,art.get_size())
+		id = 0
+	if id>=14 and id<20: return frontier_sprite(floori(id/2.0)-7,id%2)
 	var cell = FAUNA.get_size()/4.0
 	return Rect2(Vector2(id%4,floori(id/4.0))*cell,cell)
 
 
 const EXTRA = preload("res://art/frontier.png")
-const VISTAS = [preload("res://art/temple.png"),preload("res://art/citadel.png")]
+const VISTAS = [preload("res://art/temple.png"),preload("res://art/citadel.png"),preload("res://art/desert.png"),preload("res://art/grove.png"),preload("res://art/clockwork.png")]
 
 func foe_rect(guardian):
+	if zone>=7: return frontier_sprite(zone-7,2 if guardian else 3)
 	if zone<5: return WILD_RECTS[zone] if guardian else (region(MONSTERS) if zone>0 else Rect2(887,0,887,887))
 	var cell = EXTRA.get_size()*.5
 	return Rect2(Vector2(zone-5,0 if guardian else 1)*cell,cell)
@@ -132,8 +164,8 @@ func opponent():
 	if beast>=0: return Battle.PACK[beast][0]
 	return WILD[zone] if skirmish else FOES[zone]
 
-const FOES = ["Forest Slime","Tower Goblin","Ice Golem","Fire Salamander","Amethyst Dragon","Abyssal Serpent","Solar Gryphon"]
-const PINS = [Vector2(210,587),Vector2(508,291),Vector2(845,539),Vector2(1160,254),Vector2(1491,473),Vector2(1160,684),Vector2(785,196)]
+const FOES = ["Forest Slime","Tower Goblin","Ice Golem","Fire Salamander","Amethyst Dragon","Abyssal Serpent","Solar Gryphon","Pharaoh","Spore Queen","Bronze Titan"]
+const PINS = [Vector2(210,587),Vector2(508,291),Vector2(845,539),Vector2(1160,254),Vector2(1491,473),Vector2(1160,684),Vector2(785,196),Vector2(522,711),Vector2(215,383),Vector2(1438,155)]
 const SCENES = preload("res://art/scenes.png")
 const MONSTERS = preload("res://art/foes.png")
 var owl_guard = 0
@@ -149,6 +181,7 @@ var weapon_name = ""
 func world():
 	adventure.close()
 	if game.stat("xp")<45 or game.stat("alias","")=="": return
+	stop_music()
 	pause_academy()
 	phase = "map"
 	sound.stop()
@@ -167,15 +200,15 @@ func world():
 	map.texture = preload("res://art/land.png")
 	map.material = ShaderMaterial.new()
 	map.material.shader = preload("res://art/fog.gdshader")
-	map.material.set_shader_parameter("edge",[.213,.397,.607,.799,1.3,1.3,1.3,1.3][done])
+	map.material.set_shader_parameter("edge",[.213,.397,.607,.799,1.3][mini(done,4)])
 	frame(462,28,748,92,world_panel)
-	label("Adventure Map   ·   %d/7" % done,462,28,748,92,37,world_panel)
+	label("Adventure Map   ·   %d/%d" % [done,PLACES.size()],462,28,748,92,37,world_panel)
 	frame(186,806,1300,95,world_panel)
 	var count = 0
 	for cloak in game.Progress.CLOAKS:
 		if game.progress.owns(game.profile,cloak): count += 1
-	var hint = "Win without spelling mistakes to earn a cloak." if count<7 else "All cloaks collected! Try them on in the shop."
-	label("Cloaks %d/7   ·   %s" % [count,hint],446,811,1012,84,26,world_panel)
+	var hint = "Win without spelling mistakes to earn a cloak." if count<game.Progress.CLOAKS.size() else "All cloaks collected! Try them on in the shop."
+	label("Cloaks %d/%d   ·   %s" % [count,game.Progress.CLOAKS.size(),hint],446,811,1012,84,26,world_panel)
 	var diary = button("Journal",1250,38,190,adventure.journal)
 	diary.reparent(world_panel,false)
 	var back = button("‹  Academy",215,818,221,leave)
@@ -215,6 +248,8 @@ func open():
 	world_panel.hide()
 	hero_view.show()
 	controls.show()
+	var score = game.get("soundtrack")
+	if score: score.play_region(zone)
 	fight = Battle.new()
 	fight.configure(game.progress,game.profile)
 	fight.encounter(zone,skirmish,beast)
@@ -224,6 +259,9 @@ func open():
 	pet_badge.visible = fight.pet_stage>0
 	if pet_badge.visible:
 		pet_badge.text = game.nursery.display_name(fight.pet_id)+" · "+game.nursery.perk(fight.pet_id,fight.pet_stage)
+		if fight.pet_path!="":
+			var path = game.nursery.PATHS[fight.pet_path]
+			pet_badge.text += "\n"+path.name+" path  ·  "+path.effect
 	heading.text = PLACES[zone]
 	hero_view.setup(game,game.progress.loadout(game.profile))
 	weapon_name = "Sword" if hero_view.kit.weapon=="Espada de ámbar" else "Staff"
@@ -251,7 +289,8 @@ func open():
 	var cloak = game.Progress.CLOAKS[zone]
 	var quest = cloak+" earned" if game.progress.owns(game.profile,cloak) else "Perfect spelling wins the "+cloak
 	if skirmish: quest = "Guardian   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
-	if beast>=0: quest = "Ambush   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
+	if beast==Battle.MIMIC: quest = "Treasure trap   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
+	elif beast>=0: quest = "Ambush   ·   %d gold   ·   %d XP" % [fight.gold_reward(),fight.xp_reward()]
 	label("%s   ·   %s" % [opponent(),quest],120,658,1432,57,38,controls)
 	label(fight.guardian_hint() if skirmish else "Counterattack: %d damage on a hit, %d on a miss. Healing prevents a hit." % [maxi(0,5+zone-fight.protection-owl_guard),maxi(0,12+zone-fight.protection-owl_guard)],100,718,1472,46,26,controls,Color.WHITE)
 	button("Start battle",576,794,520,start_turn).grab_focus()
@@ -283,7 +322,12 @@ func clear():
 		c.queue_free()
 	button("‹  Map",111,659,210,world,"314247").size.y = 52
 
+func stop_music():
+	var score = game.get("soundtrack")
+	if score: score.stop_music()
+
 func leave():
+	stop_music()
 	adventure.close()
 	companion.reset()
 	foe_fx.reset()
@@ -302,17 +346,17 @@ func start_turn():
 	clear()
 	label("Turn %d   ·   Choose your move" % turn,340,665,992,55,35,controls)
 	var levels = ["Easy","Medium","Hard","Expert"]
-	var tier = [0,0,1,1,2,2,2][zone]
+	var tier = mini(2,floori(zone/2.0))
 	var options = [
-		["attack", "%s   ·   %d damage" % [weapon_name,fight.attack_damage+fight.pet_damage_bonus("attack")], "225650", true, tier],
-		["fire", "Fireball   ·   %d damage" % (fight.damage("fire")+fight.pet_damage_bonus("fire")), "8c3925", fight.mana>0, tier+1],
+		["attack", "%s   ·   %d damage" % [weapon_name,fight.attack_damage+fight.pet_damage_bonus("attack")+fight.chain.preview("attack")], "225650", true, tier],
+		["fire", "Fireball   ·   %d damage" % (fight.damage("fire")+fight.pet_damage_bonus("fire")+fight.chain.preview("fire")), "8c3925", fight.mana>0, tier+1],
 		["heal", "Heal   ·   +20 HP", "385483", fight.mana>0 and fight.hp<60, 0],
 	]
 	for element in fight.known:
 		if element=="fire": continue
 		var info = Battle.ELEMENTS[element]
 		var tint = Color(info[3]).darkened(.59).to_html(false)
-		options.append([element, "%s   ·   %d damage" % [info[1],fight.damage(element)+fight.pet_damage_bonus(element)], tint, fight.mana>0, tier+1])
+		options.append([element, "%s   ·   %d damage" % [info[1],fight.damage(element)+fight.pet_damage_bonus(element)+fight.chain.preview(element)], tint, fight.mana>0, tier+1])
 	var compact = options.size()>4
 	var crowded = options.size()>8
 	for i in options.size():
@@ -331,13 +375,18 @@ func start_turn():
 		var advantage = opt[0] in fight.weaknesses()
 		var detail = levels[opt[4]]+("   ·   Free" if i==0 else "   ·   1 mana")
 		if advantage: detail += "   ·   +%d vs foe" % fight.weakness_bonus(opt[0])
-		label(detail,x,y+(54 if compact else 81),width,38,17 if crowded else 20,controls,Color("a2ffbb") if advantage else GOLD)
+		# La pista sustituye al detalle para que quepa bajo botones estrechos.
+		var hint = fight.chain.hint(opt[0])
+		if hint!="": detail = hint
+		var font = 20
+		if crowded: font = 15 if hint!="" else 17
+		label(detail,x,y+(54 if compact else 81),width,38,font,controls,Color("a2ffbb") if advantage or hint!="" else GOLD)
 
 func choose(action):
 	if phase!="choose": return
 	if not fight.can_use(action): return
 	move = action
-	stage = [1,1,2,2,3,3,3][zone] + (1 if move in Battle.ELEMENTS else 0)
+	stage = 1+mini(2,floori(zone/2.0)) + (1 if move in Battle.ELEMENTS else 0)
 	if move=="heal": stage=1
 	if not bags.has(stage) or bags[stage].is_empty():
 		bags[stage] = game.db.filter(func(row): return row.grade==game.grade and row.get("stage",3 if row.word.length()<=game.grade+1 else 4)==stage)
@@ -372,6 +421,8 @@ func check(value):
 	var old_hp = fight.hp
 	var old_foe = fight.slime_hp
 	if not fight.resolve(move,success): return
+	var grimoire = game.get("grimoire")
+	if grimoire: grimoire.record(word,success)
 	if success and move in SpellFX.TINT:
 		effects.stream = load("res://ceremony/spell_"+move+".wav")
 		effects.volume_db = -10
@@ -398,9 +449,10 @@ func check(value):
 	if success and move=="heal": message = "Healed!   ·   +%d HP" % (fight.hp-old_hp)
 	if success and move in fight.weaknesses(): message = "Weakness!   ·   "+message
 	if not success: message = "Listen again   ·   %s   ·   Health −%d" % [word.word,old_hp-fight.hp]
+	if fight.chain.event!="": message += "   ·   "+fight.chain.event
 	if fight.guardian_event!="": message += "   ·   "+fight.guardian_event
 	if fight.claim(game.progress,game.profile):
-		if skirmish:
+		if skirmish and beast!=Battle.MIMIC:
 			var routes = game.stat("adventure_v1",{}).duplicate(true)
 			var route = routes.get(str(zone),{})
 			var stop = 8+beast%2 if beast>=0 else 5
@@ -412,7 +464,7 @@ func check(value):
 		stored = game.progress.save()==OK
 	clear()
 	refresh()
-	label(message,325,659,1245,72,23 if fight.guardian_event!="" else 30,controls)
+	label(message,325,659,1245,72,23 if fight.guardian_event!="" or fight.chain.event!="" else 30,controls)
 	var caption = "Ready for another spell?" if fight.status()=="playing" else "Battle over"
 	if fight.pet_effect>0:
 		caption = game.nursery.display_name(fight.pet_id)+"  ·  "+companion.NAMES[fight.pet_id]
@@ -428,7 +480,7 @@ func outcome():
 	phase = fight.status()
 	clear()
 	if phase=="playing":
-		label(message,325,659,1245,72,23 if fight.guardian_event!="" else 30,controls)
+		label(message,325,659,1245,72,23 if fight.guardian_event!="" or fight.chain.event!="" else 30,controls)
 		button("Next turn",546,779,580,start_turn).grab_focus()
 	else:
 		var won = phase=="won"
@@ -481,11 +533,8 @@ func _draw():
 	hero_view.scale = Vector2(.88,.88+.007*sin(clock*3))
 	hero_view.modulate = Color(1,1-.4*impact,1-.45*impact)
 	var shrink = 1.0-smoothstep(.55,1,t) if fight.slime_hp==0 else 1.0
-	var normal = MONSTERS if zone>0 else DUEL
-	if skirmish: normal = REALM
-	if zone>=5: normal = EXTRA
-	if beast>=0: normal = FAUNA
-	foe_fx.draw_foe(self,zone,normal,beast_rect(beast) if beast>=0 else foe_rect(skirmish),[364,402,420,430,456,450,460][zone],hit,shrink,clock,skirmish,beast)
+	var normal = enemy_atlas(skirmish,beast)
+	foe_fx.draw_foe(self,zone,normal,beast_rect(beast) if beast>=0 else foe_rect(skirmish),[364,402,420,430,456,450,460,435,440,458][zone],hit,shrink,clock,skirmish,beast)
 	if success and t<1 and not charged_cast:
 		var tip = hero_view.transform*hero_view.pose.tip
 		var ground = Vector2(408+.88*landing_pose.tip.x,604)

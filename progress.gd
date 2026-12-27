@@ -4,8 +4,8 @@ extends RefCounted
 # por aprendiz y las claves "gold" (int), "xp" (int) e "items" (Array de nombres).
 # Clave opcional "equipment" (Dictionary ranura -> objeto): las partidas antiguas no la tienen.
 
-const CLOAKS = ["Leaf Cloak", "Storm Cloak", "Frost Cloak", "Ember Cloak", "Twilight Cloak", "Tide Cloak", "Solar Cloak"]
-const CLOAK_COLOURS = ["32dc87", "608aff", "72faff", "ff582c", "da63ff", "31eedb", "ffbd39"]
+const CLOAKS = ["Leaf Cloak", "Storm Cloak", "Frost Cloak", "Ember Cloak", "Twilight Cloak", "Tide Cloak", "Solar Cloak", "Dune Cloak", "Spore Cloak", "Brass Cloak"]
+const CLOAK_COLOURS = ["32dc87", "608aff", "72faff", "ff582c", "da63ff", "31eedb", "ffbd39", "ff9954", "e986fb", "d8b27f"]
 
 func award_cloak(profile, zone):
 	var item = CLOAKS[zone]
@@ -25,6 +25,9 @@ const EQUIPMENT_SLOTS = {
 	CLOAKS[4]: "cape",
 	CLOAKS[5]: "cape",
 	CLOAKS[6]: "cape",
+	CLOAKS[7]: "cape",
+	CLOAKS[8]: "cape",
+	CLOAKS[9]: "cape",
 
 	"Bastón lunar": "weapon",
 	"Bastón de fuego": "weapon",

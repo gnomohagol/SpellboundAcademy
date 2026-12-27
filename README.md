@@ -1,4 +1,8 @@
-# Spellbound Academy · Beta 0.1.0
+# Spellbound Academy · Beta 0.2.0
+
+Explore Academy opens the library, spell tower, nursery, vault, bedroom and adventure gate. Use the arrow keys and Enter or click a building. Switch bedrooms with the theme button. Each region has its own music, with a mute button on campus.
+
+The grimoire tracks missed words and awards 50 gold for each set of 25 mastered words. Try the Cursed Desert, Mushroom Grove and Clockwork City for new guardians, treasure and room decorations.
 
 A local British English spelling adventure for Godot 4.4.1. On this Linux machine, launch Spellbound Academy - Aprendices or run `./aprendices.sh`. The launcher keeps six independent local save slots. Running `./jugar.sh` or the editor uses Godot's default save directory.
 

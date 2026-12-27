@@ -15,9 +15,16 @@ const ELEMENTS = {
 }
 var known = ["fire"]
 var affinity = ""
+const Spoils = preload("res://spoils.gd")
+# Combos y críticos del combate en curso.
+var chain = preload("res://chain.gd").new()
+# Rama de la mascota adulta: "solar", "lunar" o "".
+var pet_path = ""
+# Cofre con dientes de los encuentros del sendero.
+const MIMIC = 20
 
 # Elementos a los que es vulnerable el enemigo de cada zona (índice = zona).
-const WEAKNESSES = [["earth"], ["lightning"], ["fire", "nature"], ["water", "ice"], ["light"], ["lightning"], ["ice"]]
+const WEAKNESSES = [["earth"], ["lightning"], ["fire", "nature"], ["water", "ice"], ["light"], ["lightning"], ["ice"],["water","nature"],["fire"],["lightning"]]
 
 # Bonus por debilidad: la mitad del daño base si el enemigo de la zona es vulnerable.
 func weakness_bonus(element):
@@ -50,10 +57,14 @@ const PACK = [
 	["Vampire Bat","light","Blood Drain",5], ["Hollow Sentinel","lightning","Phantom Blade",4],
 	["Reef Eel","lightning","Reef Bite",0], ["Red Octopus","nature","Tidal Grasp",5],
 	["Winged Lion","ice","Lion Dive",6], ["Thunder Ram","earth","Thunder Horns",1],
+	["Desert Cobra","ice","Fang Strike",0], ["Golden Beetle","water","Sand Burst",7],
+	["Mushroom Frog","fire","Spore Splash",5], ["Mushroom Imp","fire","Bramble Toss",8],
+	["Brass Rat","lightning","Cog Bite",0], ["Clockwork Spider","earth","Steel Web",9],
+	["Mimic","fire","Chest Chomp",0],
 ]
 var beast = -1
 var skirmish = false
-const WILD_WEAKNESSES = [["fire"],["light"],["fire"],["water","ice"],["light"],["lightning"],["ice"]]
+const WILD_WEAKNESSES = [["fire"],["light"],["fire"],["water","ice"],["light"],["lightning"],["ice"],["fire"],["ice"],["lightning"]]
 
 func weaknesses():
 	if beast>=0: return [PACK[beast][1]]
@@ -63,7 +74,7 @@ func encounter(index,optional=false,monster=-1):
 	beast = monster if optional else -1
 	skirmish = optional
 	zone = index
-	enemy_max = (30+zone*10) if skirmish else [45,60,75,90,105,120,135][zone]
+	enemy_max = (30+zone*10) if skirmish else 45+15*zone
 	if beast>=0: enemy_max = 22+zone*7+6*(beast%2)
 	slime_hp = enemy_max
 	guardian_event = ""
@@ -73,6 +84,7 @@ func encounter(index,optional=false,monster=-1):
 	_dive_used = false
 	unicorn_used = false
 	_otter_hits = 0
+	chain.reset()
 
 var attack_damage = 15
 var protection = 0
@@ -100,9 +112,11 @@ func grants_hint() -> bool:
 # Daño que la mascota suma a una acción acertada (para mostrar en los botones).
 func pet_damage_bonus(action: String) -> int:
 	if not pet_born(): return 0
-	if pet_id == "dragon" and action in ["attack", "fire"]: return 2 * pet_stage
-	if pet_id == "lynx" and action in ELEMENTS: return 3 * pet_stage
-	return 0
+	var total = 0
+	if pet_id == "dragon" and action in ["attack", "fire"]: total += 2 * pet_stage
+	if pet_id == "lynx" and action in ELEMENTS: total += 3 * pet_stage
+	if pet_path == "solar" and pet_stage >= 3 and action in ELEMENTS: total += 3
+	return total
 
 # El unicornio aún puede salvar al aprendiz en este combate.
 func unicorn_ready() -> bool:
@@ -115,10 +129,10 @@ func unicorn_ready() -> bool:
 var enemy_strikes: bool = false
 var enemy_damage: int = 0
 
-const ENEMY_POWERS = ["Venom Splash", "Boulder Bash", "Glacier Spikes", "Flame Breath", "Violet Storm", "Abyssal Surge", "Solar Flare"]
-const GUARDIAN_POWERS = ["Snap Bite", "Rock Tumble", "Frost Nip", "Ember Rush", "Static Jolt", "Coral Pinch", "Storm Dive"]
+const ENEMY_POWERS = ["Venom Splash", "Boulder Bash", "Glacier Spikes", "Flame Breath", "Violet Storm", "Abyssal Surge", "Solar Flare","Sandstorm","Spore Cascade","Gear Barrage"]
+const GUARDIAN_POWERS = ["Snap Bite", "Rock Tumble", "Frost Nip", "Ember Rush", "Static Jolt", "Coral Pinch", "Storm Dive","Dust Curse","Briar Claw","Steel Riposte"]
 
-# Poder del enemigo de la zona actual (0..6), guardián o jefe.
+# Poder del enemigo de la zona actual (0..9), guardián o jefe.
 func enemy_power() -> String:
 	if beast>=0: return PACK[beast][2]
 	var powers = GUARDIAN_POWERS if skirmish else ENEMY_POWERS
@@ -134,6 +148,9 @@ const GUARDIAN_HINTS = [
 	"Two misses in a row: +4 damage.",
 	"A miss lets it recover 5 HP.",
 	"Its first counterattack deals +4.",
+	"A miss at full strength deals +3 damage.",
+	"Every other turn, thorns deal +2 on a hit.",
+	"Below a third of its HP, it strikes for +4.",
 ]
 # Resultado breve de la pasiva en el último resolve() ("" si no se activó).
 var guardian_event = ""
@@ -188,6 +205,18 @@ func _guardian_passive(correct: bool, strike: int) -> int:
 				_dive_used = true
 				extra = 4
 				guardian_event = "Sky dive! +4 damage."
+		7:
+			if not correct and slime_hp==enemy_max:
+				extra = 3
+				guardian_event = "Dust curse! +3 damage."
+		8:
+			if _turns%2==0 and strike>0:
+				extra = 2
+				guardian_event = "Briar claw! +2 damage."
+		9:
+			if slime_hp*3<enemy_max and strike>0:
+				extra = 4
+				guardian_event = "Steel riposte! +4 damage."
 	if beast>=0 and guardian_event!="":
 		guardian_event = enemy_power()+"! "+guardian_event.get_slice("! ",1)
 	return extra
@@ -200,6 +229,15 @@ func configure(progress, profile) -> void:
 		if progress.owns(profile,"Hechizo de "+ELEMENTS[element][0]): known.append(element)
 	pet_id = progress.active_pet(profile)
 	pet_stage = progress.pet_stage(profile, pet_id) if pet_id != "" else -1
+	var paths = progress.get_stat(profile, "pet_paths", {})
+	pet_path = ""
+	if pet_stage >= 3 and paths is Dictionary and str(paths.get(pet_id, "")) in ["solar", "lunar"]:
+		pet_path = paths[pet_id]
+	var spoils = Spoils.equipped_bonus(progress, profile)
+	attack_damage += spoils.atk
+	protection += spoils.def + (2 if pet_path == "lunar" else 0)
+	max_mana += spoils.mana
+	mana = max_mana
 
 func apply_kit(kit):
 	attack_damage = 15
@@ -227,6 +265,13 @@ func apply_kit(kit):
 		max_mana += 1
 	if 5 in relics: max_mana += 1 # Sunken Temple
 	if 6 in relics: attack_damage += 3 # Sky Citadel
+	if 7 in relics: protection += 2
+	if 8 in relics:
+		attack_damage += 2
+		max_mana += 1
+	if 9 in relics:
+		attack_damage += 3
+		protection += 1
 	mana = max_mana
 
 func status():
@@ -243,20 +288,27 @@ func resolve(action: String, correct: bool) -> bool:
 	if status() != "playing" or not can_use(action): return false
 	var stage = maxi(pet_stage, 0)
 	var bonus = pet_damage_bonus(action)
+	# La cadena avanza una sola vez por turno válido.
+	var chained = chain.resolve(action, correct)
+	# Solo dragón y lince animan daño extra; en las demás, la rama Solar solo suma daño.
+	var shown = bonus if pet_id in ["dragon", "lynx"] else 0
 	if correct:
 		var foe_before = slime_hp
 		match action:
 			"attack":
-				slime_hp -= attack_damage + bonus
-				pet_effect = mini(foe_before, attack_damage + bonus) - mini(foe_before, attack_damage)
+				var total = attack_damage + bonus + chained
+				slime_hp -= total
+				pet_effect = mini(foe_before, total) - mini(foe_before, total - shown)
 			"fire":
 				mana -= 1
-				slime_hp -= damage(action) + bonus
-				pet_effect = mini(foe_before, damage(action) + bonus) - mini(foe_before, damage(action))
+				var total = damage(action) + bonus + chained
+				slime_hp -= total
+				pet_effect = mini(foe_before, total) - mini(foe_before, total - shown)
 			"ice", "earth", "water", "light", "lightning", "nature":
 				mana -= 1
-				slime_hp -= damage(action) + bonus
-				pet_effect = mini(foe_before, damage(action) + bonus) - mini(foe_before, damage(action))
+				var total = damage(action) + bonus + chained
+				slime_hp -= total
+				pet_effect = mini(foe_before, total) - mini(foe_before, total - shown)
 				if action=="water": hp = mini(MAX_HP,hp+10)
 				if action=="light": hp = mini(MAX_HP,hp+6)
 			"heal":
@@ -299,10 +351,12 @@ func resolve(action: String, correct: bool) -> bool:
 	return true
 
 func gold_reward():
+	if beast==MIMIC: return 15+zone*3
 	if beast>=0: return 5+zone
 	return 10+zone*2 if skirmish else 20+zone*5
 
 func xp_reward():
+	if beast==MIMIC: return 20+zone*2
 	if beast>=0: return 8+zone
 	return 15+zone*2 if skirmish else 30+zone*5
 

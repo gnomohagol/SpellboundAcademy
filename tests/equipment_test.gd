@@ -107,8 +107,8 @@ func _init():
 	check(q.load_error == OK and q.relics("Ana") == [0,1,2,3,4], "las reliquias persisten")
 
 	# Cada reliquia por separado, sobre los valores base: [ataque, defensa, maná].
-	var bonus = [[17,0,2], [15,1,2], [15,0,3], [18,0,2], [15,1,3], [15,0,3], [18,0,2]]
-	for zone in 7:
+	var bonus = [[17,0,2], [15,1,2], [15,0,3], [18,0,2], [15,1,3], [15,0,3], [18,0,2], [15,2,2], [17,0,3], [18,1,2]]
+	for zone in 10:
 		b = Battle.new()
 		b.apply_kit({"weapon":"", "armor":"", "cape":"", "relics":[zone, zone]})
 		check([b.attack_damage, b.protection, b.max_mana] == bonus[zone] and b.mana == b.max_mana, "reliquia %d sin duplicar" % zone)

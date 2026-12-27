@@ -34,7 +34,7 @@ func run():
 		assert(saved.load_error==OK and saved.get_stat("Test","model")==model)
 		assert(game.actors.model==model)
 		await capture("hero"+str(model))
-	for z in 7:
+	for z in scene.PLACES.size():
 		game.put("cleared",z)
 		game.put("model",4+z%2)
 		game.enter_forest()
@@ -54,7 +54,7 @@ func run():
 		for i in [1,6,8,2,3,7,9]:
 			assert(a.next_stop()==i and not a.can_visit(5))
 			a.advance()
-			if a.moving: a.tween.set_speed_scale(5.0)
+			if a.moving: a.tween.set_speed_scale(8.0)
 			while a.moving: await process_frame
 			assert(a.current_stop()==i)
 			if i in [8,9]:
@@ -93,15 +93,23 @@ func run():
 				a.answer("zzzzz")
 				assert(not a.passed(i))
 				a.answer(a.target.word)
+				if game.events.visible: game.events.leave()
+		assert(a.owns(a.CHESTS[z]) and z in game.progress.relics(game.profile))
+		if z>=7:
+			a.claim()
+			assert(a.owns(a.REWARDS[z]))
+			a.back()
 		assert(a.next_stop()==5 and not a.can_visit(4))
 		assert(a.stops[5].visible and not a.stops[4].visible)
 		if z%2==0:
 			a.stops[5].pressed.emit()
+			if a.moving: a.tween.set_speed_scale(8.0)
 			while a.moving: await process_frame
 		else:
 			for node in a.get_children():
 				if node is TextureButton:
 					node.pressed.emit()
+					if a.moving: a.tween.set_speed_scale(8.0)
 					while a.moving: await process_frame
 					break
 		assert(scene.skirmish and scene.fight.skirmish and scene.phase=="intro")
@@ -112,6 +120,7 @@ func run():
 		a.arrive(4)
 		assert(a.mode=="trail" and not a.passed(5))
 		a.advance()
+		if a.moving: a.tween.set_speed_scale(8.0)
 		while a.moving: await process_frame
 		assert(scene.skirmish and scene.phase=="intro")
 		scene.start_turn()
@@ -129,6 +138,7 @@ func run():
 		assert(a.passed(5) and a.can_visit(4))
 		assert(a.stops[4].visible)
 		a.advance()
+		if a.moving: a.tween.set_speed_scale(8.0)
 		while a.moving: await process_frame
 		assert(not scene.skirmish and scene.opponent()==scene.FOES[z])
 		scene.leave()

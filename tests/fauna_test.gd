@@ -23,12 +23,12 @@ func run():
 	game.profile = "Test"
 	game.put("alias","Willow")
 	game.put("xp",45)
-	game.put("cleared",7)
+	game.put("cleared",scene.PLACES.size())
 	game.refresh()
 	game.enter_forest()
 	scene.set_process(false)
 	var seen = []
-	for id in 14:
+	for id in scene.PLACES.size()*2:
 		var zone = floori(id/2.0)
 		scene.visit(zone,true,id)
 		scene.queue_redraw()
@@ -37,7 +37,7 @@ func run():
 		seen.append(scene.opponent())
 		assert(b.enemy_power()!="" and b.guardian_hint()!="")
 		assert(b.damage(b.weaknesses()[0])>b.ELEMENTS[b.weaknesses()[0]][2])
-		assert(scene.beast_rect(id).end.x<=scene.FAUNA.get_width())
+		assert(scene.beast_rect(id).end.x<=scene.enemy_atlas(true,id).get_width())
 		await capture("foe"+str(id))
 		assert(b.resolve("attack",false) and b.enemy_strikes)
 		assert(b.status()=="playing")
