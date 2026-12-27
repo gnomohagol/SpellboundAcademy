@@ -159,7 +159,7 @@ func open():
 	tower.hide()
 	map.show()
 	var title = game.codexbook.title_text()
-	status.text = (title+"   ·   " if title!="" else "")+"Arrows to walk · Enter or click to go in"
+	status.text = (title+"   ·   " if title!=game.codexbook.DEFAULT_TITLE else "")+"Arrows to walk · Enter or click to go in"
 	_music_label()
 	hero.setup(game,game.progress.loadout(game.profile))
 	hero.position = _doorstep(selected)

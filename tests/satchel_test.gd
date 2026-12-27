@@ -89,6 +89,10 @@ func run():
 	game.progress.load_error = ERR_CANT_CREATE
 	check(bag.grant(0)=="" and bag.ingredient_count(0)==1,"grant rolls back")
 	game.progress.load_error = OK
+	var save_path = game.progress.path
+	game.progress.path = save_path+"/invalid.cfg"
+	check(bag.grant(0)=="" and bag.ingredient_count(0)==1,"write failure rolls back")
+	game.progress.path = save_path
 
 	bag.open_vault()
 	check(not bag.visible and game.spoils.visible,"vault access")

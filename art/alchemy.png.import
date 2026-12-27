@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c18hmx877sqp"
-path="res://.godot/imported/alchemy.svg-4e854035e25c249693ffb75ac20465e9.ctex"
+uid="uid://dko0k2nccfac8"
+path="res://.godot/imported/alchemy.png-ec402b2e72bb1937f37b8dc6aa155c6e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/alchemy.svg"
-dest_files=["res://.godot/imported/alchemy.svg-4e854035e25c249693ffb75ac20465e9.ctex"]
+source_file="res://art/alchemy.png"
+dest_files=["res://.godot/imported/alchemy.png-ec402b2e72bb1937f37b8dc6aa155c6e.ctex"]
 
 [params]
 
@@ -32,6 +32,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

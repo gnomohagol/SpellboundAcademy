@@ -16,6 +16,7 @@ var kind = ""
 var path = ""
 var age = 0
 var amount = 0
+var skill_text = ""
 var rest
 var pose
 var audio = AudioStreamPlayer.new()
@@ -50,7 +51,8 @@ func setup(nursery,fight):
 		pose.filter_clip = true
 	show()
 
-func begin(value):
+func begin(value,caption=""):
+	skill_text = caption
 	amount = value
 	elapsed = 0
 	cue_played = false
@@ -303,5 +305,6 @@ func _draw():
 	var point = Vector2(1210,267) if kind in ["dragon","lynx"] else Vector2(665,263)
 	point.y -= k*50
 	var text = {"dragon":"−%d HP","owl":"Blocked %d","fox":"+%d HP","otter":"+%d mana","lynx":"−%d HP","unicorn":"Saved! %d HP"}[kind] % amount
+	if skill_text!="": text = skill_text
 	draw_string_outline(ThemeDB.fallback_font,point-Vector2(148,0),text,HORIZONTAL_ALIGNMENT_CENTER,296,36,9,Color("112637"))
 	draw_string(ThemeDB.fallback_font,point-Vector2(148,0),text,HORIZONTAL_ALIGNMENT_CENTER,296,36,COLOURS[kind])

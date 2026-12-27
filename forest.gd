@@ -349,7 +349,7 @@ func support():
 	if phase!="choose": return
 	phase = "support"
 	clear()
-	label("One potion per turn   ·   One companion skill per battle",338,660,1220,55,26,controls)
+	label("One potion per turn   ·   One skill per battle   ·   Effects end on exit",338,660,1220,55,26,controls)
 	var effects_list = ["+25 HP","+2 mana","+20 next hit","Block a hit","Revive at 25 HP"]
 	for i in 5:
 		var n = game.satchel.count(i)
@@ -365,9 +365,15 @@ func support():
 	button("Back",1050,825,370,start_turn).grab_focus()
 
 func use_companion():
-	if phase!="support" or not fight.assist(): return
+	if phase!="support": return
+	var hp = fight.hp
+	var mana = fight.mana
+	if not fight.assist(): return
 	assist_clock = clock
-	companion.begin(1)
+	var caption = fight.SKILLS[fight.pet_id]
+	if fight.pet_id=="fox": caption = "+%d HP" % (fight.hp-hp)
+	if fight.pet_id=="otter": caption = "+%d mana" % (fight.mana-mana)
+	companion.begin(1,caption)
 	refresh()
 	start_turn()
 

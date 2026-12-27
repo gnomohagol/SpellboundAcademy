@@ -67,7 +67,7 @@ func run():
 	f.support()
 	await capture("support")
 	f.use_companion()
-	assert(f.fight.clue)
+	assert(f.fight.clue and f.companion.skill_text=="Word clue")
 	f.support()
 	f.use_potion(2)
 	assert(game.satchel.count(2)==0 and f.fight.power==20)

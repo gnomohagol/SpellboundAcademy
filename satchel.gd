@@ -8,7 +8,7 @@ signal closed
 const H = preload("res://heraldry.gd")
 const Spoils = preload("res://spoils.gd")
 const KEY = "satchel_v1"
-const ATLAS = "res://art/alchemy.svg"
+const ATLAS = "res://art/alchemy.png"
 const COLUMNS = 5
 const ROWS = 4
 const TABS = ["Backpack","Laboratory","Treasures"]
@@ -124,8 +124,9 @@ func _write(key,value) -> bool:
 	var had = game.progress.data.has_section_key(game.profile,key)
 	var old = game.stat(key,null) if had else null
 	game.put(key,value)
-	game.persist()
-	if game.progress.load_error==OK: return true
+	if game.progress.save()==OK:
+		game.refresh()
+		return true
 	# Setting null removes a key which did not exist before.
 	game.put(key,old)
 	return false
