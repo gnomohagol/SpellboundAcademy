@@ -47,7 +47,20 @@ func run():
 		await capture("decor"+str(row))
 		a.next_theme()
 	assert(seen.size()==20)
-	game.forest.leave()
+	for pet in game.nursery.IDS:
+		game.put("pet",pet)
+		for stage in 4:
+			game.put("pets",{pet:[0,5,15,30][stage]})
+			a.render_room()
+			assert(a.sleep_stage==stage and a.sleep_row==game.nursery.IDS.find(pet))
+			assert(a.SLEEPING.get_height()>=(a.sleep_row+1)*320)
+		await capture("sleep_"+pet)
+	game.put("pet","")
+	a.render_room()
+	assert(a.sleep_stage==-1 and a.sleep_row==-1)
+	a.wardrobe()
+	assert(game.spoils.visible)
+	game.spoils.close()
 	game.voice.stop()
 	game.student.stop()
 	await create_timer(.4).timeout

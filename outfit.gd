@@ -75,6 +75,7 @@ func render():
 	var gold = p.gold(key)
 	caption("Shop & Equipment",20,15,440,64,39,"ffda87")
 	caption("%d gold" % gold,840,23,238,49,27,"ffda87")
+	button("Jewels & Relics",494,22,307,52,game.spoils.open)
 	button("Back",1102,22,157,52,game.toggle_shop)
 	for i in 3:
 		button(["Gear","Spells","Staves"][i],33+i*153,94,146,49,select.bind(["Bastón lunar","Hechizo de hielo","Bastón de fuego"][i]),tab==i)

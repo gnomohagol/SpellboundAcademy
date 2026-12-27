@@ -27,6 +27,7 @@ func run():
 	game.put("gold",0)
 	game.put("cleared",10)
 	game.refresh()
+	await capture("classroom")
 	vault = game.spoils
 	events = game.events
 	assert(vault.bonus()=={"atk":0,"def":0,"mana":0})
@@ -47,6 +48,17 @@ func run():
 	vault.toggle(8)
 	assert(vault.bonus()=={"atk":8,"def":4,"mana":2})
 	await capture("vault")
+	vault.show_tab(true)
+	for i in 10:
+		var art = vault.Relics.icon(i)
+		assert(Rect2(Vector2.ZERO,art.atlas.get_size()).encloses(art.region))
+	await capture("relics")
+	vault.open_gear()
+	assert(game.shop.visible and not vault.visible)
+	await capture("equipment")
+	vault.open()
+	assert(not vault.relic_tab and not game.shop.visible)
+	assert(vault.bonus()=={"atk":8,"def":4,"mana":2})
 	var saved = game.Progress.new(game.SAVE)
 	assert(vault.equipped_bonus(saved,"Treasure")==vault.bonus())
 	assert(vault.equipped_bonus(saved,"Someone else").atk==0)
@@ -60,6 +72,13 @@ func run():
 	var scene = game.forest
 	var a = scene.adventure
 	game.enter_forest()
+	a.z = 4
+	a.show_treasure()
+	await capture("crown")
+	a.equip_prize()
+	assert(vault.equipped(game.progress,game.profile).Brooch==4)
+	assert(vault.equipped(game.Progress.new(game.SAVE),game.profile).Brooch==4)
+	await capture("crown_equipped")
 	# Visit both completed trials in every region. Their encounters must differ.
 	seed(762)
 	var kinds = []

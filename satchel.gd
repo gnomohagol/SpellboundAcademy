@@ -267,7 +267,7 @@ func picture(cell,x,y,side,tint=Color.WHITE):
 	var art = TextureRect.new()
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	art.texture = icon(cell)
+	art.texture = cell if cell is Texture2D else icon(cell)
 	art.modulate = tint
 	art.mouse_filter = MOUSE_FILTER_IGNORE
 	panel.add_child(art)
@@ -355,7 +355,7 @@ func _treasures():
 		var y = 152+299*(i/5)
 		card(x,y,290,"173934" if active else ("1c1c36" if unlocked else "332c36"),tint if unlocked else "664a33")
 		caption(Spoils.RARITY[item[2]].to_upper(),x,y+4,266,28,16,tint)
-		picture(SLOT_ICON+item[1],x+91,y+30,84,Color.WHITE if unlocked else Color(1,1,1,.4))
+		picture(Spoils.jewel_icon(i),x+91,y+30,84,Color.WHITE if unlocked else Color(1,1,1,.4))
 		caption(item[0],x,y+114,266,34,23,"fff2d6")
 		caption(compare(i),x,y+148,266,76,18,tint)
 		if unlocked:
@@ -364,7 +364,7 @@ func _treasures():
 		else:
 			caption("Chest · "+game.forest.PLACES[i],x,y+228,266,54,17,"d7c7ae")
 	caption("Equipped · +%d Attack   +%d Defence   +%d Mana" % [stats.atk,stats.def,stats.mana],36,752,1008,54,25)
-	var vault = button("vault","Treasure Vault",1074,752,310,open_vault)
+	var vault = button("vault","Equipment",1074,752,310,open_vault)
 	vault.disabled = game.forest.visible or game.nursery.visible
 
 # Keeps keyboard navigation inside the satchel.

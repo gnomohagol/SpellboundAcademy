@@ -6,8 +6,8 @@ const H = preload("res://heraldry.gd")
 const Chain = preload("res://chain.gd")
 const ART = "res://art/campus.png"
 # Fila superior: 0-2. Fila inferior: 3-5.
-const PLACES = ["Library","Tower","Nursery","Vault","My Room","Adventure Gate"]
-const NOTES = ["Grimoire","Chain hints and spell shop","Your companions","Treasures","Rest and decorate","Set out on a quest"]
+const PLACES = ["Library","Tower","Nursery","Equipment","My Room","Adventure Gate"]
+const NOTES = ["Grimoire","Chain hints and spell shop","Your companions","Gear, jewels and relics","Rest and decorate","Set out on a quest"]
 const COLUMNS = 3
 const PLAQUE = Vector2(390,86)
 const SPOTS = [Vector2(125,340),Vector2(641,340),Vector2(1157,340),Vector2(125,690),Vector2(641,690),Vector2(1157,690)]

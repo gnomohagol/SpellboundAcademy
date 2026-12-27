@@ -175,6 +175,11 @@ func _ready():
 	explore.add_theme_font_size_override("font_size",23)
 	Heraldry.plaque(explore,"225650")
 	explore.pressed.connect(campus.open)
+	var equipment = place(Button.new(),30,615,290,60)
+	equipment.text = "Equipment"
+	equipment.add_theme_font_size_override("font_size",23)
+	Heraldry.plaque(equipment,"225650")
+	equipment.pressed.connect(spoils.open)
 	place(shop,190,92,1292,757)
 	shop.add_theme_stylebox_override("panel",box("211933"))
 	shop.hide()

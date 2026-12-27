@@ -353,7 +353,11 @@ func claim():
 	if not region().get("accepted",false) or region().get("marks",0)!=NEED[z] or region().get("done",false): return
 	if save_change("done",true): reward(REWARDS[z])
 
-func show_treasure():
+func equip_prize():
+	g.spoils.change_jewel(z)
+	show_treasure(g.spoils.status)
+
+func show_treasure(message=""):
 	page("dialog")
 	panel(196,172,1280,590)
 	var doll = preload("res://hero.gd").new()
@@ -362,9 +366,20 @@ func show_treasure():
 	doll.position = Vector2(449,624)
 	doll.scale = Vector2(.76,.76)
 	txt("Secret chest   ·   "+f.PLACES[z],642,212,762,65,28,"ffe3a2")
-	txt(Relics.NAMES[z],642,293,762,75,44)
-	txt(Relics.BONUS[z]+"   ·   Equipped",642,376,762,60,30,"9df5c8")
-	txt(g.spoils.grant(z),642,448,762,58,27,"e3ecff")
+	picture(Relics.icon(z),643,282,150,150)
+	txt(Relics.NAMES[z],794,293,610,75,43)
+	txt(Relics.BONUS[z]+"   ·   Equipped",794,376,610,60,28,"9df5c8")
+	var jewels = g.spoils
+	var slot = jewels.SLOTS[jewels.ITEMS[z][1]]
+	var current = jewels.equipped(g.progress,g.profile).get(slot,-1)
+	picture(jewels.jewel_icon(z),652,444,72,72)
+	txt(jewels.grant(z),727,440,358,67,23,"e3ecff")
+	if current==z:
+		txt("Equipped",1086,440,312,67,24,"9df5c8")
+	else:
+		var action = "Equip "+slot if current<0 else "Replace "+jewels.ITEMS[current][0]
+		btn(action,1086,441,312,equip_prize,true)
+	txt(message if message!="" else "Manage jewels in Equipment",642,565,762,39,20)
 	txt(GIFTS[CHESTS[z]]+" added to My Room",642,521,762,48,24)
 	btn("‹  Trail",673,613,280,trail)
 	btn("Visit my room",992,613,360,room,true)
@@ -530,10 +545,14 @@ func journal(section=-1):
 		var r = state.get(str(i),{})
 		var accessible = g.stat("xp")>=45 and g.stat("alias","")!="" and i<=g.progress.cleared(g.profile)
 		panel(158,y,1356,115)
-		txt(QUEST[i]+"   ·   "+f.PLACES[i],180,y,994,48,24)
-		txt(objective(i) if accessible else ("Earn 45 XP and choose your name." if i==0 else "Defeat the "+f.FOES[i-1]+" to enter."),180,y+49,994,46,20,"d4f1e4")
+		txt(QUEST[i]+"   ·   "+f.PLACES[i],180,y,904,48,24)
+		txt(objective(i) if accessible else ("Earn 45 XP and choose your name." if i==0 else "Defeat the "+f.FOES[i-1]+" to enter."),180,y+49,904,46,20,"d4f1e4")
 		if accessible:
 			var opened = r.get("hits",0)==2
+			if opened:
+				var prize = picture(Relics.icon(i),1090,y+23,69,69)
+				prize.mouse_filter = MOUSE_FILTER_PASS
+				prize.tooltip_text = Relics.NAMES[i]
 			btn("Explore   ·   "+("1/1" if opened else "0/1")+" chest",1170,y+10,308,explore.bind(i)).size.y = 51
 			txt(Relics.BONUS[i] if opened else "Secret chest",1160,y+64,328,34,18,"9df5c8" if opened else "e3c18d")
 		else: txt("Locked",1170,y+12,308,72)
@@ -596,7 +615,7 @@ func place_item():
 func wardrobe():
 	f.leave()
 	g.voice.stop()
-	g.toggle_shop()
+	g.spoils.open()
 
 func render_room():
 	page("room")
@@ -605,10 +624,10 @@ func render_room():
 	panel(430,22,812,82)
 	txt(g.stat("alias","Apprentice")+"'s Room",430,22,812,82,33)
 	btn("‹  Academy",34,27,245,f.leave)
-	btn("Wardrobe",1385,27,248,wardrobe)
+	btn("Equipment",1385,27,248,wardrobe)
 	var pet = g.progress.active_pet(g.profile)
-	sleep_stage = g.progress.pet_stage(g.profile,pet) if pet=="dragon" else -1
-	bed_pet = g.nursery.icon(pet,g.progress.pet_stage(g.profile,pet)) if pet!="" and pet!="dragon" else null
+	sleep_stage = g.progress.pet_stage(g.profile,pet) if pet!="" else -1
+	sleep_row = g.nursery.IDS.find(pet)
 	var trophies = g.codexbook.trophy_count()
 	if trophies>0:
 		var stand = [Vector2(1358,518),Vector2(1377,488),Vector2(1370,507)][theme()]
@@ -696,19 +715,15 @@ func draw_decor():
 const SLEEPING = preload("res://art/sleeping.png")
 const BED_ANCHORS = [Vector2(224,633),Vector2(259,650),Vector2(174,602)]
 var sleep_stage = -1
-var bed_pet: Texture2D
+var sleep_row = -1
 
 func draw_bed_pet():
-	if sleep_stage<0 and not bed_pet: return
+	if sleep_stage<0 or sleep_row<0: return
 	var base = BED_ANCHORS[theme()]
-	var width = [148,181,212,254][sleep_stage] if sleep_stage>=0 else 175
+	var width = [142,158,192,226][sleep_stage]
 	draw_set_transform(base-Vector2(0,10),0,Vector2(1,.17))
 	draw_circle(Vector2.ZERO,width*.45,Color(0.06,0.02,0.1,.48))
 	draw_set_transform(Vector2.ZERO)
-	if bed_pet:
-		draw_texture_rect(bed_pet,Rect2(base-Vector2(87,155),Vector2(175,175)),false)
-		return
-	var height = width * (1.0 + .012*sin(decor_time*2.2)) if sleep_stage>0 else width
-	var bottom = [.87,.78,.81,.87][sleep_stage]
-	var dest = Rect2(base-Vector2(width*.5,height*bottom),Vector2(width,height))
-	draw_texture_rect_region(SLEEPING,dest,Rect2(sleep_stage*448,0,448,448))
+	var height = width * (1.0 + .015*sin(decor_time*2.2)) if sleep_stage>0 else width
+	var dest = Rect2(base-Vector2(width*.5,height),Vector2(width,height))
+	draw_texture_rect_region(SLEEPING,dest,Rect2(sleep_stage*320,sleep_row*320,320,320))
