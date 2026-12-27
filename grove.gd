@@ -7,27 +7,6 @@ static func leaf(d,p,dir,size,col):
 	d.draw_colored_polygon(PackedVector2Array([p,p+v*.45+s,p+v,p+v*.58-s]),col)
 	d.draw_line(p,p+v*.85,col.lightened(.36),1.6,true)
 
-static func staff(d,p,clock):
-	var vine = PackedVector2Array()
-	for i in 52:
-		vine.append(Vector2(10*sin(i*.36),146-i*6))
-	d.draw_polyline(vine,Color("3a2815"),8,true)
-	d.draw_polyline(vine,Color("98ce45"),3,true)
-	for side in [-1,1]:
-		var branch = PackedVector2Array()
-		for i in 23:
-			var u = i/22.0
-			var q = p+Vector2(side*30*sin(u*PI),44-81*u)
-			branch.append(q)
-			if i in [6,12,17]:
-				leaf(d,q,-PI/2+side*(1.55-u)+.08*sin(clock*3+i),28,Color("50b84d"))
-		d.draw_polyline(branch,Color("583415"),11,true)
-		d.draw_polyline(branch,Color("e4ac52"),3,true)
-	d.draw_circle(p,19+3*sin(clock*4),Color("5af59c66"))
-	d.draw_circle(p,12,Color("69ffa3"))
-	d.draw_circle(p-Vector2(3,3),5,Color("e3ffbd"))
-	leaf(d,p+Vector2.UP*29,-1.45,30,Color("b1ed58"))
-
 static func impact(d,origin,t,col):
 	var u = clampf((t-.36)/.32,0,1)
 	if u<=0 or u>=1: return

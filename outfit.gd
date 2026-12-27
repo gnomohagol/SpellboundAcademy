@@ -45,6 +45,15 @@ func button(txt,x,y,w,h,cb,active=false):
 	b.pressed.connect(cb)
 	return b
 
+func item_icon(parent,item,x,y,side):
+	var icon = preload("res://regalia.gd").icon(item)
+	if not icon: return
+	var image = game.place(TextureRect.new(),x,y,side,side,parent)
+	image.texture = icon
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.mouse_filter = MOUSE_FILTER_IGNORE
+
 func category(item):
 	if item.begins_with("Hechizo de "): return 1
 	if item.begins_with("Bastón de ") and item!="Bastón de aprendiz": return 2
@@ -74,7 +83,8 @@ func render():
 		if category(item)!=tab: continue
 		var b = button("   "+NAMES[item],33,y,454,60,select.bind(item),item==selected)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		preload("res://heraldry.gd").indent(b,30)
+		preload("res://heraldry.gd").indent(b,50)
+		item_icon(b,item,13,7,46)
 		var text = "%d gold" % game.CATALOG[item]
 		if item=="Búho de nieve": text="Nursery"
 		elif p.owns(key,item):
@@ -138,7 +148,9 @@ func render():
 		var item = CLOAKS[i]
 		var prefix = "√ " if p.owns(key,item) else ""
 		var chip = button(prefix+item.get_slice(" ",0),500+(i%5)*153,652+floori(i/5.0)*47,148,45,select.bind(item),item==selected)
-		chip.add_theme_font_size_override("font_size",18)
+		chip.add_theme_font_size_override("font_size",17)
+		preload("res://heraldry.gd").indent(chip,29)
+		item_icon(chip,item,6,5,35)
 		chip.add_theme_color_override("font_color",Color(game.Progress.CLOAK_COLOURS[i]))
 
 func apply_item():

@@ -92,10 +92,10 @@ func _ready():
 	face.hide()
 
 func draw_wand():
-	wand.draw_line(Vector2(0,-95),Vector2(0,57),Color("492a1a"),13,true)
-	wand.draw_line(Vector2(-2,-95),Vector2(-2,56),Color("df9a41"),4,true)
-	wand.draw_arc(Vector2(0,-101),16,0,TAU,32,Color("ffd478"),4,true)
-	preload("res://spell_fx.gd").crystal(wand,Vector2(0,-101),Vector2.UP*22,11,Color("6fffff"))
+	var game = get_parent()
+	var weapon = game.progress.equipped(game.profile,"weapon")
+	wand.draw_set_transform(Vector2.ZERO,0,Vector2(.59,.59))
+	preload("res://regalia.gd").staff(wand,weapon,clock)
 
 func set_model(index):
 	if index != model: stop_reveal()
@@ -113,6 +113,7 @@ func set_model(index):
 		costume.position = Vector2(1320,364)-bodies.COLLARS[index-4]*costume.scale
 		wand.position = costume.position+bodies.HANDS[index-4]*costume.scale
 		wand.rotation = -.31
+		wand.queue_redraw()
 	joints.Apprentice.self_modulate.a = 0 if index else 1
 	face.visible = index != 0
 	if index:

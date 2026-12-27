@@ -1,4 +1,5 @@
 extends Node2D
+const Regalia = preload("res://regalia.gd")
 const DUEL = preload("res://art/duel.png")
 const GEAR = preload("res://art/gear.png")
 var pose = preload("res://cast_pose.gd").new()
@@ -45,32 +46,24 @@ func _draw():
 	draw_set_transform(base)
 	var weapon = kit.weapon
 	var armor = kit.armor
+	if kit.cape!="":
+		draw_set_transform_matrix(pose.cape)
+		Regalia.cloak(self,kit.cape,Vector2(-87,-292),Vector2(327,310))
 	draw_set_transform_matrix(pose.legs*origin)
-	cut([112,298,245,273,319,316,413,489,42,491,57,393])
-	draw_set_transform_matrix(pose.cape*origin)
-	cut([0,151,108,161,142,188,183,190,224,202,160,262,102,371,65,412,0,395])
+	if kit.cape=="":
+		cut([112,298,245,273,319,316,413,489,42,491,57,393])
+		draw_set_transform_matrix(pose.cape*origin)
+		cut([0,151,108,161,142,188,183,190,224,202,160,262,102,371,65,412,0,395])
+	else:
+		# Follow both boots and the inner seams to exclude the painted red cape.
+		cut([110,359,165,314,266,297,330,341,413,489,294,485,292,395,267,370,230,346,175,394,145,414,109,490,44,489,72,416,84,397,111,384])
 	draw_set_transform_matrix(pose.torso*origin)
-	cut([26,209,127,166,171,193,227,201,279,188,274,247,268,277,324,326,275,348,224,321,199,390,110,346,146,295,112,265,87,328,8,307])
+	if kit.cape=="":
+		cut([26,209,127,166,171,193,227,201,279,188,274,247,268,277,324,326,275,348,224,321,199,390,110,346,146,295,112,265,87,328,8,307])
+	else:
+		cut([22,208,127,166,171,193,227,201,279,188,274,247,268,277,324,326,275,348,241,318,212,389,158,358,111,357,143,329,139,320,153,295,125,307,115,290,110,267,137,243,115,230,89,217,76,247,53,238,23,253])
 	draw_set_transform_matrix(pose.arm*origin)
 	cut([235,205,269,187,309,194,365,177,379,205,348,226,311,269,287,278,257,260])
-	draw_set_transform_matrix(pose.cape*origin)
-	if kit.cape!="":
-		var progress = preload("res://progress.gd")
-		var index = progress.CLOAKS.find(kit.cape)
-		var tint = Color("665aff") if index<0 else Color(progress.CLOAK_COLOURS[index])
-		cut([0,260,116,227,150,246,112,265,126,299,104,371,66,407,0,379],tint)
-		if index>=0:
-			var centre = Vector2(63,312)
-			for j in range(5+index):
-				var angle = TAU*j/(5+index)+clock*.25
-				var ray = Vector2.from_angle(angle)
-				draw_line(centre+ray*10,centre+ray*28,tint.lightened(.55),3,true)
-			draw_circle(centre,7,Color.WHITE)
-		for i in 12:
-			var p = Vector2(30+i*7,320+35*sin(i*2.7)-i*3)
-			var r = 3+sin(clock*3+i)
-			draw_line(p-Vector2(r,0),p+Vector2(r,0),Color.GOLD,2)
-			draw_line(p-Vector2(0,r*1.6),p+Vector2(0,r*1.6),Color.GOLD,2)
 	draw_set_transform_matrix(pose.torso*origin)
 	if armor!="":
 		draw_texture_rect_region(GEAR,Rect2(125,161,205,158),Rect2(640 if armor.ends_with("bronce") else 0,640,640,640))
@@ -92,14 +85,8 @@ func _draw():
 	draw_flourish()
 
 func draw_weapon(weapon):
-	if weapon.begins_with("Bastón de "):
-		var elements = preload("res://battle.gd").ELEMENTS
-		for element in elements:
-			if weapon=="Bastón de "+elements[element][0]:
-				preload("res://spell_fx.gd").staff(self,element,clock)
-				break
-	elif weapon=="Bastón lunar":
-		draw_texture_rect_region(GEAR,Rect2(-162,-204,324,371),Rect2(0,0,640,640))
+	if weapon in Regalia.WEAPONS:
+		Regalia.staff(self,weapon,clock)
 	else:
 		draw_texture_rect_region(GEAR,Rect2(-144,-241,288,295),Rect2(640,0,640,640))
 
@@ -112,15 +99,8 @@ func draw_lineage():
 	var collar = origin+bodies.COLLARS[n]*factor
 	draw_set_transform_matrix(pose.cape)
 	if kit.cape!="":
-		var progress = preload("res://progress.gd")
-		var idx = progress.CLOAKS.find(kit.cape)
-		var tint = Color("665aff") if idx<0 else Color(progress.CLOAK_COLOURS[idx])
-		var hem = collar+Vector2(-164+6*sin(clock*2),190 if n==0 else 149)
-		var edge = PackedVector2Array([collar+Vector2(29,20),collar+Vector2(-49,3),hem+Vector2(26,-75),hem,hem+Vector2(37,-9),hem+Vector2(56,3),hem+Vector2(114,-19),collar+Vector2(6,84)])
-		draw_colored_polygon(edge,tint.darkened(.32))
-		draw_polyline(edge,Color("ffc66e"),4,true)
-		for j in 3:
-			draw_line(collar+Vector2(-29,21),hem+Vector2(24+j*32,-18),Color(tint,.8),5,true)
+		var dims_cape = Vector2(285,300) if n==0 else Vector2(237,219)
+		Regalia.cloak(self,kit.cape,collar+Vector2(-36,18),dims_cape)
 	draw_set_transform_matrix(pose.wrist)
 	if kit.weapon=="": draw_starter()
 	else: draw_weapon(kit.weapon)
@@ -154,10 +134,7 @@ func body_part(n,coords):
 	draw_polygon(pts,PackedColorArray([Color.WHITE]),uv,bodies.ART)
 
 func draw_starter():
-	draw_line(Vector2(0,-153),Vector2(0,124),Color("623523"),15,true)
-	draw_line(Vector2(-3,-155),Vector2(-3,122),Color("edaf58"),4,true)
-	draw_arc(Vector2(0,-162),24,0,TAU,32,Color("f1b650"),6,true)
-	preload("res://spell_fx.gd").crystal(self,Vector2(0,-161),Vector2.UP*29,15,Color("4eecd9"))
+	Regalia.staff(self,"",clock)
 
 func draw_flourish():
 	preload("res://relics.gd").wear(self)

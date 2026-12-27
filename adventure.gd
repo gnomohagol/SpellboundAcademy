@@ -49,6 +49,7 @@ func close():
 	stops.clear()
 	hide()
 	mode = ""
+	set_process(false)
 	return_to = ""
 	f.sound.stop()
 	for c in get_children():
@@ -599,18 +600,20 @@ func wardrobe():
 
 func render_room():
 	page("room")
+	set_process(true)
 	btn(THEMES[theme()]+"  ›",30,116,320,next_theme)
 	panel(430,22,812,82)
 	txt(g.stat("alias","Apprentice")+"'s Room",430,22,812,82,33)
 	btn("‹  Academy",34,27,245,f.leave)
 	btn("Wardrobe",1385,27,248,wardrobe)
 	var pet = g.progress.active_pet(g.profile)
-	if pet!="": picture(g.nursery.icon(pet,g.progress.pet_stage(g.profile,pet)),400,506,185,185)
+	if pet!="": picture(g.nursery.icon(pet,g.progress.pet_stage(g.profile,pet)),482,561,170,170)
 	var trophies = g.codexbook.trophy_count()
 	if trophies>0:
-		picture(g.satchel.icon(16),1360,525,118,118)
-		panel(1300,643,265,54)
-		txt("Trophies  × "+str(trophies),1300,643,265,54,23)
+		var stand = [Vector2(1358,518),Vector2(1377,488),Vector2(1370,507)][theme()]
+		picture(g.satchel.icon(16),stand.x,stand.y,97,97)
+		panel(1274,648,265,54)
+		txt("Trophies  × "+str(trophies),1274,648,265,54,23)
 	panel(25,754,1622,172)
 	for i in 5:
 		btn(SLOTS[i],46+205*i,766,193,choose_slot.bind(i),selected_slot==i)
@@ -620,7 +623,10 @@ func render_room():
 	var x = 52
 	for id in GIFTS.size():
 		if SLOT[id]!=selected_slot: continue
-		if owns(id): btn(GIFTS[id],x,845,376,try_item.bind(id),preview==id)
+		if owns(id):
+			var choice = btn(GIFTS[id],x,845,376,try_item.bind(id),preview==id)
+			Heraldry.indent(choice,60)
+			picture(decor_icon(id),12,5,62,62,choice)
 		else: txt(("Chest" if id in CHESTS else "Quest")+" · "+f.PLACES[gift_region(id)],x,845,376,72,21,"ded2ba")
 		x += 396
 
@@ -639,110 +645,45 @@ func draw_chest(opened):
 	panel(725,553,50,53)
 	txt("√" if opened else "♦",725,553,50,53,24)
 
-func star(c,r,colour):
-	for i in 4:
-		var arm = Vector2.from_angle(i*PI/4)*r
-		draw_line(c-arm,c+arm,colour,3,true)
+const DECOR = preload("res://art/decor.png")
+const CANOPIES = preload("res://art/canopies.png")
+# Saved gift IDs remain independent of the order on the two sprite sheets.
+const CELLS = [0,4,8,12,0,5,13,6,1,9,2,1,14,10,3,7,15,2,11,3]
+# Rectangles for the bedside table, wall, floor, shelf and bed in each room.
+const PLACEMENT = [
+	[Rect2(516,429,179,179),Rect2(1060,151,284,321),Rect2(633,624,644,128),Rect2(1443,485,135,135),Rect2(-70,185,694,373)],
+	[Rect2(509,466,175,175),Rect2(1053,168,287,312),Rect2(613,615,656,138),Rect2(1450,493,112,112),Rect2(-39,180,660,367)],
+	[Rect2(378,360,178,178),Rect2(1065,154,270,321),Rect2(495,604,760,148),Rect2(1436,291,117,117),Rect2(-83,174,570,307)]
+]
+var decor_time = 0.0
+
+func _process(delta):
+	if mode!="room" or not visible: return
+	decor_time += delta
+	queue_redraw()
+
+func decor_cell(id):
+	var cell = CELLS[id]
+	if SLOT[id]==4: return Rect2(768*(cell%2),432*(cell/2),768,432)
+	return Rect2(448*(cell%4),448*(cell/4),448,448)
+
+func decor_icon(id):
+	var tex = AtlasTexture.new()
+	tex.atlas = CANOPIES if SLOT[id]==4 else DECOR
+	tex.region = decor_cell(id)
+	tex.filter_clip = true
+	return tex
 
 func draw_decor():
 	var layout = state.get("room",{})
-	var gold = Color("ffc66d")
-	var dark = Color("33223b")
-	for i in 5:
+	for i in [2,4,1,3,0]:
 		var id = preview if i==selected_slot else layout.get(str(i),-1)
-		if id<0 or id>=GIFTS.size() or not owns(id) or SLOT[id]!=i: continue
-		var offsets = [[Vector2(133,92),Vector2(-12,10),Vector2.ZERO,Vector2(-24,17),Vector2(38,71)],
-			[Vector2(112,127),Vector2(-17,5),Vector2.ZERO,Vector2(-25,15),Vector2(89,86)]]
-		if theme()<2: draw_set_transform(offsets[theme()][i])
-		match id:
-			14:
-				var p = Vector2(473,447)
-				for sign_y in [-1,1]:
-					draw_colored_polygon(PackedVector2Array([p,p+Vector2(-30,43*sign_y),p+Vector2(30,43*sign_y)]),Color("8ae3f4"))
-					draw_line(p+Vector2(-44,48*sign_y),p+Vector2(44,48*sign_y),gold,12)
-				draw_colored_polygon(PackedVector2Array([p+Vector2(0,20),p+Vector2(-28,43),p+Vector2(28,43)]),Color("e27b24"))
-				draw_line(p+Vector2(-14,-18),p+Vector2(14,-18),gold,8)
-				draw_line(p,p+Vector2(0,24),gold,3)
-			15:
-				draw_rect(Rect2(1088,181,222,318),dark)
-				draw_rect(Rect2(1096,189,206,302),gold,false,7)
-				draw_texture_rect_region(f.REALM2,Rect2(1108,238,182,182),f.frontier_sprite(1,1))
-				star(Vector2(1199,450),14,gold)
-			16:
-				var p = Vector2(1501,350)
-				for k in 12:
-					var v = Vector2.from_angle(k*TAU/12)
-					draw_line(p+v*45,p+v*58,gold,12,true)
-				draw_circle(p,48,dark)
-				draw_arc(p,46,0,TAU,48,gold,6,true)
-				draw_line(p,p+Vector2(2,-32),gold,5,true)
-				draw_line(p,p+Vector2(21,10),gold,6,true)
-				draw_circle(p,6,Color.WHITE)
-			10,12:
-				var p = Vector2(472,410) if id==10 else Vector2(1501,350)
-				draw_circle(p,51,dark)
-				draw_circle(p,42,Color("3bcdda" if id==10 else "ff8869"))
-				draw_circle(p-Vector2(7,8),29,Color("ccfff6"))
-				draw_arc(p,48,0,TAU,48,gold,5)
-				star(p,25,Color.WHITE)
-			0,8:
-				var p = Vector2(472,438)
-				for r in range(120,35,-4): draw_circle(p,r,Color("ffb64b07"))
-				draw_line(p,p+Vector2(0,68),gold,12)
-				draw_line(Vector2(433,505),Vector2(511,505),gold,10)
-				draw_circle(p,41,Color("a15425"))
-				draw_circle(p,33,Color("ffec94"))
-				if id==0:
-					draw_circle(p-Vector2(0,26),30,Color("ad6031"))
-					draw_line(p-Vector2(40,18),p+Vector2(40,-18),gold,7)
-				else:
-					for k in [-19,0,19]: draw_line(p+Vector2(k,-32),p+Vector2(k,32),dark,5)
-				star(p,14,Color.WHITE)
-			1,5,7:
-				var c = Vector2(1199,340)
-				draw_rect(Rect2(1088,181,222,318),dark)
-				draw_rect(Rect2(1096,189,206,302),gold,false,7)
-				draw_rect(Rect2(1107,200,184,280),[Color("23455e"),Color("483267"),Color("bd9059")][[1,5,7].find(id)])
-				if id==5: draw_texture_rect(g.nursery.icon("owl",3),Rect2(1108,248,182,182),false)
-				else:
-					var pts = PackedVector2Array()
-					for k in 6:
-						var p = c+Vector2(60*sin(4*k+1),k*40-105)
-						pts.append(p)
-						if id==1: star(p,12,gold)
-						else: draw_circle(p,8,dark)
-					draw_polyline(pts,gold if id==1 else dark,4,true)
-			2,9,13,18:
-				draw_set_transform(Vector2(874,690),0,Vector2(1,.21))
-				draw_circle(Vector2.ZERO,296,dark)
-				draw_circle(Vector2.ZERO,284,gold)
-				draw_circle(Vector2.ZERO,275,Color({2:"316783",18:"276e56"}.get(id,"503e7a")))
-				draw_arc(Vector2.ZERO,240,0,TAU,90,gold,5,true)
-				if id==18:
-					for k in 8: draw_circle(Vector2.from_angle(k*TAU/8)*143,49,Color("bade6b"))
-					star(Vector2.ZERO,91,gold)
-				elif id==13: star(Vector2.ZERO,218,gold)
-				elif id==2: star(Vector2.ZERO,200,Color.WHITE)
-				else:
-					draw_circle(Vector2.ZERO,156,gold)
-					draw_circle(Vector2(60,-28),141,Color("503e7a"))
-				draw_set_transform(Vector2.ZERO)
-			3:
-				draw_set_transform(Vector2(1501,350)+(offsets[theme()][i] if theme()<2 else Vector2.ZERO),0,Vector2(.74,1))
-				draw_circle(Vector2.ZERO,47,Color("261b39"))
-				draw_arc(Vector2.ZERO,45,0,TAU,48,gold,3)
-				star(Vector2.ZERO,18,Color("f896ff"))
-				draw_set_transform(Vector2.ZERO)
-			6:
-				for k in 3:
-					draw_rect(Rect2(1430+10*sin(k*4),313+28*k,139,23),[Color("236d69"),Color("a33c50"),Color("573f83")][k])
-					draw_line(Vector2(1448,323+28*k),Vector2(1552,323+28*k),gold,4)
-			4,11,17,19:
-				draw_colored_polygon(PackedVector2Array([Vector2(0,323),Vector2(197,196),Vector2(398,323),Vector2(375,405),Vector2(204,347),Vector2(0,407)]),Color({4:"452c73",11:"b75d24",17:"a0442c",19:"1c5360"}[id]))
-				for k in 7:
-					var p = Vector2(31+53*k,330-52*sin(k*PI/6))
-					if id==19: draw_arc(p,14,0,TAU,16,gold,5,true)
-					elif id==17: draw_polyline(PackedVector2Array([p+Vector2(-15,8),p+Vector2(0,-12),p+Vector2(15,8)]),gold,4,true)
-					else: star(p,12,gold)
-				draw_line(Vector2(0,323),Vector2(398,323),gold,6)
-		draw_set_transform(Vector2.ZERO)
+		if id<0 or id>=GIFTS.size() or SLOT[id]!=i or not owns(id): continue
+		var rect = PLACEMENT[theme()][i]
+		if id==6: rect.position.y += 6*sin(decor_time*2.1)-5
+		if id in [0,8,10,12]:
+			var light = Color("7ae3ff") if id in [10,12] else Color("ffbf55")
+			var centre = rect.get_center()-Vector2(0,8)
+			for k in 12:
+				draw_circle(centre,rect.size.x*(.78-k*.05+.018*sin(decor_time*3)),Color(light,.027))
+		draw_texture_rect_region(CANOPIES if i==4 else DECOR,rect,decor_cell(id),Color.WHITE,false,true)
