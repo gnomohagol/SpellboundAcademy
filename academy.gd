@@ -50,6 +50,9 @@ var grimoire = preload("res://grimoire.gd").new()
 var spoils = preload("res://spoils.gd").new()
 var events = preload("res://events.gd").new()
 var soundtrack = preload("res://soundtrack.gd").new()
+var codexbook = preload("res://codexbook.gd").new()
+var satchel = preload("res://satchel.gd").new()
+var trials = preload("res://trials.gd").new()
 var campus = preload("res://campus.gd").new()
 
 func place(n, x, y, w, h, parent=self):
@@ -94,7 +97,7 @@ func listening_button(x,txt,action):
 		b.add_theme_color_override("font_"+("" if state=="normal" else state+"_")+"color",Color("3a2218"))
 
 func _ready():
-	get_window().title = "Spellbound Academy · Beta 0.2.0"
+	get_window().title = "Spellbound Academy · Beta 0.3.0"
 	var art = TextureRect.new()
 	art.texture = preload("res://art/academy.png")
 	place(art,0,0,1672,941)
@@ -179,14 +182,14 @@ func _ready():
 	add_child(nursery)
 	add_child(menu)
 	add_child(forest)
-	for node in [grimoire,spoils,events,soundtrack,campus]:
+	for node in [grimoire,spoils,events,soundtrack,campus,codexbook,satchel,trials]:
 		add_child(node)
 		node.setup(self)
 	refresh()
 	menu.start()
 
 func overlay() -> Control:
-	for node in [events,spoils,grimoire,campus]:
+	for node in [trials,satchel,codexbook,events,spoils,grimoire,campus]:
 		if node.visible: return node
 	return null
 
@@ -220,6 +223,10 @@ func refresh():
 	pet_button.text = "Pet Nursery\nFree first egg" if id=="" else nursery.display_name(id)+"\n"+nursery.progress_text(id)
 	quest.text = "Adventure Map" if stat("xp")>=45 else "Map · %d/3 correct" % int(stat("xp")/15)
 	profile_button.text = stat("alias",profile.replace("Aprendiz","Apprentice")) + "  ▼"
+	var title = codexbook.title_text()
+	var titled = title!=codexbook.DEFAULT_TITLE
+	if titled: profile_button.text += "\n"+title
+	profile_button.add_theme_font_size_override("font_size",15 if titled else 22)
 	var appearance = menu.appearance(profile)
 	avatar.texture = menu.portrait(appearance)
 	avatar.visible = appearance != 0

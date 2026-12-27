@@ -70,7 +70,64 @@ func weaknesses():
 	if beast>=0: return [PACK[beast][1]]
 	return (WILD_WEAKNESSES if skirmish else WEAKNESSES)[zone]
 
+const SKILLS = {"dragon":"Flame +15","owl":"Word clue","fox":"Restore 18 HP","otter":"Restore 2 mana","lynx":"Pounce +12","unicorn":"Block a hit"}
+var skill_used = false
+var clue = false
+var power = 0
+var shield = false
+var revive = false
+var potion_turn = false
+var rescue = false
+
+func can_assist():
+	if skill_used or not pet_born() or status()!="playing": return false
+	match pet_id:
+		"fox": return hp<MAX_HP
+		"otter": return mana<max_mana
+		"unicorn": return not shield
+	return pet_id in SKILLS
+
+func assist():
+	if not can_assist(): return false
+	skill_used = true
+	match pet_id:
+		"dragon": power += 15
+		"lynx": power += 12
+		"owl": clue = true
+		"fox": hp = mini(MAX_HP,hp+18)
+		"otter": mana = mini(max_mana,mana+2)
+		"unicorn": shield = true
+	return true
+
+func can_drink(i):
+	if potion_turn or status()!="playing": return false
+	match i:
+		0: return hp<MAX_HP
+		1: return mana<max_mana
+		2: return power<20
+		3: return not shield
+		4: return not revive
+	return false
+
+func drink(i):
+	if not can_drink(i): return false
+	potion_turn = true
+	match i:
+		0: hp = mini(MAX_HP,hp+25)
+		1: mana = mini(max_mana,mana+2)
+		2: power += 20
+		3: shield = true
+		4: revive = true
+	return true
+
 func encounter(index,optional=false,monster=-1):
+	skill_used = false
+	clue = false
+	power = 0
+	shield = false
+	revive = false
+	potion_turn = false
+	rescue = false
 	beast = monster if optional else -1
 	skirmish = optional
 	zone = index
@@ -290,6 +347,12 @@ func resolve(action: String, correct: bool) -> bool:
 	var bonus = pet_damage_bonus(action)
 	# La cadena avanza una sola vez por turno válido.
 	var chained = chain.resolve(action, correct)
+	potion_turn = false
+	rescue = false
+	clue = false
+	if correct and action!="heal":
+		chained += power
+		power = 0
 	# Solo dragón y lince animan daño extra; en las demás, la rama Solar solo suma daño.
 	var shown = bonus if pet_id in ["dragon", "lynx"] else 0
 	if correct:
@@ -332,11 +395,19 @@ func resolve(action: String, correct: bool) -> bool:
 	if strike > 0:
 		enemy_strikes = true
 		var dealt = maxi(strike - protection - owl_guard, 0)
+		if shield and dealt>0:
+			dealt = 0
+			shield = false
 		if unicorn_ready() and hp > 0 and dealt >= hp:
 			unicorn_used = true
 			var kept = mini(hp, UNICORN_HP[pet_stage])
 			dealt = hp - kept
 			pet_effect = kept
+		if revive and dealt>=hp:
+			revive = false
+			rescue = true
+			hp = 25
+			dealt = 0
 		enemy_damage = mini(dealt, maxi(hp, 0))
 		hp -= dealt
 		if owl_guard > 0:

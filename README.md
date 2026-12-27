@@ -1,4 +1,6 @@
-# Spellbound Academy · Beta 0.2.0
+# Spellbound Academy · Beta 0.3.0
+
+The campus also leads to the Book of Legends, trophy titles, the backpack, potion brewing and six Word Trials. Discover 41 creatures and listen to their names. Defeating enemies yields ingredients. Use Potions & Companion before choosing a combat action. One potion is allowed per turn and one companion skill per battle. Word Trials give gold before enrolment and also award XP after the three classroom words.
 
 Explore Academy opens the library, spell tower, nursery, vault, bedroom and adventure gate. Use the arrow keys and Enter or click a building. Switch bedrooms with the theme button. Each region has its own music, with a mute button on campus.
 

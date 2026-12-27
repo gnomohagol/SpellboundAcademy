@@ -243,7 +243,12 @@ func pause_academy():
 				node.hide()
 	show()
 
+var ingredient = ""
+var assist_clock = -1.0
+
 func open():
+	ingredient = ""
+	assist_clock = -1.0
 	pause_academy()
 	world_panel.hide()
 	hero_view.show()
@@ -340,23 +345,64 @@ func leave():
 	game.field.grab_focus()
 	if not game.answered: game.play_word()
 
+func support():
+	if phase!="choose": return
+	phase = "support"
+	clear()
+	label("One potion per turn   ·   One companion skill per battle",338,660,1220,55,26,controls)
+	var effects_list = ["+25 HP","+2 mana","+20 next hit","Block a hit","Revive at 25 HP"]
+	for i in 5:
+		var n = game.satchel.count(i)
+		var b = button(effects_list[i]+"  ×"+str(n),116+290*i,730,277,use_potion.bind(i),"385483",n>0 and fight.can_drink(i))
+		b.add_theme_font_size_override("font_size",19)
+		b.icon = game.satchel.icon(i)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width",42)
+	var skill = "Hatch a companion in the Nursery"
+	if fight.pet_born():
+		skill = game.nursery.display_name(fight.pet_id)+" · "+fight.SKILLS[fight.pet_id]+(" (used)" if fight.skill_used else "")
+	button(skill,215,825,805,use_companion,"225650",fight.can_assist())
+	button("Back",1050,825,370,start_turn).grab_focus()
+
+func use_companion():
+	if phase!="support" or not fight.assist(): return
+	assist_clock = clock
+	companion.begin(1)
+	refresh()
+	start_turn()
+
+func use_potion(i):
+	if phase!="support" or not fight.can_drink(i): return
+	if not game.satchel.consume(i): return
+	fight.drink(i)
+	refresh()
+	start_turn()
+
 func start_turn():
 	phase = "choose"
 	sound.stop()
 	clear()
-	label("Turn %d   ·   Choose your move" % turn,340,665,992,55,35,controls)
+	var buffs = []
+	if fight.power: buffs.append("+%d power"%fight.power)
+	if fight.shield: buffs.append("Shield")
+	if fight.revive: buffs.append("Revival")
+	if fight.clue: buffs.append("Clue")
+	label("Turn %d   ·   "%turn+("Choose your move" if buffs.is_empty() else " · ".join(buffs)),324,658,835,55,27,controls)
+	var aid = button("Potions & Companion",1165,659,390,support,"583b76")
+	aid.size.y = 52
+	aid.add_theme_font_size_override("font_size",22)
 	var levels = ["Easy","Medium","Hard","Expert"]
 	var tier = mini(2,floori(zone/2.0))
 	var options = [
-		["attack", "%s   ·   %d damage" % [weapon_name,fight.attack_damage+fight.pet_damage_bonus("attack")+fight.chain.preview("attack")], "225650", true, tier],
-		["fire", "Fireball   ·   %d damage" % (fight.damage("fire")+fight.pet_damage_bonus("fire")+fight.chain.preview("fire")), "8c3925", fight.mana>0, tier+1],
+		["attack", "%s   ·   %d damage" % [weapon_name,fight.attack_damage+fight.pet_damage_bonus("attack")+fight.power+fight.chain.preview("attack")], "225650", true, tier],
+		["fire", "Fireball   ·   %d damage" % (fight.damage("fire")+fight.pet_damage_bonus("fire")+fight.power+fight.chain.preview("fire")), "8c3925", fight.mana>0, tier+1],
 		["heal", "Heal   ·   +20 HP", "385483", fight.mana>0 and fight.hp<60, 0],
 	]
 	for element in fight.known:
 		if element=="fire": continue
 		var info = Battle.ELEMENTS[element]
 		var tint = Color(info[3]).darkened(.59).to_html(false)
-		options.append([element, "%s   ·   %d damage" % [info[1],fight.damage(element)+fight.pet_damage_bonus(element)+fight.chain.preview(element)], tint, fight.mana>0, tier+1])
+		options.append([element, "%s   ·   %d damage" % [info[1],fight.damage(element)+fight.pet_damage_bonus(element)+fight.power+fight.chain.preview(element)], tint, fight.mana>0, tier+1])
 	var compact = options.size()>4
 	var crowded = options.size()>8
 	for i in options.size():
@@ -401,6 +447,8 @@ func choose(action):
 	button("Cast",1219,781,293,func(): check(line.text),"835025")
 	line.clear()
 	line.placeholder_text = "Type the word"
+	if fight.clue:
+		label("Owl clue   ·   "+word.word.left(2)+"_".repeat(maxi(0,word.word.length()-2)),325,856,1030,48,28,controls)
 	line.show()
 	listen()
 
@@ -423,6 +471,7 @@ func check(value):
 	if not fight.resolve(move,success): return
 	var grimoire = game.get("grimoire")
 	if grimoire: grimoire.record(word,success)
+	if success: game.codexbook.cast(move)
 	if success and move in SpellFX.TINT:
 		effects.stream = load("res://ceremony/spell_"+move+".wav")
 		effects.volume_db = -10
@@ -431,6 +480,7 @@ func check(value):
 	phase = "resolve"
 	hp_before = old_hp
 	enemy_before = old_foe
+	assist_clock = -1.0
 	companion.begin(fight.pet_effect)
 	foe_fx.begin(fight)
 	move_duration = 1.86 if fight.pet_effect>0 or fight.enemy_strikes else 1.1
@@ -451,7 +501,14 @@ func check(value):
 	if not success: message = "Listen again   ·   %s   ·   Health −%d" % [word.word,old_hp-fight.hp]
 	if fight.chain.event!="": message += "   ·   "+fight.chain.event
 	if fight.guardian_event!="": message += "   ·   "+fight.guardian_event
+	if fight.rescue: message = "Revived with 25 HP   ·   "+word.word
 	if fight.claim(game.progress,game.profile):
+		game.codexbook.victory(zone,skirmish and beast<0,beast)
+		# Guardians also drop the complementary flower in the first region.
+		ingredient = game.satchel.grant(zone)
+		if skirmish and beast<0:
+			var extra = game.satchel.grant((zone+4)%5)
+			if extra!="": ingredient += " & "+extra
 		if skirmish and beast!=Battle.MIMIC:
 			var routes = game.stat("adventure_v1",{}).duplicate(true)
 			var route = routes.get(str(zone),{})
@@ -492,8 +549,9 @@ func outcome():
 		var detail = "+%d gold   ·   +%d XP   ·   %s" % [fight.gold_reward(),fight.xp_reward(),PLACES[zone]] if won else message
 		if won and skirmish: detail = "+%d gold   ·   +%d XP   ·   %s defeated" % [fight.gold_reward(),fight.xp_reward(),opponent()]
 		if unlocked: detail += "   ·   "+game.Progress.CLOAKS[zone]+" unlocked in the shop!"
+		if won and ingredient!="": detail += "   ·   +1 "+ingredient
 		if won and not stored: detail = "Could not save your reward."
-		label(detail,104,721,1464,57,27,controls,Color.WHITE)
+		label(detail,104,721,1464,57,21 if detail.length()>85 else 26,controls,Color.WHITE)
 		if won and skirmish:
 			button("Continue along the trail",546,798,580,resume_trail).grab_focus()
 		else: button("View map" if won else "Retry",546,798,580,world if won else open).grab_focus()
@@ -507,7 +565,7 @@ func _process(dt):
 	clock += dt
 	elapsed += dt
 	foe_fx.tick(elapsed)
-	companion.tick(clock,elapsed)
+	companion.tick(clock,clock-assist_clock if assist_clock>=0 else elapsed)
 	if phase=="resolve":
 		var duration = companion.DURATION if fight.pet_effect>0 else (foe_fx.END if fight.enemy_strikes else 1.12)
 		if charged_cast or fight.pet_effect>0 or fight.enemy_strikes: refresh()

@@ -18,6 +18,7 @@ var map = Control.new()
 var tower
 var hero = preload("res://hero.gd").new()
 var buttons = []
+var extras = []
 var back_button
 var music_button
 var shop_button
@@ -44,10 +45,24 @@ func setup(owner_game):
 	status = game.place(Label.new(),336,128,1000,46,map)
 	_banner(status,"",22)
 	map.add_child(hero)
+	var shortcuts = ["Bestiary","Trophies","Backpack","Alchemy","Word Trials"]
+	for i in shortcuts.size():
+		var tab = _button(shortcuts[i],61+i*312,852,300,67,open_extra.bind(i),map)
+		tab.focus_neighbor_top = buttons[3+mini(2,roundi(i*.5))].get_path()
+		extras.append(tab)
 	hero.scale = Vector2.ONE*HERO_SCALE
 	_build_tower()
 	_link_focus()
+	for i in 3:
+		buttons[3+i].focus_neighbor_bottom = extras[i*2].get_path()
 	hide()
+
+func open_extra(i):
+	if entering or not visible: return
+	_leave()
+	if i<2: game.codexbook.open(i)
+	elif i<4: game.satchel.open(i-2)
+	else: game.trials.open()
 
 func _background():
 	if ResourceLoader.exists(ART):
@@ -108,7 +123,7 @@ func _build_tower():
 
 # El foco no debe salir del campus hacia el aula que queda debajo.
 func _link_focus():
-	var order = [back_button,music_button]+buttons
+	var order = [back_button,music_button]+buttons+extras
 	for i in order.size():
 		var b = order[i]
 		b.focus_previous = b.get_path_to(order[i-1])
@@ -143,7 +158,8 @@ func open():
 	entering = false
 	tower.hide()
 	map.show()
-	status.text = "Arrows to walk · Enter or click to go in"
+	var title = game.codexbook.title_text()
+	status.text = (title+"   ·   " if title!="" else "")+"Arrows to walk · Enter or click to go in"
 	_music_label()
 	hero.setup(game,game.progress.loadout(game.profile))
 	hero.position = _doorstep(selected)

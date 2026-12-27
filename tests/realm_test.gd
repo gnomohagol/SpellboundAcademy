@@ -2,6 +2,10 @@ extends SceneTree
 var game
 var scene
 
+func collection_bonus():
+	var after = game.codexbook.species_count()+1
+	return {5:30,10:50,20:80,30:120,41:250}.get(after,0)
+
 func _initialize():
 	if OS.get_environment("SPELL_TEST")!="1" or not OS.get_environment("XDG_DATA_HOME").begins_with("/tmp/"):
 		quit(1)
@@ -65,7 +69,7 @@ func run():
 				assert(not a.passed(i) and not a.can_visit(2 if i==8 else 5))
 				scene.start_turn()
 				await capture("beast"+str(id))
-				var coins = game.stat("gold")
+				var coins = game.stat("gold")+collection_bonus()
 				while scene.fight.status()=="playing":
 					scene.choose("attack")
 					scene.check(scene.word.word)
@@ -125,7 +129,7 @@ func run():
 		assert(scene.skirmish and scene.phase=="intro")
 		scene.start_turn()
 		await capture("fight"+str(z))
-		var gold = game.stat("gold")
+		var gold = game.stat("gold")+collection_bonus()
 		var xp = game.stat("xp")
 		scene.fight.slime_hp = 1
 		scene.choose("attack")

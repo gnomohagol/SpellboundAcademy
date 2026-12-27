@@ -70,6 +70,7 @@ func _review_rows() -> Array:
 func record(row:Dictionary,correct:bool):
 	var word = str(row.get("word","")).to_lower()
 	if word.is_empty(): return
+	if game.get("codexbook"): game.codexbook.attempt(correct)
 	var book = _book()
 	var item = book.words.get(word,{"seen":0,"wrong":0,"streak":0,"review":false,"mastered":false})
 	item["seen"] = item.get("seen",0)+1

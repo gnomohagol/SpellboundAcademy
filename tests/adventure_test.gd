@@ -144,7 +144,7 @@ func run():
 	game.shop.select("Hechizo de hielo")
 	game.shop.apply_item()
 	game.toggle_shop()
-	assert(game.stat("gold")==60+5+6+7+8+9)
+	assert(game.stat("gold")==60+5+6+7+8+9+30+50)
 	game.put("gold",600)
 	game.toggle_shop()
 	for element in ["fire","ice","earth","water","light","lightning","nature"]:

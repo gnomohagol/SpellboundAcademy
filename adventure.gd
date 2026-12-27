@@ -606,6 +606,11 @@ func render_room():
 	btn("Wardrobe",1385,27,248,wardrobe)
 	var pet = g.progress.active_pet(g.profile)
 	if pet!="": picture(g.nursery.icon(pet,g.progress.pet_stage(g.profile,pet)),400,506,185,185)
+	var trophies = g.codexbook.trophy_count()
+	if trophies>0:
+		picture(g.satchel.icon(16),1360,525,118,118)
+		panel(1300,643,265,54)
+		txt("Trophies  × "+str(trophies),1300,643,265,54,23)
 	panel(25,754,1622,172)
 	for i in 5:
 		btn(SLOTS[i],46+205*i,766,193,choose_slot.bind(i),selected_slot==i)
