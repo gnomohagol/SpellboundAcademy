@@ -211,5 +211,8 @@ func run():
 	scene.sound.stop()
 	scene.effects.stop()
 	await create_timer(1.2).timeout
+	game.set_process(false)
+	game.soundtrack.stop_music()
+	await create_timer(.3).timeout
 	print("PASS")
 	quit()

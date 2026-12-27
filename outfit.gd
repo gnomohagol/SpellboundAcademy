@@ -89,8 +89,8 @@ func render():
 	if slot!="" and not just_removed: preview[slot] = selected
 	var a = Battle.new()
 	var b = Battle.new()
-	a.apply_kit(worn)
-	b.apply_kit(preview)
+	a.configure(p,key,worn)
+	b.configure(p,key,preview)
 	var bg = game.place(Panel.new(),516,103,737,402,self)
 	bg.add_theme_stylebox_override("panel",game.box("151c32",24))
 	doll = preload("res://hero.gd").new()

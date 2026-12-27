@@ -178,10 +178,10 @@ var world_panel = Control.new()
 var stage = 1
 var weapon_name = ""
 
-func world():
+func world(keep_music=false):
 	adventure.close()
 	if game.stat("xp")<45 or game.stat("alias","")=="": return
-	stop_music()
+	if not keep_music: stop_music()
 	pause_academy()
 	phase = "map"
 	sound.stop()
@@ -499,7 +499,7 @@ func outcome():
 		else: button("View map" if won else "Retry",546,798,580,world if won else open).grab_focus()
 
 func resume_trail():
-	world()
+	world(true)
 	adventure.explore(zone)
 
 func _process(dt):

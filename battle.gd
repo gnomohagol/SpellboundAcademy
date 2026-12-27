@@ -222,8 +222,8 @@ func _guardian_passive(correct: bool, strike: int) -> int:
 	return extra
 
 # Aplica el equipo del perfil. Llamar antes de combatir: reinicia el maná inicial.
-func configure(progress, profile) -> void:
-	apply_kit(progress.loadout(profile))
+func configure(progress, profile, kit=null) -> void:
+	apply_kit(progress.loadout(profile) if kit==null else kit)
 	known = ["fire"]
 	for element in ELEMENTS:
 		if progress.owns(profile,"Hechizo de "+ELEMENTS[element][0]): known.append(element)

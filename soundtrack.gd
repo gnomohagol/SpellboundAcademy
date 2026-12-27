@@ -62,6 +62,7 @@ func _process(delta):
 	else:
 		_hold = maxf(0.0, _hold-delta)
 	var target = SPEECH_DB if _hold > 0 else AMBIENT_DB
+	if OS.has_feature("web"): target -= 7.0 # Compensate for WebBoost on streamed music.
 	# Duck promptly for each dictation, return gently between sentences.
 	var speed = 180.0 if target < player.volume_db else 29.0
 	player.volume_db = move_toward(player.volume_db, target, delta*speed)

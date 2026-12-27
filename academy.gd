@@ -256,9 +256,9 @@ func build_deck():
 	for i in unlocked: mixed.append_array(groups[i])
 	mixed.shuffle()
 	for i in range(3,unlocked-1,-1): deck.append_array(groups[i])
+	mixed.append_array(warmup)
+	grimoire.prioritise(mixed)
 	deck.append_array(mixed)
-	deck.append_array(warmup)
-	grimoire.prioritise(deck)
 
 func next_word():
 	coach.cancel()
