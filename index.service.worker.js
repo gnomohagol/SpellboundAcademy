@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798403580|3109734';
+const CACHE_VERSION = '1798445449|3252720';
 /** @type {string} */
 const CACHE_PREFIX = 'Spellbound Acade-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
