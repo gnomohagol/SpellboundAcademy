@@ -94,11 +94,22 @@ func run():
 			if first not in kinds:
 				kinds.append(first)
 				await capture(first)
+			events.leave()
+			assert(events.pending(zone,stop)==first)
+			assert(events.trigger(a) and events.kind==first)
 			var coins = game.stat("gold")
 			if first==events.MIMIC:
 				events.fight()
 				assert(scene.skirmish and scene.beast==20 and not events.visible)
 				scene.resume_trail()
+				assert(events.trigger(a) and events.kind==events.MIMIC)
+				events.fight()
+				scene.start_turn()
+				scene.fight.slime_hp = 1
+				scene.choose("attack")
+				scene.check(scene.word.word)
+				scene.resume_trail()
+				assert(events.pending(zone,stop)=="")
 			else:
 				if first==events.RIDDLE:
 					events.choose("incorrect")
@@ -112,6 +123,14 @@ func run():
 			assert(a.mode=="trail" and not events.trigger(a))
 	assert(kinds.size()==3)
 	assert(game.Progress.new(game.SAVE).get_stat(game.profile,events.KEY,{}).size()==20)
+	routes["0"] = {"accepted":true,"hits":2,"trials":10,"guardian":true,"pos":4}
+	game.put("adventure_v1",routes)
+	a.explore(0)
+	a.arrive(5)
+	assert(a.mode=="trail" and a.current_stop()==5 and a.passed(5))
+	await capture("guardian")
+	a.battle(true)
+	assert(scene.skirmish and scene.beast==-1)
 	scene.world()
 	game.voice.stop()
 	await create_timer(.4).timeout

@@ -42,22 +42,39 @@ func trigger(adventure) -> bool:
 	var seen = game.stat(KEY,{})
 	if not seen is Dictionary: return false
 	event_id = "%d.%d" % [adventure.z,stop]
-	if seen.has(event_id): return false
-	var options = TYPES.duplicate()
-	options.erase(seen.get("%d.%d" % [adventure.z,4-stop],""))
-	kind = options.pick_random()
-	var updated = seen.duplicate()
-	updated[event_id] = kind
-	game.put(KEY,updated)
-	if game.progress.save()!=OK:
-		game.put(KEY,seen)
-		return false
+	if seen.has(event_id):
+		kind = pending(adventure.z,stop)
+		if kind=="": return false
+	else:
+		var options = TYPES.duplicate()
+		options.erase(str(seen.get("%d.%d" % [adventure.z,4-stop],"")).trim_prefix("pending:"))
+		kind = options.pick_random()
+		var updated = seen.duplicate()
+		updated[event_id] = "pending:"+kind
+		game.put(KEY,updated)
+		if game.progress.save()!=OK:
+			game.put(KEY,seen)
+			return false
 	route = adventure
 	route.page("event")
 	finished = false
 	show()
 	render()
 	return true
+
+# Earlier saves store completed encounters as plain names.
+func pending(zone,stop):
+	var seen = game.stat(KEY,{})
+	if not seen is Dictionary: return ""
+	var value = str(seen.get("%d.%d" % [zone,stop],""))
+	var name_only = value.trim_prefix("pending:")
+	return name_only if value.begins_with("pending:") and name_only in TYPES else ""
+
+func complete():
+	var seen = game.stat(KEY,{}).duplicate()
+	if seen.get(event_id)=="pending:"+kind:
+		seen[event_id] = kind
+		game.put(KEY,seen)
 
 func leave():
 	if not visible: return
@@ -91,8 +108,11 @@ func choose(choice):
 	else: return
 	var old_gold = game.stat("gold")
 	var old_xp = game.stat("xp")
+	var previous = game.stat(KEY,{})
+	complete()
 	game.progress.reward(game.profile,gold,xp)
 	if game.progress.save()!=OK:
+		game.put(KEY,previous)
 		game.put("gold",old_gold)
 		game.put("xp",old_xp)
 		feedback.text = "Could not save your reward. Please try again."
@@ -144,13 +164,13 @@ func render():
 			story = "That second chest is a Mimic in disguise.\nFight it for gold and XP or slip past it safely.\nYour secret chest is safe either way."
 			primary = button("Fight the Mimic",697,486,405,fight,true)
 		SPRING:
-			pic.texture = game.nursery.icon("otter",3)
+			pic.texture = route.illustration(4)
 			title = "The wishing spring"
 			story = "A river otter offers you a single wish.\nChoose a bag of gold for the shop\nor a little wisdom to help you level up."
 			primary = button("+%d gold" % (7+route.z),512,486,308,choose.bind("gold"),true)
 			button("+%d XP" % (12+route.z),847,486,308,choose.bind("xp"))
 		RIDDLE:
-			pic.texture = game.nursery.icon("dragon",3)
+			pic.texture = route.illustration(3)
 			title = "The riddle keeper"
 			var row = RIDDLES.pick_random()
 			story = "Solve my riddle to win %d gold.\n\n%s" % [10+route.z,row[0]]

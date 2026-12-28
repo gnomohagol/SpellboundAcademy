@@ -48,10 +48,13 @@ func run():
 	a.stops[0].pressed.emit()
 	while a.moving: await process_frame
 	assert(a.mode=="dialog")
+	assert(root.gui_get_focus_owner().text=="Accept quest")
+	await capture("guide")
 	a.accept()
 	a.stops[1].pressed.emit()
 	while a.moving: await process_frame
 	assert(a.region().pos==1 and a.mode=="quiz")
+	await capture("lesson")
 	a.answer("wronganswer")
 	assert(not a.can_visit(2))
 	a.answer(a.target.word)
@@ -59,9 +62,11 @@ func run():
 	a.arrive(6)
 	a.respond(a.solution)
 	win_ambush(8)
+	await capture("route_art")
 	a.stops[2].pressed.emit()
 	while a.moving: await process_frame
 	assert(a.region().pos==2)
+	assert(root.gui_get_focus_owner().text=="Unlock")
 	await capture("chest")
 	a.start_quiz("chest")
 	a.answer("zzzzz")

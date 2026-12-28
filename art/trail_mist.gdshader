@@ -9,7 +9,7 @@ float cloud(vec2 p){
 }
 void fragment(){
  vec2 pos=UV*vec2(1672.,941.);
- vec2 p=pos/145.+vec2(TIME*.053,-TIME*.024);
+ vec2 p=pos/245.+vec2(TIME*.053,-TIME*.024);
  float n=.5*cloud(p)+.31*cloud(p*2.7)+.19*cloud(p*6.);
  float d=distance(pos,traveller)+65.;
  for(int i=0;i<10;i++){
@@ -23,5 +23,5 @@ void fragment(){
  }
  float alpha=smoothstep(120.,320.,d+(n-.5)*122.);
  vec3 fog=mix(vec3(.045,.076,.165),vec3(.39,.54,.67),n*n*1.35);
- COLOR=vec4(fog,alpha*.94);
+ COLOR=vec4(fog,alpha*.64);
 }

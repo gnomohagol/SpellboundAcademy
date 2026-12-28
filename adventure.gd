@@ -219,21 +219,26 @@ func trail():
 	trail_graph()
 	add_mist()
 	panel(414,26,844,91)
+	picture(illustration(9),448,32,80,78)
 	txt(f.PLACES[z],414,26,844,91,36)
 	btn("‹  World map",42,36,236,f.world)
 	btn("Quest Journal",1350,36,272,journal)
 	panel(46,737,1580,164)
+	picture(illustration(8),82,758,119,119)
 	for stop in [5,8,9]: side_battle_button(stop)
 	var goal = next_stop()
 	var names = stop_names()
 	var tasks = ["Accept the quest","Spell one word","Unlock the chest  ·  %d/2" % region().get("hits",0),"Spell one word","Defeat the boss","Defeat the guardian","Choose the word you hear","Find the missing letter","Win the ambush","Win the ambush"]
-	txt("Step %d/10   ·   %s" % [ROUTE.find(goal)+1,names[goal]],72,747,1080,64,28)
-	var replay = current_stop() in [8,9] and passed(current_stop())
-	txt(tasks[goal],72,809,400 if replay else 700,66,23,"b8ede1")
+	txt("Step %d/10   ·   %s" % [ROUTE.find(goal)+1,names[goal]],213,747,740,64,28)
+	var retry = g.events.pending(z,current_stop())!=""
+	var replay = current_stop() in [5,8,9] and passed(current_stop())
+	txt(tasks[goal],213,809,290 if replay or retry else 575,66,23,"b8ede1")
 	if region().get("marks",0)==NEED[z] and not region().get("done",false) and region().get("accepted",false):
 		btn("Collect reward",812,783,340,claim)
 	if replay:
-		btn("Challenge again",490,804,290,ambush)
+		btn("Challenge again",510,804,290,battle.bind(true) if current_stop()==5 else ambush)
+	elif retry:
+		btn("Resume event",510,804,290,g.events.trigger.bind(self))
 	btn("Continue" if goal!=current_stop() else "Interact",1210,783,365,advance,true)
 
 func trail_graph():
@@ -249,6 +254,9 @@ func trail_graph():
 	if pet!="": picture(g.nursery.icon(pet,g.progress.pet_stage(g.profile,pet)),235,-280,285,285,hero)
 	for i in PTS.size():
 		var p = PTS[i]
+		if i!=here and revealed(i) and i in [0,1,2,3,4]:
+			var index = [z,5,region().get("hits",0),6,7][i]
+			picture(illustration(index,i==0),p.x-69,p.y-170,138,132)
 		if i in [6,7] and revealed(i) and i!=here:
 			picture(g.nursery.icon(HOSTS[i-6],3),p.x-78,p.y-176,156,135)
 		var b = btn(names[i],p.x-154,p.y-36,308,travel.bind(i,hero),i==here)
@@ -307,6 +315,9 @@ func arrive(i):
 		if passed(i): trail()
 		else: ambush()
 		return
+	if i==5 and passed(i):
+		trail()
+		return
 	if i in [4,5]:
 		battle(i==5)
 		return
@@ -315,6 +326,7 @@ func arrive(i):
 		if not save_change("found",true): return
 		chest()
 		return
+	if i in [1,3] and g.events.pending(z,i)!="" and g.events.trigger(self): return
 	if i in [6,7] and not passed(i):
 		encounter(i)
 	elif not passed(i):
@@ -331,19 +343,20 @@ func objective(index):
 		if r.get("marks",0)&bit: count += 1
 	return TASK[index]+"   ·   %d/%d" % [count,3 if NEED[index]==7 else 2]
 
-func dialog(title,detail):
+func dialog(title,detail,art):
 	page("dialog")
 	panel(196,220,1280,501)
-	txt(title,220,258,1232,86,40)
-	txt(detail,222,370,1228,78,26,"f5efdd")
-	btn("‹  Trail",288,573,310,trail)
+	picture(art,260,261,288,278)
+	txt(title,556,265,871,86,34)
+	txt(detail,574,352,835,106,26,"f5efdd").autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	btn("‹  Trail",288,573,310,trail).grab_focus()
 
 func talk():
-	dialog(NPC[z]+"   ·   "+QUEST[z],TASK[z])
-	txt("Reward   ·   "+GIFTS[REWARDS[z]],300,465,1072,60,25)
-	if region().get("done",false): btn("Visit my room",902,573,480,room)
-	elif not region().get("accepted",false): btn("Accept quest",902,573,480,accept,true)
-	elif region().get("marks",0)==NEED[z]: btn("Collect reward",902,573,480,claim,true)
+	dialog(NPC[z]+"   ·   "+QUEST[z],TASK[z],illustration(z,true))
+	txt("Reward   ·   "+GIFTS[REWARDS[z]],556,465,871,60,25)
+	if region().get("done",false): btn("Visit my room",902,573,480,room).grab_focus()
+	elif not region().get("accepted",false): btn("Accept quest",902,573,480,accept,true).grab_focus()
+	elif region().get("marks",0)==NEED[z]: btn("Collect reward",902,573,480,claim,true).grab_focus()
 	else: txt("Quest in progress",902,573,480,72)
 
 func accept():
@@ -378,10 +391,11 @@ func show_treasure(message=""):
 		txt("Equipped",1086,440,312,67,24,"9df5c8")
 	else:
 		var action = "Equip "+slot if current<0 else "Replace "+jewels.ITEMS[current][0]
-		btn(action,1086,441,312,equip_prize,true)
+		btn(action,1086,441,312,equip_prize,true).grab_focus()
 	txt(message if message!="" else "Manage jewels in Equipment",642,565,762,39,20)
 	txt(GIFTS[CHESTS[z]]+" added to My Room",642,521,762,48,24)
-	btn("‹  Trail",673,613,280,trail)
+	var back = btn("‹  Trail",673,613,280,trail)
+	if current==z: back.grab_focus()
 	btn("Visit my room",992,613,360,room,true)
 	selected_slot = SLOT[CHESTS[z]]
 
@@ -391,9 +405,9 @@ func reward(id):
 		f.effects.stream = preload("res://ceremony/chimes.wav")
 		f.effects.play()
 		return
-	dialog("You found the "+GIFTS[id]+"!","Your new decoration is ready in My Room.")
+	dialog("You found the "+GIFTS[id]+"!","Your new decoration is ready in My Room.",decor_icon(id))
 	selected_slot = SLOT[id]
-	btn("Visit my room",902,573,480,room,true)
+	btn("Visit my room",902,573,480,room,true).grab_focus()
 	f.effects.stream = preload("res://ceremony/chimes.wav")
 	f.effects.play()
 
@@ -402,9 +416,8 @@ func chest():
 	if hits==2:
 		show_treasure()
 		return
-	dialog("Secret chest   ·   "+SPOTS[z][1],"Spell two words to unlock the chest.   %d/2" % hits)
-	btn("Unlock",902,573,480,start_quiz.bind("chest"),true)
-	draw_chest(false)
+	dialog("Secret chest   ·   "+SPOTS[z][1],"Spell two words to unlock the chest.   %d/2" % hits,illustration(hits))
+	btn("Unlock",902,573,480,start_quiz.bind("chest"),true).grab_focus()
 
 func encounter(stop):
 	page("encounter")
@@ -466,6 +479,7 @@ func start_quiz(kind):
 	page("quiz")
 	panel(196,180,1280,590)
 	txt("Secret chest   ·   %d/2" % region().get("hits",0) if kind=="chest" else SPOTS[z][current_stop()-1]+"   ·   Spelling challenge",215,212,1240,82,37)
+	picture(illustration(region().get("hits",0) if kind=="chest" else 5),250,207,129,130)
 	txt("Listen and type the word",230,315,1210,55)
 	entry = g.place(LineEdit.new(),430,390,812,80,self)
 	entry.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -650,20 +664,15 @@ func render_room():
 		else: txt(("Chest" if id in CHESTS else "Quest")+" · "+f.PLACES[gift_region(id)],x,845,376,72,21,"ded2ba")
 		x += 396
 
-func draw_chest(opened):
-	var box = Panel.new()
-	g.place(box,659,530,182,105,self)
-	var style = g.box("8f4724",14)
-	style.set_border_width_all(6)
-	style.border_color = Color("ffc464")
-	box.add_theme_stylebox_override("panel",style)
-	var band = g.place(ColorRect.new(),659,572,182,7,self)
-	band.color = Color("ffc464")
-	for x in [688,798]:
-		var strap = g.place(ColorRect.new(),x,532,12,100,self)
-		strap.color = Color("eaa449")
-	panel(725,553,50,53)
-	txt("√" if opened else "♦",725,553,50,53,24)
+const GUIDES = preload("res://art/guides.png")
+const TRAIL_ART = preload("res://art/trail_art.png")
+
+func illustration(index,guide=false):
+	var image = AtlasTexture.new()
+	image.atlas = GUIDES if guide else TRAIL_ART
+	image.region = Rect2(384*(index%5),384*(index/5),384,384)
+	image.filter_clip = true
+	return image
 
 const DECOR = preload("res://art/decor.png")
 const CANOPIES = preload("res://art/canopies.png")

@@ -515,6 +515,8 @@ func check(value):
 		if skirmish and beast<0:
 			var extra = game.satchel.grant((zone+4)%5)
 			if extra!="": ingredient += " & "+extra
+		if skirmish and beast==Battle.MIMIC:
+			game.events.complete()
 		if skirmish and beast!=Battle.MIMIC:
 			var routes = game.stat("adventure_v1",{}).duplicate(true)
 			var route = routes.get(str(zone),{})
