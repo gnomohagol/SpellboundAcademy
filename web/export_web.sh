@@ -40,6 +40,24 @@ if grep -E '(^|[[:space:]])(SCRIPT )?ERROR:' "$build/"*.log >&2; then exit 1; fi
 for ext in html wasm js pck; do
     [[ -s "$build/index.$ext" ]] || { echo "Falta index.$ext" >&2; exit 1; }
 done
+# A previous offline worker can serve an old pack even on a versioned HTML URL.
+# Version network requests while retaining the original virtual filesystem path.
+python3 - "$build" "$(git -C "$repo" rev-parse --short "$ref")" <<'PY'
+from pathlib import Path
+import sys
+root, rev = Path(sys.argv[1]), sys.argv[2]
+def patch(name, before, after):
+    path = root / name
+    data = path.read_text()
+    if data.count(before) != 1:
+        raise SystemExit(f"Unexpected Godot template in {name}: {before}")
+    path.write_text(data.replace(before, after))
+patch("index.html", 'src="index.js"', f'src="index.js?v={rev}"')
+patch("index.js", "this.preloadFile(pack, pack)", f"this.preloadFile(pack + '?v={rev}', pack)")
+patch("index.html", '"index.pck":', f'"index.pck?v={rev}":')
+for name in ("index.js", "index.pck"):
+    patch("index.service.worker.js", f'"{name}"', f'"{name}?v={rev}"')
+PY
 mkdir -p "$out"
 cp "$build"/index* "$out/"
 echo "Exportación terminada en $out"
