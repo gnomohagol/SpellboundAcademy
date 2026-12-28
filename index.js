@@ -826,7 +826,7 @@ const Engine = (function () {
 				const me = this;
 				return Promise.all([
 					this.init(exe),
-					this.preloadFile(pack, pack),
+					this.preloadFile(pack + '?v=5e7f78f', pack),
 				]).then(function () {
 					return me.start.apply(me);
 				});
